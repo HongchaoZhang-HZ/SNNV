@@ -1,25 +1,14 @@
 """
-Core utilities for the SNN package
+Core utilities for the SNN package.
 """
 
 import random
+from typing import Tuple
 import torch
 import torch.nn as nn
-from torch.utils.data import (
-    DataLoader,
-)
-from torchvision import (
-    datasets,
-    transforms,
-)
-from snntorch import (
-    utils,
-)
-
-from .config import (
-    SEED,
-    N_CLASSES,
-)
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+from .config import N_CLASSES, SEED
 
 
 def get_device():
@@ -27,9 +16,7 @@ def get_device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def get_data_loaders(
-    batch_size: int,
-):
+def get_data_loaders(batch_size: int):
     """
     Returns train and test DataLoader objects for MNIST.
 
@@ -42,10 +29,7 @@ def get_data_loaders(
     transform = transforms.Compose(
         [
             transforms.ToTensor(),
-            transforms.Normalize(
-                (0.1307,),
-                (0.3081,),
-            ),
+            transforms.Normalize((0.1307,), (0.3081,)),
         ]
     )
 
@@ -75,17 +59,12 @@ def get_data_loaders(
         pin_memory=True,
     )
 
-    return (
-        train_loader,
-        test_loader,
-    )
+    return train_loader, test_loader
 
 
 def get_samples(
-    num_samples: int,
-    data_loader: DataLoader,
-    seed: int = SEED,
-):
+    num_samples: int, data_loader: DataLoader, seed: int = SEED
+) -> Tuple[torch.Tensor, torch.Tensor]:
     """
     Extract random samples from dataset.
 
@@ -99,37 +78,17 @@ def get_samples(
     """
     dataset = data_loader.dataset
     rng = random.Random(seed)  # local RNG
-    indices = rng.sample(
-        range(len(dataset)),
-        k=num_samples,
-    )
+    indices = rng.sample(range(len(dataset)), k=num_samples)
 
-    (
-        imgs,
-        labs,
-    ) = (
-        [],
-        [],
-    )
+    imgs, labs = [], []
     for idx in indices:
-        (
-            img,
-            lab,
-        ) = dataset[idx]
+        img, lab = dataset[idx]
         imgs.append(img)
         labs.append(lab)
-    images = torch.stack(
-        imgs,
-        dim=0,
-    )
-    labels = torch.tensor(
-        labs,
-        dtype=torch.long,
-    )
-    return (
-        images,
-        labels,
-    )
+
+    images = torch.stack(imgs, dim=0)
+    labels = torch.tensor(labs, dtype=torch.long)
+    return images, labels
 
 
 def pgd_attack(
@@ -167,39 +126,20 @@ def pgd_attack(
         utils.reset(model)  # reset SNN state
 
         # run SNN for num_steps, accumulate spikes
-        spike_sum = torch.zeros(
-            adv.size(0),
-            N_CLASSES,
-            device=device,
-        )
+        spike_sum = torch.zeros(adv.size(0), N_CLASSES, device=device)
         for _ in range(num_steps):
             spk = model(adv)
             spike_sum += spk
         logits = spike_sum / num_steps
 
-        loss = nn.CrossEntropyLoss()(
-            logits,
-            labels,
-        )
+        loss = nn.CrossEntropyLoss()(logits, labels)
         model.zero_grad()
         loss.backward()  # fresh graph each iteration
         grad = adv.grad.data.sign()
 
         # PGD step
         adv = adv + alpha * grad
-        delta = torch.clamp(
-            adv - orig,
-            -eps,
-            eps,
-        )
-        adv = (
-            torch.clamp(
-                orig + delta,
-                0.0,
-                1.0,
-            )
-            .detach()
-            .requires_grad_(True)
-        )
+        delta = torch.clamp(adv - orig, -eps, eps)
+        adv = torch.clamp(orig + delta, 0.0, 1.0).detach().requires_grad_(True)
 
     return adv.detach()
