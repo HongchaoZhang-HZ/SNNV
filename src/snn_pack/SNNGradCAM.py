@@ -2,15 +2,11 @@ from __future__ import (
     annotations,
 )
 import torch, torch.nn.functional as F
-from snntorch import (
-    utils,
-)
+from snntorch import utils
 import matplotlib.pyplot as plt
 import numpy as np
 from utils import *
-from PIL import (
-    Image,
-)
+from PIL import Image
 
 
 class SNNGradCAM:
