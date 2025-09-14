@@ -139,7 +139,3 @@ SNNV/
 2. **Run tests**: `uv run pytest tests/ -v`
 3. **Check code**: Ensure all tests pass before submitting
 4. **Follow conventions**: Use existing code style and patterns
-
-## 📄 License
-
-This project is part of ongoing research in spiking neural network verification and adversarial robustness analysis.
