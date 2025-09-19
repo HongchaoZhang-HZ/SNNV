@@ -23,7 +23,9 @@
 
 ### Training Implementation
 - **MNIST training**: Successfully implemented training pipeline in `main.ipynb`
-- **Spike visualization**: Added raster plot visualization using SNNTorch's `splt.raster()`
+- **Spike visualization**: 
+                Added raster plot visualization using SNNTorch's `splt.raster()`
+                Added voltage neuron-wise plots for last layer `CONVSNN.py`
 - **Model persistence**: Trained models saved to `checkpoints/conv_snn.pth`
 
 ### Bug Fixes
