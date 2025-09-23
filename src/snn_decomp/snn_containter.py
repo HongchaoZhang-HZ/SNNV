@@ -23,6 +23,8 @@ class SNNContainer:
 
         Args:
             model: Trained SNN model (torch.nn.Module) or path to model file (str)
+                  Note: For file paths, use .pth (state_dict) format for SNNs.
+                  .pt format cannot save SNN models with surrogate gradients (unpicklable).
             encoding_scheme: Spike encoding scheme
                            ("first-to-fire", "rate-coding", "temporal-coding")
             time_steps: Number of simulation time steps (optional)
@@ -44,28 +46,92 @@ class SNNContainer:
 
     def _load_model_from_file(self, model_path: str) -> nn.Module:
         """
-        Load model from file and normalize layer names to nn.Module style.
+        Load SNN model from file and normalize layer names to nn.Module style.
+
+        IMPORTANT: SNN models with surrogate gradient functions cannot be saved in .pt format
+        (the functions are unpicklable). Always use .pth (state_dict) format for SNNs.
+
+        This method will auto-redirect .pt requests to .pth if available, or reconstruct
+        models from state_dict using companion info files (e.g., conv_snn_info.pt).
 
         Args:
             model_path: Path to the saved model file (.pt or .pth)
 
         Returns:
             Loaded model with normalized layer names
+
+        Raises:
+            ValueError: If file cannot be loaded or required architecture info is missing
         """
         if not (model_path.endswith('.pt') or model_path.endswith('.pth')):
             raise ValueError("Model file must be .pt or .pth format")
 
-        model = torch.load(model_path, map_location='cpu')
-
-        if isinstance(model, dict) and 'model_state_dict' in model:
-            state_dict = model['model_state_dict']
-            model_class = model.get('model_class')
-            if model_class:
-                loaded_model = model_class()
-                loaded_model.load_state_dict(state_dict)
-                model = loaded_model
+        if model_path.endswith('.pt'):
+            from pathlib import Path
+            pth_file = Path(model_path).with_suffix('.pth')
+            if pth_file.exists():
+                print(f"Note: .pt files cannot contain SNN models (unpicklable surrogate functions).")
+                print(f"Loading from {pth_file} instead...")
+                model_path = str(pth_file)
             else:
-                raise ValueError("Saved dict must contain 'model_class' for reconstruction")
+                raise ValueError(
+                    f".pt file found but SNN models cannot be saved in .pt format (surrogate functions are unpicklable). "
+                    f"Please provide the .pth file (state_dict) instead: {pth_file}"
+                )
+
+        try:
+            model = torch.load(model_path, map_location='cpu', weights_only=True)
+        except Exception as e:
+            try:
+                model = torch.load(model_path, map_location='cpu', weights_only=False)
+            except Exception as e2:
+                raise ValueError(f"Failed to load model from {model_path}: {str(e2)}")
+
+        if isinstance(model, dict):
+            if 'model_state_dict' in model:
+                state_dict = model['model_state_dict']
+                model_class = model.get('model_class')
+                model_args = model.get('model_args', {})
+
+                if model_class:
+                    if model_args:
+                        loaded_model = model_class(**model_args)
+                    else:
+                        loaded_model = model_class()
+                    loaded_model.load_state_dict(state_dict)
+                    model = loaded_model
+                else:
+                    raise ValueError("Saved dict contains 'model_state_dict' but missing 'model_class' for reconstruction")
+            elif all(isinstance(v, torch.Tensor) for v in model.values()):
+                from pathlib import Path
+                base_path = Path(model_path).parent
+                info_file = base_path / 'conv_snn_info.pt'
+
+                if info_file.exists():
+                    info = torch.load(info_file, map_location='cpu', weights_only=False)
+                    from snn_pack.ConvSNN import ConvSNN
+                    from snntorch import surrogate
+
+                    loaded_model = ConvSNN(
+                        input_size=info['input_size'],
+                        conv_channels=info['conv_channels'],
+                        kernel_sizes=info['kernel_sizes'],
+                        beta=info['beta'],
+                        spike_grad=surrogate.fast_sigmoid(),
+                        num_classes=info.get('num_classes', 10)
+                    )
+                    loaded_model.load_state_dict(model)
+                    model = loaded_model
+                else:
+                    raise ValueError(
+                        f"State_dict file found but no model architecture info. "
+                        f"Please save model architecture info (e.g., 'conv_snn_info.pt') in same directory, "
+                        f"or use dict format with 'model_state_dict' and 'model_class' keys."
+                    )
+            else:
+                raise ValueError(
+                    f"Model file contains state_dict only. Please provide a full model saved with torch.save(model, path)"
+                )
 
         if hasattr(model, 'state_dict'):
             model = self._normalize_layer_names(model)

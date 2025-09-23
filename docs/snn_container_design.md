@@ -34,11 +34,14 @@ Each entry in `layer_registry` contains:
 **Purpose**: Initialize container and trigger architecture extraction
 
 **Parameters**:
-- `model`: Trained SNN model
+- `model`: Trained SNN model (nn.Module) or path to model file (str)
 - `encoding_scheme`: Encoding scheme ("first-to-fire", "rate-coding", "temporal-coding")
 - `time_steps`: Number of time steps for simulation
 
 **Implementation**:
+- Check if `model` is string (file path):
+  - If yes: call `_load_model_from_file()` to load model
+  - If no: use model directly
 - Store input parameters
 - Initialize empty data structures
 - Call `_extract_architecture()` to populate layer registry
@@ -97,6 +100,63 @@ Each entry in `layer_registry` contains:
 - Check if index exists in registry
 - Raise `KeyError` if not found
 - Return `layer_registry[index]`
+
+### `_load_model_from_file(model_path)`
+**Purpose**: Load SNN model from file and normalize layer names
+
+**Parameters**: `model_path` - Path to saved model (.pt or .pth)
+
+**Returns**: Loaded nn.Module with normalized names
+
+**Important**: SNN models with surrogate gradient functions **cannot** be saved as .pt (unpicklable). Always use .pth for SNNs.
+
+**Implementation**:
+- Check file extension (.pt or .pth)
+- If .pt requested:
+  - Check if corresponding .pth exists
+  - Auto-redirect to .pth file (print warning message)
+  - If no .pth exists: raise error explaining SNN limitation
+- Load file using `torch.load()`:
+  - Try `weights_only=True` first for security
+  - Fallback to `weights_only=False` if needed
+  - Use `map_location='cpu'` for device compatibility
+- Handle loaded data based on type:
+  - **Dict with 'model_state_dict'**:
+    - Extract 'model_class' and 'model_args'
+    - Instantiate model_class with model_args (if provided)
+    - Load state_dict into instantiated model
+  - **Pure state_dict (OrderedDict of tensors)**:
+    - Look for companion info file in same directory (e.g., 'conv_snn_info.pt')
+    - Load architecture params from info file
+    - Reconstruct ConvSNN model with params from info
+    - Load state_dict into reconstructed model
+  - **Full model object**: Use directly (rare for SNNs due to pickling issues)
+- Call `_normalize_layer_names()` on loaded model
+- Return normalized model
+
+### `_normalize_layer_names(model)`
+**Purpose**: Normalize layer names to standard nn.Module naming convention
+
+**Parameters**: `model` - Model with potentially non-standard names
+
+**Returns**: Model with normalized layer names
+
+**Implementation**:
+- Initialize layer type counters dict
+- Iterate through `model.named_modules()`:
+  - Skip root module
+  - Determine base name from layer type:
+    - Conv* → 'conv'
+    - Leaky/Synaptic/Alpha → 'lif'
+    - Linear → 'fc'
+    - MaxPool* → 'pool'
+    - ReLU → 'relu'
+    - Dropout → 'dropout'
+    - Other → lowercase type name
+  - Increment counter for base name
+  - Generate new name: `{base_name}{counter}`
+  - Rename layer using setattr/delattr (only for top-level attributes)
+- Return model with normalized names
 
 ### `get_mathematical_params()`
 **Purpose**: Export parameters formatted for mathematical decomposition
