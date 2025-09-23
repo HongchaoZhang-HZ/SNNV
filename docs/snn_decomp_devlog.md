@@ -66,20 +66,198 @@ self.layer_sequence = [...]    # ordered list of indices
 - `visualize_architecture()`: Display network structure with indices
 - `to_dict()`: Serialize container to dictionary for saving
 
-## Spiking pattern
-The spiking pattern is defined for each layer as a binary matrix where each entry indicates whether a neuron fired (1) or not (0) at each time step. The spike pattern is a matrix of shape (T, N) where T is the number of time steps and N is the number of neurons in the layer. It will be used to represent the behavior of the SNN during inference. 
+## Spiking Pattern
 
-Another layer outside of the spiking pattern is the membrane potential, which is a matrix of shape (T, N) representing the voltage of each neuron at each time step. The behavior of a neuron is separated into two membrane potential by the spikes. 
-- Before a spike is fired, the membrane is accumulated by the input current following the LIF dynamics. 
-- After a spike is fired, the membrane potential is reset to a lower value (reset by subtraction or reset to zero). Its contribution to the next layer is determined by the voltage of the spike and the synaptic weight. 
-Therefore, we need to record both the spike pattern and the membrane potential to fully capture the behavior of the SNN.
+### Overview
+The spiking pattern characterizes the temporal firing behavior of neurons in each LIF layer during SNN inference. It captures both the discrete spike events and continuous membrane dynamics.
 
-We implement a spiking pattern extraction module that can simulate the SNN and record the spiking patterns. This module provides methods to:
-- Simulate the SNN for a given input
-- Record the spiking patterns at each layer
-- Record the membrane potentials at each layer
-- Visualize the spiking patterns
-- Export the spiking patterns to a standard format (e.g., CSV, JSON)
+### Data Representation
+
+**Spiking Pattern Matrix:**
+- Binary matrix of shape `(T, N)` where:
+  - `T` = number of time steps
+  - `N` = number of neurons in the layer
+  - Entry `[t, n] = 1` if neuron `n` fires at time `t`, otherwise `0`
+
+**Membrane Potential Matrix:**
+- Continuous-valued matrix of shape `(T, N)` representing voltage at each timestep
+- Neuron behavior governed by LIF dynamics:
+  - **Pre-spike**: Membrane accumulates input current following LIF dynamics
+  - **Post-spike**: Membrane resets (by subtraction or to zero)
+  - Contribution to next layer determined by spike voltage and synaptic weight
+
+### Design Decisions
+
+#### 1. Data Type Selection
+- **Spike Pattern**: `torch.BoolTensor` or `torch.uint8`
+  - `BoolTensor`: Semantically correct, 1 byte per element in PyTorch
+  - `uint8`: Alternative for direct arithmetic operations (0/1 multiplication)
+  - **Not** `float32` or `int32` (wastes 3-4 bytes per element)
+
+- **Membrane Potential**: `torch.float32` or `torch.float16`
+  - `float32`: Standard precision for voltage values
+  - `float16`: Half precision for memory savings if acceptable
+
+#### 2. Storage Strategy (for large T, N)
+Adaptive representation based on spike density:
+
+- **Sparse Storage** (spike rate < 30%):
+  - Sparse COO tensor format
+  - Store only `(t, n)` coordinates of spikes
+  - Space: `O(num_spikes)` instead of `O(T × N)`
+
+- **Dense Storage** (spike rate ≥ 30%):
+  - Dense `uint8` or `bool` tensor
+  - Direct indexing and masking operations
+
+- **Chunked Processing** (very large T):
+  - Process time in chunks: `T_chunk = 100-1000` steps
+  - Rolling window for temporal dependencies
+  - Avoid materializing full `(T, N)` matrix
+
+#### 3. Weight Propagation Masking
+For computing effective weight propagation to next layer:
+
+```python
+# Dense approach (simple, good for high spike rate)
+effective_weights = weights * spike_mask.float()
+
+# Sparse approach (efficient for low spike rate)
+firing_neurons_t = spike_pattern.get_firing_indices(timestep=t)
+active_weights = weights[:, firing_neurons_t]
+
+# Index-based (most memory efficient)
+spike_dict = {t: [neuron_indices] for t in range(T)}
+```
+
+### Class Design: `SpikingPattern`
+
+#### Attributes:
+- `num_timesteps` (T): Total simulation time steps
+- `num_neurons` (N): Number of neurons in layer
+- `spike_data`: Spike pattern storage (adaptive: dense or sparse)
+- `membrane_data`: Membrane potential storage (optional)
+- `is_sparse`: Boolean flag for storage mode
+- `spike_rate`: Observed spike rate (for statistics)
+
+#### Core Methods:
+
+**Recording:**
+- `record_spikes(spikes: Tensor)`: Store spike pattern from simulation
+  - Auto-detect sparsity and choose storage format
+  - Input: `(T, N)` boolean or binary tensor
+
+- `record_membrane(voltages: Tensor)`: Store membrane potentials
+  - Input: `(T, N)` float tensor
+  - Optional compression for large T
+
+**Retrieval:**
+- `get_spikes(timestep: int) -> Tensor`: Get spike vector at time `t`
+  - Returns: `(N,)` boolean tensor
+
+- `get_firing_indices(timestep: int) -> Tensor`: Get indices of firing neurons
+  - Returns: `(K,)` indices where K = number of spikes at time `t`
+  - Efficient for sparse operations
+
+- `get_spike_mask(timestep: int) -> Tensor`: Get mask for weight computation
+  - Returns: `(N,)` boolean tensor for masking operations
+
+- `to_dense() -> Tensor`: Convert to dense `(T, N)` representation
+- `to_sparse() -> SparseTensor`: Convert to sparse COO format
+
+**Analysis:**
+- `get_spike_rate() -> float`: Compute overall spike rate
+- `get_spike_count() -> int`: Total number of spikes
+- `get_firing_rates() -> Tensor`: Per-neuron firing rate `(N,)`
+
+**Visualization:**
+- `plot_raster()`: Raster plot of spike trains
+- `plot_spike_histogram()`: Spike count histogram over time
+
+**Export:**
+- `to_dict()`: Serialize to dictionary (JSON-compatible)
+- `save(filepath)`: Save to file (`.npz` or `.pt`)
+- `load(filepath)`: Load from file
+
+**Operators:**
+- `__getitem__((neuron_idx, time_idx))`: Get spike value at `[time_idx, neuron_idx]`
+  - Returns: `bool` - True if neuron fired, False otherwise
+  - Usage: `pattern[neuron_idx, time_idx]` or `pattern[(neuron_idx, time_idx)]`
+
+- `__setitem__((neuron_idx, time_idx), value)`: Set spike value
+  - Usage: `pattern[neuron_idx, time_idx] = True`
+
+- `negate(neuron_idx, time_idx)`: Flip spike state at specific location
+  - Returns: New `SpikingPattern` with negated value
+  - `spike[time_idx, neuron_idx] = !spike[time_idx, neuron_idx]`
+  - Usage: `new_pattern = pattern.negate(idx, t)`
+  - Alternative operator: `pattern.flip(idx, t)` or `~pattern[idx, t]`
+
+- `__sub__(other)`: Compute difference between two spike patterns
+  - Returns: New `SpikingPattern` with XOR operation (spikes in self but not in other)
+  - Element-wise: `result[t, n] = self[t, n] AND NOT other[t, n]`
+  - Usage: `diff_pattern = pattern1 - pattern2`
+
+- `__eq__(other)`: Check if two spike patterns are identical
+  - Returns: `bool` - True if **all elements** are equal (every spike matches at every timestep)
+  - Element-wise comparison: checks if `spike[t, n]` matches for all `t` and `n`
+  - Usage: `if pattern1 == pattern2:`
+
+- `__ne__(other)`: Check if patterns are different
+  - Returns: `bool` - True if **any element** differs (at least one spike mismatch)
+  - Opposite of `__eq__`: returns `not (pattern1 == pattern2)`
+  - Usage: `if pattern1 != pattern2:`
+
+**Temporal Operations:**
+- `first_spike_only()`: Keep only the first spike for each neuron, erase all subsequent spikes
+  - Returns: New `SpikingPattern` with only first-to-fire encoding
+  - For each neuron `n`: find `t_first = argmin(t where spike[t,n]=1)`, set all `spike[t>t_first, n] = 0`
+  - Useful for first-to-fire encoding conversion
+  - Usage: `first_spike_pattern = pattern.first_spike_only()`
+  - If neuron never spikes, it remains all zeros
+
+### Implementation Strategy
+
+1. **Lazy Initialization**: Don't allocate storage until first `record_spikes()` call
+2. **Adaptive Compression**: Monitor spike rate, switch between sparse/dense dynamically
+3. **GPU Compatibility**: Keep data on same device as model for efficient masking
+4. **Memory Pooling**: Reuse allocated tensors across layers when possible
+
+### Usage Example
+
+```python
+# Create pattern tracker for layer
+pattern = SpikingPattern(num_timesteps=100, num_neurons=128)
+
+# Record during simulation
+for t in range(T):
+    spikes_t = lif_layer(input_t)
+    pattern.record_spikes(spikes_t, timestep=t)
+    pattern.record_membrane(lif_layer.mem, timestep=t)
+
+# Use for weight propagation
+for t in range(T):
+    spike_mask = pattern.get_spike_mask(timestep=t)
+    effective_w = weights * spike_mask.unsqueeze(0)  # Broadcast
+    output = torch.matmul(effective_w, input)
+
+# Analysis
+print(f"Spike rate: {pattern.get_spike_rate():.2%}")
+pattern.plot_raster()
+pattern.save("layer1_spikes.pt")
+
+# Operator usage
+spike_value = pattern[neuron_idx=5, time_idx=10]  # Get spike at neuron 5, time 10
+negated = pattern.negate(5, 10)  # Flip spike at (neuron=5, time=10)
+difference = pattern1 - pattern2  # Find spikes in pattern1 but not pattern2
+if pattern1 == pattern2:
+    print("Patterns are identical")
+
+# Temporal operations
+first_spike = pattern.first_spike_only()  # Convert to first-to-fire encoding
+print(f"Original spikes: {pattern.get_spike_count()}")
+print(f"First-spike only: {first_spike.get_spike_count()}")
+```
 
 ## Decomposition engine
 The decomposition engine is responsible for breaking down the SNN into layers that can be analyzed independently. This engine takes the SNN container and represents each layer as a separate entity. Each layer is represented by two components: the layer parameters and the spiking pattern.

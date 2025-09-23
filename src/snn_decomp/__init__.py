@@ -5,6 +5,7 @@ This package provides tools for decomposing and analyzing Spiking Neural Network
 for mathematical verification and formal analysis.
 """
 
-from .snn_containter import SNNContainer
+from .SNNContainter import SNNContainer
+from .SpikingPattern import SpikingPattern
 
-__all__ = ['SNNContainer']
+__all__ = ['SNNContainer', 'SpikingPattern']
