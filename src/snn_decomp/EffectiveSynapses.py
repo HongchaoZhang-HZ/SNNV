@@ -1,0 +1,160 @@
+"""
+EffectiveSynapses class for on-demand synaptic propagation computation.
+
+This module provides callable computation of effective synaptic weights based on
+spiking patterns, enabling memory-efficient SNN decomposition.
+"""
+
+from typing import Optional, Dict, Any
+import torch
+
+from .SpikingPattern import SpikingPattern
+
+
+class EffectiveSynapses:
+    """
+    Callable class for on-demand effective weight computation.
+
+    Does NOT store effective weights - computes W*P[t] when called.
+    Acts as a function: eff_syn(timestep) -> effective_weights
+    """
+
+    def __init__(
+        self,
+        weights: torch.Tensor,
+        presynaptic_pattern: SpikingPattern,
+        layer_type: str = 'linear',
+        bias: Optional[torch.Tensor] = None
+    ) -> None:
+        """
+        Initialize effective synapse callable.
+
+        Args:
+            weights: Weight tensor
+                - Linear: (out_features, in_features)
+                - Conv2d: (out_channels, in_channels, kH, kW)
+            presynaptic_pattern: SpikingPattern from source layer
+            layer_type: 'linear' or 'conv2d'
+            bias: Optional bias tensor
+        """
+        self.weights = weights
+        self.bias = bias
+        self.presynaptic_pattern = presynaptic_pattern
+        self.layer_type = layer_type.lower()
+
+        self.T = presynaptic_pattern.num_timesteps
+        self.N_pre = presynaptic_pattern.num_neurons
+
+        if self.layer_type not in ['linear', 'conv2d']:
+            raise ValueError(f"Unsupported layer_type: {layer_type}. Must be 'linear' or 'conv2d'")
+
+    def __call__(self, timestep: int) -> torch.Tensor:
+        """
+        Compute effective weights at timestep t (W masked by P[t]).
+
+        Makes EffectiveSynapses callable: eff_syn(t) returns W*P[t]
+
+        Args:
+            timestep: Time index
+
+        Returns:
+            Effective weight matrix (float) with same shape as W
+            - Zero rows/columns for non-spiking presynaptic neurons
+            - Full weights for spiking presynaptic neurons
+        """
+        spike_mask = self.presynaptic_pattern.get_spike_mask(timestep)
+
+        if self.layer_type == 'linear':
+            return self.weights * spike_mask.unsqueeze(0).float()
+
+        elif self.layer_type == 'conv2d':
+            in_channels = self.weights.shape[1]
+            channel_mask = spike_mask.view(in_channels, -1).any(dim=1)
+            return self.weights * channel_mask.view(1, -1, 1, 1).float()
+
+    def propagate(
+        self,
+        timestep: int,
+        input_current: Optional[torch.Tensor] = None
+    ) -> torch.Tensor:
+        """
+        Compute synaptic current to next layer at timestep t.
+
+        This is what feeds into the LIF membrane potential.
+
+        Args:
+            timestep: Time index
+            input_current: Optional pre-computed input (default: binary spikes)
+
+        Returns:
+            Synaptic current (out_features,) for Linear or (out_ch, H, W) for Conv2d
+        """
+        spikes = self.presynaptic_pattern.get_spikes(timestep)
+
+        if input_current is None:
+            input_current = spikes.float()
+
+        if self.layer_type == 'linear':
+            current = torch.matmul(self.weights, input_current)
+
+        elif self.layer_type == 'conv2d':
+            current = torch.nn.functional.conv2d(
+                input_current.unsqueeze(0),
+                self.weights,
+                bias=self.bias
+            ).squeeze(0)
+
+        else:
+            raise ValueError(f"Unsupported layer_type: {self.layer_type}")
+
+        if self.bias is not None and self.layer_type == 'linear':
+            current = current + self.bias
+
+        return current
+
+    def get_active_synapses_over_time(self) -> torch.Tensor:
+        """
+        Track which synapses were active at ANY timestep.
+
+        Warning: Iterates through all T timesteps - expensive!
+
+        Returns:
+            Binary mask same shape as W
+        """
+        active_mask = torch.zeros_like(self.weights, dtype=torch.bool)
+
+        for t in range(self.T):
+            eff_weights = self(t)
+            active_mask |= (eff_weights != 0)
+
+        return active_mask
+
+    def compute_synapse_utilization(self) -> Dict[str, Any]:
+        """
+        Compute statistics on synapse usage over entire time series.
+
+        Warning: Expensive - computes effective weights for all timesteps.
+
+        Returns:
+            Dictionary with:
+                - total_synapses: int
+                - active_synapses: int
+                - utilization_rate: float
+        """
+        total_synapses = self.weights.numel()
+        active_mask = self.get_active_synapses_over_time()
+        active_synapses = active_mask.sum().item()
+
+        return {
+            'total_synapses': total_synapses,
+            'active_synapses': active_synapses,
+            'utilization_rate': active_synapses / total_synapses if total_synapses > 0 else 0.0
+        }
+
+    def __repr__(self) -> str:
+        """String representation."""
+        return (
+            f"EffectiveSynapses(layer_type={self.layer_type}, "
+            f"weight_shape={tuple(self.weights.shape)}, "
+            f"T={self.T}, N_pre={self.N_pre})"
+        )

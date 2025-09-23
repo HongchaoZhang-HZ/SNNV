@@ -7,5 +7,6 @@ for mathematical verification and formal analysis.
 
 from .SNNContainter import SNNContainer
 from .SpikingPattern import SpikingPattern
+from .EffectiveSynapses import EffectiveSynapses
 
-__all__ = ['SNNContainer', 'SpikingPattern']
+__all__ = ['SNNContainer', 'SpikingPattern', 'EffectiveSynapses']

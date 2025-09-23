@@ -259,6 +259,60 @@ print(f"Original spikes: {pattern.get_spike_count()}")
 print(f"First-spike only: {first_spike.get_spike_count()}")
 ```
 
+## Effective Synapses
+
+The effective synapses module computes actual synaptic propagation between layer pairs based on spiking activity.
+
+### Core Concept
+**Effective Synapses at timestep t** = W × P[t]
+- **W**: Weight matrix from layer i → layer i+1
+- **P[t]**: Spiking pattern from layer i at timestep t
+- **Result**: Effective weights active at timestep t
+
+### Design: Compute-on-Demand (Callable)
+
+**EffectiveSynapses** is a callable class that computes W×P[t] only when needed:
+- Does NOT store W×P matrices (memory efficient)
+- Callable interface: `eff_syn(t)` returns effective weights at timestep t
+- `propagate(t)` method: computes synaptic current for LIF layer
+
+### Key Workflow
+
+```
+Input Spikes (Pattern_i)
+    ↓
+EffectiveSynapses(W_ij, Pattern_i)  ← Callable
+    ↓
+For each timestep t:
+    current[t] = EffSyn.propagate(t)  ← W × P_i[t]
+    membrane[t] = beta × membrane[t-1] + current[t]
+    spikes[t] = (membrane[t] >= threshold)
+    membrane[t] = membrane[t] × (1 - spikes[t])
+    ↓
+Output Spikes (Pattern_j) ← Next layer's SpikingPattern
+```
+
+### Usage Example
+
+```python
+# Create effective synapse callable
+eff_syn = EffectiveSynapses(
+    weights=next_layer_weights,
+    presynaptic_pattern=current_layer_spikes,
+    layer_type='linear'
+)
+
+# DecompositionEngine uses this to propagate through LIF
+for t in range(T):
+    current = eff_syn.propagate(t)          # W × P[t]
+    membrane = beta * membrane + current
+    spikes = (membrane >= threshold)
+    membrane = membrane * (1 - spikes)      # Reset
+```
+
+**See [effective_synapses_design.md](effective_synapses_design.md) for detailed class design and methods.** 
+
+
 ## Decomposition engine
 The decomposition engine is responsible for breaking down the SNN into layers that can be analyzed independently. This engine takes the SNN container and represents each layer as a separate entity. Each layer is represented by two components: the layer parameters and the spiking pattern.
 
