@@ -188,3 +188,4 @@ CLAUDE.md
 uv.lock
 *.code-workspace
 *.DS_Store
+*.pt
