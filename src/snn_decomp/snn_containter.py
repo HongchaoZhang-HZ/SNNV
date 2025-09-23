@@ -16,7 +16,7 @@ class SNNContainer:
         self,
         model: nn.Module | str,
         encoding_scheme: str = "first-to-fire",
-        time_steps: Optional[int] = None
+        time_steps: Optional[int] = None,
     ):
         """
         Initialize SNNContainer with a trained SNN model.
@@ -63,14 +63,17 @@ class SNNContainer:
         Raises:
             ValueError: If file cannot be loaded or required architecture info is missing
         """
-        if not (model_path.endswith('.pt') or model_path.endswith('.pth')):
+        if not (model_path.endswith(".pt") or model_path.endswith(".pth")):
             raise ValueError("Model file must be .pt or .pth format")
 
-        if model_path.endswith('.pt'):
+        if model_path.endswith(".pt"):
             from pathlib import Path
-            pth_file = Path(model_path).with_suffix('.pth')
+
+            pth_file = Path(model_path).with_suffix(".pth")
             if pth_file.exists():
-                print(f"Note: .pt files cannot contain SNN models (unpicklable surrogate functions).")
+                print(
+                    f"Note: .pt files cannot contain SNN models (unpicklable surrogate functions)."
+                )
                 print(f"Loading from {pth_file} instead...")
                 model_path = str(pth_file)
             else:
@@ -80,18 +83,18 @@ class SNNContainer:
                 )
 
         try:
-            model = torch.load(model_path, map_location='cpu', weights_only=True)
+            model = torch.load(model_path, map_location="cpu", weights_only=True)
         except Exception as e:
             try:
-                model = torch.load(model_path, map_location='cpu', weights_only=False)
+                model = torch.load(model_path, map_location="cpu", weights_only=False)
             except Exception as e2:
                 raise ValueError(f"Failed to load model from {model_path}: {str(e2)}")
 
         if isinstance(model, dict):
-            if 'model_state_dict' in model:
-                state_dict = model['model_state_dict']
-                model_class = model.get('model_class')
-                model_args = model.get('model_args', {})
+            if "model_state_dict" in model:
+                state_dict = model["model_state_dict"]
+                model_class = model.get("model_class")
+                model_args = model.get("model_args", {})
 
                 if model_class:
                     if model_args:
@@ -101,24 +104,27 @@ class SNNContainer:
                     loaded_model.load_state_dict(state_dict)
                     model = loaded_model
                 else:
-                    raise ValueError("Saved dict contains 'model_state_dict' but missing 'model_class' for reconstruction")
+                    raise ValueError(
+                        "Saved dict contains 'model_state_dict' but missing 'model_class' for reconstruction"
+                    )
             elif all(isinstance(v, torch.Tensor) for v in model.values()):
                 from pathlib import Path
+
                 base_path = Path(model_path).parent
-                info_file = base_path / 'conv_snn_info.pt'
+                info_file = base_path / "conv_snn_info.pt"
 
                 if info_file.exists():
-                    info = torch.load(info_file, map_location='cpu', weights_only=False)
+                    info = torch.load(info_file, map_location="cpu", weights_only=False)
                     from snn_pack.ConvSNN import ConvSNN
                     from snntorch import surrogate
 
                     loaded_model = ConvSNN(
-                        input_size=info['input_size'],
-                        conv_channels=info['conv_channels'],
-                        kernel_sizes=info['kernel_sizes'],
-                        beta=info['beta'],
+                        input_size=info["input_size"],
+                        conv_channels=info["conv_channels"],
+                        kernel_sizes=info["kernel_sizes"],
+                        beta=info["beta"],
                         spike_grad=surrogate.fast_sigmoid(),
-                        num_classes=info.get('num_classes', 10)
+                        num_classes=info.get("num_classes", 10),
                     )
                     loaded_model.load_state_dict(model)
                     model = loaded_model
@@ -133,7 +139,7 @@ class SNNContainer:
                     f"Model file contains state_dict only. Please provide a full model saved with torch.save(model, path)"
                 )
 
-        if hasattr(model, 'state_dict'):
+        if hasattr(model, "state_dict"):
             model = self._normalize_layer_names(model)
 
         return model
@@ -152,23 +158,23 @@ class SNNContainer:
         layer_counters = {}
 
         for old_name, module in list(model.named_modules()):
-            if old_name == '':
+            if old_name == "":
                 continue
 
             layer_type = module.__class__.__name__.lower()
 
-            if layer_type.startswith('conv'):
-                base_name = 'conv'
-            elif layer_type in ['leaky', 'synaptic', 'alpha']:
-                base_name = 'lif'
-            elif layer_type.startswith('linear') or layer_type == 'linear':
-                base_name = 'fc'
-            elif layer_type.startswith('maxpool'):
-                base_name = 'pool'
-            elif layer_type.startswith('relu'):
-                base_name = 'relu'
-            elif layer_type.startswith('dropout'):
-                base_name = 'dropout'
+            if layer_type.startswith("conv"):
+                base_name = "conv"
+            elif layer_type in ["leaky", "synaptic", "alpha"]:
+                base_name = "lif"
+            elif layer_type.startswith("linear") or layer_type == "linear":
+                base_name = "fc"
+            elif layer_type.startswith("maxpool"):
+                base_name = "pool"
+            elif layer_type.startswith("relu"):
+                base_name = "relu"
+            elif layer_type.startswith("dropout"):
+                base_name = "dropout"
             else:
                 base_name = layer_type
 
@@ -179,7 +185,7 @@ class SNNContainer:
 
             new_name = f"{base_name}{layer_counters[base_name]}"
 
-            if old_name != new_name and '.' not in old_name:
+            if old_name != new_name and "." not in old_name:
                 parent = model
                 setattr(parent, new_name, module)
                 if hasattr(parent, old_name):
@@ -195,20 +201,20 @@ class SNNContainer:
         index = 0
 
         for name, module in self.model.named_modules():
-            if name == '':
+            if name == "":
                 continue
 
             layer_type = module.__class__.__name__
             is_spiking = isinstance(module, (Leaky, Synaptic, Alpha))
 
             layer_info = {
-                'name': name,
-                'type': layer_type,
-                'module': module,
-                'params': self._extract_layer_params(module),
-                'input_shape': None,
-                'output_shape': None,
-                'is_spiking': is_spiking
+                "name": name,
+                "type": layer_type,
+                "module": module,
+                "params": self._extract_layer_params(module),
+                "input_shape": None,
+                "output_shape": None,
+                "is_spiking": is_spiking,
             }
 
             self.layer_registry[index] = layer_info
@@ -228,22 +234,28 @@ class SNNContainer:
         params = {}
 
         if isinstance(module, (Leaky, Synaptic, Alpha)):
-            params['beta'] = module.beta.item() if hasattr(module, 'beta') else None
-            params['threshold'] = module.threshold.item() if hasattr(module, 'threshold') else 1.0
-            params['reset_mechanism'] = module.reset_mechanism if hasattr(module, 'reset_mechanism') else 'subtract'
-            if hasattr(module, 'alpha'):
-                params['alpha'] = module.alpha.item()
+            params["beta"] = module.beta.item() if hasattr(module, "beta") else None
+            params["threshold"] = (
+                module.threshold.item() if hasattr(module, "threshold") else 1.0
+            )
+            params["reset_mechanism"] = (
+                module.reset_mechanism
+                if hasattr(module, "reset_mechanism")
+                else "subtract"
+            )
+            if hasattr(module, "alpha"):
+                params["alpha"] = module.alpha.item()
 
         elif isinstance(module, (nn.Conv2d, nn.Linear)):
-            if hasattr(module, 'weight'):
-                params['weight'] = module.weight.data.clone()
-            if hasattr(module, 'bias') and module.bias is not None:
-                params['bias'] = module.bias.data.clone()
+            if hasattr(module, "weight"):
+                params["weight"] = module.weight.data.clone()
+            if hasattr(module, "bias") and module.bias is not None:
+                params["bias"] = module.bias.data.clone()
 
             if isinstance(module, nn.Conv2d):
-                params['kernel_size'] = module.kernel_size
-                params['stride'] = module.stride
-                params['padding'] = module.padding
+                params["kernel_size"] = module.kernel_size
+                params["stride"] = module.stride
+                params["padding"] = module.padding
 
         return params
 
@@ -263,51 +275,57 @@ class SNNContainer:
         Returns clean parameter dictionary for formal analysis.
         """
         math_params = {
-            'encoding_scheme': self.encoding_scheme,
-            'time_steps': self.time_steps,
-            'num_layers': len(self.layer_sequence),
-            'num_lif_layers': len(self.lif_indices),
-            'layers': []
+            "encoding_scheme": self.encoding_scheme,
+            "time_steps": self.time_steps,
+            "num_layers": len(self.layer_sequence),
+            "num_lif_layers": len(self.lif_indices),
+            "layers": [],
         }
 
         for idx in self.layer_sequence:
             layer = self.layer_registry[idx]
-            math_params['layers'].append({
-                'index': idx,
-                'name': layer['name'],
-                'type': layer['type'],
-                'is_spiking': layer['is_spiking'],
-                'params': layer['params']
-            })
+            math_params["layers"].append(
+                {
+                    "index": idx,
+                    "name": layer["name"],
+                    "type": layer["type"],
+                    "is_spiking": layer["is_spiking"],
+                    "params": layer["params"],
+                }
+            )
 
         return math_params
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize container to dictionary for saving."""
         serialized = {
-            'encoding_scheme': self.encoding_scheme,
-            'time_steps': self.time_steps,
-            'lif_indices': self.lif_indices,
-            'layer_sequence': self.layer_sequence,
-            'layers': {}
+            "encoding_scheme": self.encoding_scheme,
+            "time_steps": self.time_steps,
+            "lif_indices": self.lif_indices,
+            "layer_sequence": self.layer_sequence,
+            "layers": {},
         }
 
         for idx, layer in self.layer_registry.items():
-            serialized['layers'][idx] = {
-                'name': layer['name'],
-                'type': layer['type'],
-                'is_spiking': layer['is_spiking'],
-                'params': {k: v.tolist() if isinstance(v, torch.Tensor) else v
-                          for k, v in layer['params'].items()}
+            serialized["layers"][idx] = {
+                "name": layer["name"],
+                "type": layer["type"],
+                "is_spiking": layer["is_spiking"],
+                "params": {
+                    k: v.tolist() if isinstance(v, torch.Tensor) else v
+                    for k, v in layer["params"].items()
+                },
             }
 
         return serialized
 
     def __repr__(self) -> str:
         """String representation of the container."""
-        return (f"SNNContainer(layers={len(self.layer_registry)}, "
-                f"lif_layers={len(self.lif_indices)}, "
-                f"encoding='{self.encoding_scheme}')")
+        return (
+            f"SNNContainer(layers={len(self.layer_registry)}, "
+            f"lif_layers={len(self.lif_indices)}, "
+            f"encoding='{self.encoding_scheme}')"
+        )
 
     def __str__(self) -> str:
         """User-friendly string representation with architecture details."""
@@ -319,12 +337,12 @@ class SNNContainer:
             f"Total Layers: {len(self.layer_registry)}",
             f"LIF Layers: {len(self.lif_indices)}",
             f"\nLayer Architecture:",
-            f"-" * 50
+            f"-" * 50,
         ]
 
         for idx in self.layer_sequence:
             layer = self.layer_registry[idx]
-            marker = "[LIF]" if layer['is_spiking'] else "     "
+            marker = "[LIF]" if layer["is_spiking"] else "     "
             lines.append(f"{marker} [{idx:2d}] {layer['name']:20s} ({layer['type']})")
 
         return "\n".join(lines)

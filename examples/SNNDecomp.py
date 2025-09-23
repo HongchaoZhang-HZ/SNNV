@@ -30,7 +30,7 @@ import argparse
 import json
 from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from snn_decomp import SNNContainer
 
@@ -42,54 +42,142 @@ def parse_arguments():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
     Examples:
-    %(prog)s --model trained_snn.pt
-    %(prog)s --model trained_snn.pt --encoding rate-coding --steps 50
-    %(prog)s --model trained_snn.pt --output params.json --verbose
-        """
+    %(prog)s --model trained_snn.pth
+    %(prog)s --model trained_snn.pth --encoding rate-coding --steps 50
+    %(prog)s --model trained_snn.pth --output params.json --verbose
+        """,
     )
 
     parser.add_argument(
-        '--model', '-m',
+        "--model",
+        "-m",
         type=str,
         required=True,
-        help='Path to the saved SNN model file (.pth recommended for SNNs)'
+        help="Path to the saved SNN model file (.pth recommended for SNNs)",
     )
 
     parser.add_argument(
-        '--encoding', '-e',
+        "--encoding",
+        "-e",
         type=str,
-        default='first-to-fire',
-        choices=['first-to-fire', 'rate-coding', 'temporal-coding'],
-        help='Spike encoding scheme (default: first-to-fire)'
+        default="first-to-fire",
+        choices=["first-to-fire", "rate-coding", "temporal-coding"],
+        help="Spike encoding scheme (default: first-to-fire)",
     )
 
     parser.add_argument(
-        '--steps', '-s',
+        "--steps",
+        "-s",
         type=int,
         default=None,
-        help='Number of simulation time steps (optional)'
+        help="Number of simulation time steps (optional)",
     )
 
     parser.add_argument(
-        '--output', '-o',
+        "--output",
+        "-o",
         type=str,
         default=None,
-        help='Output file path to save mathematical parameters (JSON format)'
+        help="Output file path to save mathematical parameters (JSON format)",
     )
 
     parser.add_argument(
-        '--verbose', '-v',
-        action='store_true',
-        help='Print detailed architecture information'
+        "--verbose",
+        "-v",
+        action="store_true",
+        help="Print detailed architecture information",
     )
 
     parser.add_argument(
-        '--show-params',
-        action='store_true',
-        help='Display layer parameters (weights, biases, etc.)'
+        "--show-params",
+        action="store_true",
+        help="Display layer parameters (weights, biases, etc.)",
     )
 
     return parser.parse_args()
+
+
+def load_model(model_path, encoding_scheme, time_steps):
+    """Load SNN model into container."""
+    print(f"Loading SNN model from: {model_path}")
+    print(f"Encoding scheme: {encoding_scheme}")
+    if time_steps:
+        print(f"Time steps: {time_steps}")
+
+    container = SNNContainer(
+        model=model_path, encoding_scheme=encoding_scheme, time_steps=time_steps
+    )
+    return container
+
+
+def display_architecture(container):
+    """Display container architecture summary."""
+    print("\n" + "=" * 60)
+    print(container)
+    print("=" * 60)
+
+
+def display_lif_layers(container, show_params=False):
+    """Display LIF/spiking layer information."""
+    lif_layers = container.get_lif_layers()
+    print(f"\n📊 Found {len(lif_layers)} LIF/spiking layers:")
+    for idx, layer_info in lif_layers.items():
+        print(f"  - Layer {idx}: {layer_info['name']} (type: {layer_info['type']})")
+        if show_params and layer_info["params"]:
+            print(f"    Parameters: {layer_info['params']}")
+
+
+def display_full_details(container, show_params=False):
+    """Display detailed information for all layers."""
+    print("\n📋 Full Layer Details:")
+    for idx in container:
+        layer = container[idx]
+        print(f"\n  Layer {idx}:")
+        print(f"    Name: {layer['name']}")
+        print(f"    Type: {layer['type']}")
+        print(f"    Is Spiking: {layer['is_spiking']}")
+        if show_params and layer["params"]:
+            for key, value in layer["params"].items():
+                if key in ["weight", "bias"]:
+                    print(f"    {key}: Tensor{tuple(value.shape)}")
+                else:
+                    print(f"    {key}: {value}")
+
+
+def save_mathematical_params(container, output_path):
+    """Save mathematical parameters to JSON file."""
+    math_params = container.get_mathematical_params()
+    print(f"\n💾 Saving mathematical parameters to: {output_path}")
+
+    serialized_params = {
+        "encoding_scheme": math_params["encoding_scheme"],
+        "time_steps": math_params["time_steps"],
+        "num_layers": math_params["num_layers"],
+        "num_lif_layers": math_params["num_lif_layers"],
+        "layers": [],
+    }
+
+    for layer in math_params["layers"]:
+        layer_dict = {
+            "index": layer["index"],
+            "name": layer["name"],
+            "type": layer["type"],
+            "is_spiking": layer["is_spiking"],
+            "params": {},
+        }
+
+        for key, value in layer["params"].items():
+            if hasattr(value, "tolist"):
+                layer_dict["params"][key] = value.tolist()
+            else:
+                layer_dict["params"][key] = value
+
+        serialized_params["layers"].append(layer_dict)
+
+    with open(output_path, "w") as f:
+        json.dump(serialized_params, f, indent=2)
+
+    print(f"✅ Successfully saved parameters")
 
 
 def main():
@@ -100,89 +188,29 @@ def main():
         print(f"Error: Model file not found: {args.model}")
         sys.exit(1)
 
-    print(f"Loading SNN model from: {args.model}")
-    print(f"Encoding scheme: {args.encoding}")
-    if args.steps:
-        print(f"Time steps: {args.steps}")
-
     try:
-        container = SNNContainer(
-            model=args.model,
-            encoding_scheme=args.encoding,
-            time_steps=args.steps
-        )
+        container = load_model(args.model, args.encoding, args.steps)
 
-        print("\n" + "="*60)
-        print(container)
-        print("="*60)
+        display_architecture(container)
 
-        lif_layers = container.get_lif_layers()
-        print(f"\n=� Found {len(lif_layers)} LIF/spiking layers:")
-        for idx, layer_info in lif_layers.items():
-            print(f"  - Layer {idx}: {layer_info['name']} (type: {layer_info['type']})")
-            if args.show_params and layer_info['params']:
-                print(f"    Parameters: {layer_info['params']}")
+        display_lif_layers(container, show_params=args.show_params)
 
         if args.verbose:
-            print("\n=� Full Layer Details:")
-            for idx in container:
-                layer = container[idx]
-                print(f"\n  Layer {idx}:")
-                print(f"    Name: {layer['name']}")
-                print(f"    Type: {layer['type']}")
-                print(f"    Is Spiking: {layer['is_spiking']}")
-                if args.show_params and layer['params']:
-                    for key, value in layer['params'].items():
-                        if key in ['weight', 'bias']:
-                            print(f"    {key}: Tensor{tuple(value.shape)}")
-                        else:
-                            print(f"    {key}: {value}")
-
-        math_params = container.get_mathematical_params()
+            display_full_details(container, show_params=args.show_params)
 
         if args.output:
-            output_path = Path(args.output)
-            print(f"\n=� Saving mathematical parameters to: {output_path}")
+            save_mathematical_params(container, Path(args.output))
 
-            serialized_params = {
-                'encoding_scheme': math_params['encoding_scheme'],
-                'time_steps': math_params['time_steps'],
-                'num_layers': math_params['num_layers'],
-                'num_lif_layers': math_params['num_lif_layers'],
-                'layers': []
-            }
-
-            for layer in math_params['layers']:
-                layer_dict = {
-                    'index': layer['index'],
-                    'name': layer['name'],
-                    'type': layer['type'],
-                    'is_spiking': layer['is_spiking'],
-                    'params': {}
-                }
-
-                for key, value in layer['params'].items():
-                    if hasattr(value, 'tolist'):
-                        layer_dict['params'][key] = value.tolist()
-                    else:
-                        layer_dict['params'][key] = value
-
-                serialized_params['layers'].append(layer_dict)
-
-            with open(output_path, 'w') as f:
-                json.dump(serialized_params, f, indent=2)
-
-            print(f" Successfully saved parameters")
-
-        print("\n( Decomposition complete!")
+        print("\n✨ Decomposition complete!")
 
     except Exception as e:
-        print(f"\nL Error during decomposition: {e}")
+        print(f"\n❌ Error during decomposition: {e}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
