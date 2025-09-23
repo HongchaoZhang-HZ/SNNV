@@ -9,7 +9,7 @@ import os
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from snn_decomp.snn_containter import SNNContainer
+from snn_decomp.SNNContainter import SNNContainer
 from snn_pack.ConvSNN import ConvSNN
 
 
