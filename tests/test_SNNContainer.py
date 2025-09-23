@@ -198,6 +198,17 @@ class TestConvSNNContainer(unittest.TestCase):
         self.assertGreater(math_params['num_lif_layers'], 0)
 
 
+class UnnormalizedSNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.my_conv = nn.Conv2d(1, 8, kernel_size=5)
+        self.custom_lif = Leaky(beta=0.9, threshold=1.0)
+        self.final_linear = nn.Linear(128, 10)
+
+    def forward(self, x):
+        return x
+
+
 class TestModelLoader(unittest.TestCase):
 
     def setUp(self):
@@ -209,8 +220,12 @@ class TestModelLoader(unittest.TestCase):
         shutil.rmtree(self.temp_dir)
 
     def test_load_model_from_pt_file(self):
-        model_path = os.path.join(self.temp_dir, "test_model.pt")
-        torch.save(self.model, model_path)
+        model_path = os.path.join(self.temp_dir, "test_model.pth")
+        save_dict = {
+            'model_state_dict': self.model.state_dict(),
+            'model_class': SimpleTestSNN
+        }
+        torch.save(save_dict, model_path)
 
         container = SNNContainer(
             model=model_path,
@@ -223,7 +238,7 @@ class TestModelLoader(unittest.TestCase):
         self.assertEqual(len(container.lif_indices), 2)
 
     def test_load_model_from_state_dict(self):
-        model_path = os.path.join(self.temp_dir, "test_model_state.pt")
+        model_path = os.path.join(self.temp_dir, "test_model_state.pth")
 
         save_dict = {
             'model_state_dict': self.model.state_dict(),
@@ -250,19 +265,13 @@ class TestModelLoader(unittest.TestCase):
         self.assertIn(".pt or .pth", str(context.exception))
 
     def test_normalize_layer_names(self):
-        class UnnormalizedSNN(nn.Module):
-            def __init__(self):
-                super().__init__()
-                self.my_conv = nn.Conv2d(1, 8, kernel_size=5)
-                self.custom_lif = Leaky(beta=0.9, threshold=1.0)
-                self.final_linear = nn.Linear(128, 10)
-
-            def forward(self, x):
-                return x
-
-        model_path = os.path.join(self.temp_dir, "unnormalized.pt")
+        model_path = os.path.join(self.temp_dir, "unnormalized.pth")
         unnormalized_model = UnnormalizedSNN()
-        torch.save(unnormalized_model, model_path)
+        save_dict = {
+            'model_state_dict': unnormalized_model.state_dict(),
+            'model_class': UnnormalizedSNN
+        }
+        torch.save(save_dict, model_path)
 
         container = SNNContainer(model=model_path)
 
@@ -273,8 +282,12 @@ class TestModelLoader(unittest.TestCase):
         self.assertTrue(any('fc' in name or 'linear' in name for name in layer_names))
 
     def test_loaded_model_has_correct_params(self):
-        model_path = os.path.join(self.temp_dir, "param_test.pt")
-        torch.save(self.model, model_path)
+        model_path = os.path.join(self.temp_dir, "param_test.pth")
+        save_dict = {
+            'model_state_dict': self.model.state_dict(),
+            'model_class': SimpleTestSNN
+        }
+        torch.save(save_dict, model_path)
 
         container = SNNContainer(model=model_path)
 
