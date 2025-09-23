@@ -10,12 +10,61 @@ The SNN Decomposition idea consists of the following main components:
 The SNN Decomposition package is structured as follows:
 
 ## Container for SNN layers
-We define a container class to hold the SNN layers and their parameters. This class provides methods to:
-- Add layers to the container
-- Retrieve layers and their parameters
-- Visualize the network architecture
-- Export the network to a standard format (e.g., ONNX)
-- Support common SNN layers such as LIF
+We define a container class `SNNContainer` to hold the SNN model and extract its architectural information for mathematical decomposition. This class takes a trained SNN model and automatically analyzes its structure.
+
+### Initialization Parameters:
+- `model`: The SNN model (torch.nn.Module)
+- `encoding_scheme`: Spike encoding scheme, default="first-to-fire"
+  - Options: "first-to-fire", "rate-coding", "temporal-coding"
+- `time_steps`: Number of time steps for simulation (optional, can be inferred)
+
+### Core Functionality:
+1. **Model Ingestion**:
+   - Accept a trained SNN model as input
+   - Automatically parse the model architecture using `model.named_modules()`
+
+2. **Layer Indexing and Classification**:
+   - Assign unique index to each layer (sequential numbering)
+   - Create layer registry: `self.layers` dict mapping index → layer object
+   - Identify and tag LIF/Leaky layers: `self.lif_indices` list of indices
+   - Classify layer types: Conv, Linear, Pool, LIF, Leaky, etc.
+   - Store layer parameters (weights, biases, membrane params for LIF)
+
+3. **Architecture Extraction**:
+   - Build layer connectivity graph (which layer feeds into which)
+   - Extract dimensions: input/output shapes for each layer
+   - Identify LIF neuron parameters: tau (time constant), threshold, reset mechanism
+
+4. **Configuration Storage**:
+   - Store encoding scheme setting
+   - Store mathematical formulation preferences (first-to-fire dynamics)
+   - Maintain metadata for clean mathematical expression derivation
+
+### Data Structure:
+```python
+self.layer_registry = {
+    index: {
+        'name': str,           # e.g., 'conv1', 'lif1'
+        'type': str,           # e.g., 'Conv2d', 'Leaky'
+        'module': nn.Module,   # actual layer object
+        'params': dict,        # weights, tau, threshold, etc.
+        'input_shape': tuple,
+        'output_shape': tuple,
+        'is_spiking': bool     # True for LIF/Leaky layers
+    }
+}
+self.lif_indices = [...]       # indices of all LIF layers
+self.encoding_scheme = str     # encoding scheme setting
+self.layer_sequence = [...]    # ordered list of indices
+```
+
+### Methods:
+- `extract_architecture()`: Parse model and build layer registry
+- `get_lif_layers()`: Return all LIF layer information
+- `get_layer(index)`: Retrieve specific layer by index
+- `get_mathematical_params()`: Export params in format for decomposition
+- `visualize_architecture()`: Display network structure with indices
+- `to_dict()`: Serialize container to dictionary for saving
 
 ## Spiking pattern
 The spiking pattern is defined for each layer as a binary matrix where each entry indicates whether a neuron fired (1) or not (0) at each time step. The spike pattern is a matrix of shape (T, N) where T is the number of time steps and N is the number of neurons in the layer. It will be used to represent the behavior of the SNN during inference. 
