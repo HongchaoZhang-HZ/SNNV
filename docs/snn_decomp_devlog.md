@@ -313,12 +313,74 @@ for t in range(T):
 **See [effective_synapses_design.md](effective_synapses_design.md) for detailed class design and methods.** 
 
 
-## Decomposition engine
-The decomposition engine is responsible for breaking down the SNN into layers that can be analyzed independently. This engine takes the SNN container and represents each layer as a separate entity. Each layer is represented by two components: the layer parameters and the spiking pattern.
+## Decomposition Engine
 
-This engine provides methods to:
-- Decompose the SNN into individual layers
-- Store each spiking layer into a standard format
-- Save and load the spiking layers to a file
-- Interface with backend solvers for analysis
-- Handle different types of layers (e.g., convolutional, fully connected, pooling)
+The decomposition engine breaks down an SNN into layer-wise representations by running inference and capturing spiking patterns and effective synapses.
+
+### Core Concept
+**Input → DecompositionEngine → Layer-wise Decomposition**
+
+Each decomposed layer contains:
+- Layer parameters (weights, biases, LIF params)
+- Spiking patterns (temporal firing behavior)
+- Effective synapses (connections to next layer)
+
+### Main Components
+
+**DecompositionEngine Class:**
+- Takes `SNNContainer` with model architecture
+- Supports single input and batch processing
+- Runs inference while capturing layer-wise behavior
+
+**DecomposedLayer Dataclass:**
+- `layer_idx`, `layer_name`, `layer_type`
+- `parameters`: weights, biases, LIF params
+- `spiking_pattern`: SpikingPattern (for LIF layers)
+- `input_shape`, `output_shape`, `is_spiking`
+
+### Key Methods
+
+**Decomposition:**
+- `decompose(input_data, record_membrane)`: Main method supporting single/batch
+  - Auto-detects batch dimension
+  - Returns Dict[layer_idx → DecomposedLayer]
+- `_decompose_single(input)`: Core logic for one input
+- `_encode_input(input)`: Convert input to SpikingPattern
+- `_propagate_through_lif(eff_syn, lif_params)`: LIF dynamics simulation
+
+**Access:**
+- `get_layer(idx)`: Retrieve decomposed layer
+- `get_lif_layers()`: Get all spiking layers
+- `get_effective_synapses(src, tgt)`: Get EffectiveSynapses pair
+
+**Serialization:**
+- `save(filepath, format, include_patterns)`: Save decomposition
+- `load(filepath)`: Load saved decomposition (classmethod)
+
+**Analysis:**
+- `analyze_layer_sparsity()`: Spike density per layer
+- `visualize_decomposition(layer_idx)`: Plot architecture and spikes
+
+**Solver Interface** [PLACEHOLDER]:
+- `export_verification_query(property_spec, output)`: Export to Marabou/Z3
+
+### Usage Example
+
+```python
+# Create engine
+engine = DecompositionEngine(container)
+
+# Single input
+input_data = torch.randn(1, 28, 28)
+decomposed = engine.decompose(input_data)
+
+# Batch input (same function!)
+batch_data = torch.randn(32, 1, 28, 28)
+batch_decomposed = engine.decompose(batch_data)
+
+# Access results
+layer_2 = engine.get_layer(2)
+eff_syn = engine.get_effective_synapses(1, 2)
+```
+
+**See [decomposition_engine_design.md](classes/decomposition_engine_design.md) for detailed design.**

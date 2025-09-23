@@ -2,21 +2,74 @@
 
 A research project focused on adversarial robustness analysis of spiking neural networks using visualization techniques like Grad-CAM and saliency maps.
 
-## 🏗️ Architecture
+## Overview
 
-The project implements a **ConvSNN** (Convolutional Spiking Neural Network) with the following architecture:
+Successfully implemented a complete SNN decomposition framework with 67 passing tests.
+
+## Implemented Components
+
+### 1. **SNNContainer** (22 tests ✅)
+- Architecture extraction and layer indexing
+- LIF layer identification
+- Model loading from .pt/.pth files
+- Layer normalization and parameter extraction
+
+### 2. **SpikingPattern** (21 tests ✅)
+- Adaptive sparse/dense storage based on spike rate
+- Temporal operators (==, !=, -, negate, first_spike_only)
+- Serialization (.pt, .npz, .json)
+- Raster plots and analysis methods
+
+### 3. **EffectiveSynapses** (14 tests ✅)
+- Callable on-demand W×P[t] computation
+- Linear and Conv2d layer support
+- `propagate()` method for LIF current
+- Synapse utilization analysis
+
+### 4. **DecompositionEngine** (10 tests ✅)
+- Single and batch input decomposition
+- Layer-wise spiking pattern capture
+- First-to-fire and rate-coding encoding
+- Effective synapses tracking
+
+### 5. **DecomposedLayer** (included in engine tests)
+- Dataclass for layer representation
+- Serialization to/from dict
+- Parameters + SpikingPattern storage
+
+## File Structure
 
 ```
-Input (1×28×28) → Conv2D(8) → ReLU → LIF → MaxPool →
-                   Conv2D(16) → ReLU → LIF → MaxPool →
-                   GlobalAvgPool → FC(10) → LIF → Output
-```
+src/snn_decomp/
+├── __init__.py                 # Package exports
+├── SNNContainter.py            # Model container
+├── SpikingPattern.py           # Spike storage
+├── EffectiveSynapses.py        # W×P computation
+├── DecomposedLayer.py          # Layer dataclass
+├── DecompositionEngine.py      # Main engine
+├── fcnhandler.py               # Function handlers
+│   ├── encode_input()          # Input encoding
+│   ├── propagate_through_lif() # LIF dynamics
+│   ├── handle_conv2d()         # Conv2d ops
+│   ├── handle_linear()         # Linear ops
+│   └── handle_pooling()        # Pooling ops
+└── solver_interfaces/          # Placeholder
+    ├── __init__.py
+    └── base_interface.py       # Base class
 
-### Key Features
-- **Leaky Integrate-and-Fire (LIF) neurons** with configurable decay constants
-- **Spike-based computation** over multiple time steps (25 steps)
-- **SNNTorch integration** for modern SNN operations
-- **MNIST classification** with 10-class output
+tests/
+├── test_SNNContainer.py        # 22 tests
+├── test_SpikingPattern.py      # 21 tests
+├── test_EffectiveSynapses.py   # 14 tests
+└── test_DecompositionEngine.py # 10 tests
+
+docs/
+└── classes/
+    ├── snn_container_design.md
+    ├── spiking_pattern_design.md
+    ├── effective_synapses_design.md
+    └── decomposition_engine_design.md
+```
 
 ## 🚀 Quick Start
 
