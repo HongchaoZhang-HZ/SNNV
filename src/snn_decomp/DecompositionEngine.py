@@ -105,7 +105,7 @@ class DecompositionEngine:
         Decompose for a single input sample.
 
         Args:
-            input_sample: Single input (C, H, W) or (features,)
+            input_sample: Single input (C, H, W) or (features,) - RAW continuous input
             record_membrane: Whether to record membrane potentials
 
         Returns:
@@ -113,8 +113,9 @@ class DecompositionEngine:
         """
         input_sample = input_sample.to(self.device)
 
-        current_pattern = self._encode_input(input_sample)
-        current_activation = None
+        current_activation = input_sample
+        current_pattern = None
+        decomposed_layers = {}
 
         for layer_idx in self.container.layer_sequence:
             layer_info = self.container[layer_idx]
@@ -123,39 +124,47 @@ class DecompositionEngine:
             layer_name = layer_info['name']
 
             if layer_info['is_spiking']:
-                prev_layer_idx = layer_idx - 1 if layer_idx > 0 else None
+                if current_activation is None:
+                    if current_pattern is None:
+                        raise ValueError(f"LIF layer {layer_idx} has no input current or pattern")
 
-                if prev_layer_idx is not None and prev_layer_idx >= 0:
+                    prev_layer_idx = layer_idx - 1
                     prev_layer_info = self.container[prev_layer_idx]
-                    prev_params = prev_layer_info['params']
-                else:
-                    raise ValueError("LIF layer must have a preceding layer with weights")
 
-                eff_syn = EffectiveSynapses(
-                    weights=prev_params['weight'],
-                    presynaptic_pattern=current_pattern,
-                    layer_type='linear' if 'Linear' in prev_layer_info['type'] else 'conv2d',
-                    bias=prev_params.get('bias')
-                )
+                    eff_syn = EffectiveSynapses(
+                        weights=prev_layer_info['params']['weight'],
+                        presynaptic_pattern=current_pattern,
+                        layer_type='linear' if 'Linear' in prev_layer_info['type'] else 'conv2d',
+                        bias=prev_layer_info['params'].get('bias')
+                    )
 
-                output_pattern = fcnhandler.propagate_through_lif(
-                    eff_syn=eff_syn,
-                    lif_params=layer_params,
-                    time_steps=self.time_steps,
-                    record_membrane=record_membrane,
-                    device=self.device
-                )
+                    output_pattern = fcnhandler.propagate_through_lif(
+                        eff_syn=eff_syn,
+                        lif_params=layer_params,
+                        time_steps=self.time_steps,
+                        record_membrane=record_membrane,
+                        device=self.device,
+                        encoding_scheme=self.encoding_scheme
+                    )
 
-                if prev_layer_idx is not None and prev_layer_idx in self.decomposed_layers:
                     self.effective_synapses_pairs[(prev_layer_idx, layer_idx)] = eff_syn
+                else:
+                    output_pattern = fcnhandler.propagate_lif_with_current(
+                        input_current=current_activation,
+                        lif_params=layer_params,
+                        time_steps=self.time_steps,
+                        record_membrane=record_membrane,
+                        device=self.device,
+                        encoding_scheme=self.encoding_scheme
+                    )
 
-                self.decomposed_layers[layer_idx] = DecomposedLayer(
+                decomposed_layers[layer_idx] = DecomposedLayer(
                     layer_idx=layer_idx,
                     layer_name=layer_name,
                     layer_type=layer_type,
                     parameters=layer_params,
                     spiking_pattern=output_pattern,
-                    input_shape=tuple(current_pattern.to_dense().shape) if hasattr(current_pattern, 'to_dense') else (),
+                    input_shape=(),
                     output_shape=tuple(output_pattern.to_dense().shape),
                     is_spiking=True,
                     device=self.device
@@ -165,23 +174,21 @@ class DecompositionEngine:
                 current_activation = None
 
             else:
-                if current_activation is None and current_pattern is not None:
-                    current_activation = current_pattern.to_dense().float().mean(dim=0)
+                if current_activation is not None:
+                    if 'Conv' in layer_type:
+                        current_activation = fcnhandler.handle_conv2d(
+                            current_activation, layer_params, self.device
+                        )
+                    elif 'Linear' in layer_type:
+                        current_activation = fcnhandler.handle_linear(
+                            current_activation, layer_params, self.device
+                        )
+                    elif 'Pool' in layer_type:
+                        current_activation = fcnhandler.handle_pooling(
+                            current_activation, layer_type, layer_params, self.device
+                        )
 
-                if 'Conv' in layer_type:
-                    current_activation = fcnhandler.handle_conv2d(
-                        current_activation, layer_params, self.device
-                    )
-                elif 'Linear' in layer_type:
-                    current_activation = fcnhandler.handle_linear(
-                        current_activation, layer_params, self.device
-                    )
-                elif 'Pool' in layer_type:
-                    current_activation = fcnhandler.handle_pooling(
-                        current_activation, layer_type, layer_params, self.device
-                    )
-
-                self.decomposed_layers[layer_idx] = DecomposedLayer(
+                decomposed_layers[layer_idx] = DecomposedLayer(
                     layer_idx=layer_idx,
                     layer_name=layer_name,
                     layer_type=layer_type,
@@ -193,7 +200,8 @@ class DecompositionEngine:
                     device=self.device
                 )
 
-        return self.decomposed_layers
+        self.decomposed_layers = decomposed_layers
+        return decomposed_layers
 
     def _encode_input(self, input_tensor: torch.Tensor) -> SpikingPattern:
         """

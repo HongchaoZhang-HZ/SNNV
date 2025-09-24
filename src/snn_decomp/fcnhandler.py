@@ -61,12 +61,79 @@ def encode_input(
         raise ValueError(f"Unknown encoding scheme: {encoding_scheme}")
 
 
+def propagate_lif_with_current(
+    input_current: torch.Tensor,
+    lif_params: Dict[str, Any],
+    time_steps: int,
+    record_membrane: bool = False,
+    device: torch.device = None,
+    encoding_scheme: str = "rate-coding"
+) -> SpikingPattern:
+    """
+    Propagate constant input current through LIF layer.
+
+    Args:
+        input_current: Constant input current to each neuron (shape: [N])
+        lif_params: Dict with 'beta', 'threshold', 'reset_mechanism'
+        time_steps: Number of timesteps
+        record_membrane: Whether to record voltages
+        device: Computation device
+        encoding_scheme: 'first-to-fire' or 'rate-coding'
+
+    Returns:
+        SpikingPattern of postsynaptic layer
+    """
+    beta = lif_params.get('beta', 0.9)
+    threshold = lif_params.get('threshold', 1.0)
+
+    if device is None:
+        device = input_current.device
+
+    N_post = input_current.numel()
+    input_current = input_current.flatten()
+
+    membrane = torch.zeros(N_post, device=device)
+    has_fired = torch.zeros(N_post, dtype=torch.bool, device=device)
+
+    all_spikes = torch.zeros(time_steps, N_post, dtype=torch.bool, device=device)
+    all_membranes = None
+    if record_membrane:
+        all_membranes = torch.zeros(time_steps, N_post, dtype=torch.float32, device=device)
+
+    for t in range(time_steps):
+        if encoding_scheme == "first-to-fire":
+            membrane = torch.where(has_fired, membrane, beta * membrane + input_current)
+        else:
+            membrane = beta * membrane + input_current
+
+        spikes = (membrane >= threshold).float()
+
+        if encoding_scheme == "first-to-fire":
+            spikes = torch.where(has_fired, torch.zeros_like(spikes), spikes)
+            has_fired = has_fired | (spikes > 0)
+
+        membrane = membrane - spikes * threshold
+
+        all_spikes[t] = spikes.bool()
+        if record_membrane:
+            all_membranes[t] = membrane.clone()
+
+    output_pattern = SpikingPattern(time_steps, N_post, device=device)
+    output_pattern.record_spikes(all_spikes)
+
+    if record_membrane:
+        output_pattern.record_membrane(all_membranes)
+
+    return output_pattern
+
+
 def propagate_through_lif(
     eff_syn: EffectiveSynapses,
     lif_params: Dict[str, Any],
     time_steps: int,
     record_membrane: bool = False,
-    device: torch.device = None
+    device: torch.device = None,
+    encoding_scheme: str = "rate-coding"
 ) -> SpikingPattern:
     """
     Propagate through LIF layer using effective synapses.
@@ -77,6 +144,7 @@ def propagate_through_lif(
         time_steps: Number of timesteps
         record_membrane: Whether to record voltages
         device: Computation device
+        encoding_scheme: 'first-to-fire' or 'rate-coding'
 
     Returns:
         SpikingPattern of postsynaptic layer
@@ -95,6 +163,7 @@ def propagate_through_lif(
         device = eff_syn.weights.device
 
     membrane = torch.zeros(N_post, device=device)
+    has_fired = torch.zeros(N_post, dtype=torch.bool, device=device)
 
     all_spikes = torch.zeros(time_steps, N_post, dtype=torch.bool, device=device)
     all_membranes = None
@@ -107,11 +176,18 @@ def propagate_through_lif(
         if current.ndim > 1:
             current = current.flatten()
 
-        membrane = beta * membrane + current
+        if encoding_scheme == "first-to-fire":
+            membrane = torch.where(has_fired, membrane, beta * membrane + current)
+        else:
+            membrane = beta * membrane + current
 
         spikes = (membrane >= threshold).float()
 
-        membrane = membrane * (1 - spikes)
+        if encoding_scheme == "first-to-fire":
+            spikes = torch.where(has_fired, torch.zeros_like(spikes), spikes)
+            has_fired = has_fired | (spikes > 0)
+
+        membrane = membrane - spikes * threshold
 
         all_spikes[t] = spikes.bool()
         if record_membrane:
