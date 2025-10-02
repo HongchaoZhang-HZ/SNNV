@@ -4,6 +4,7 @@ Function handlers for layer-specific operations in SNN decomposition.
 This module provides handlers for encoding inputs and processing different layer types.
 """
 
+import math
 from typing import Optional, Dict, Any
 import torch
 

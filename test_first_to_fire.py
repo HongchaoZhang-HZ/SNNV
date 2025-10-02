@@ -17,6 +17,7 @@ from pathlib import Path
 # Add src to path for imports
 sys.path.append('src')
 from snn_decomp import SNNContainer, DecompositionEngine
+BETA = 0.8 
 
 
 class TestMLP(nn.Module):
@@ -27,11 +28,11 @@ class TestMLP(nn.Module):
         
         # Layer 1: Input -> Hidden1
         self.fc1 = nn.Linear(input_size, hidden1)
-        self.lif1 = snn.Leaky(beta=0.8, threshold=1.0, reset_mechanism="subtract")
+        self.lif1 = snn.Leaky(beta=0.5, threshold=1.0, reset_mechanism="subtract") # here betas are diff for layers
         
         # Layer 2: Hidden1 -> Hidden2
         self.fc2 = nn.Linear(hidden1, hidden2)
-        self.lif2 = snn.Leaky(beta=0.8, threshold=1.0, reset_mechanism="subtract")
+        self.lif2 = snn.Leaky(beta=BETA, threshold=1.0, reset_mechanism="subtract")
         
         # Layer 3: Hidden2 -> Output
         self.fc3 = nn.Linear(hidden2, output_size)
@@ -234,7 +235,8 @@ def plot_comparison(snntorch_result, decomposed_layers, save_dir="plots"):
     plot_layer_comparison(axes[1], orig_spikes2, decomp_spikes2, "Layer 2 (fc2 -> lif2)")
     
     plt.tight_layout()
-    save_path = Path(save_dir) / 'first_to_fire_comparison.png'
+
+    save_path = Path(save_dir) / f'first_to_fire_comparison_{BETA}.png'
     plt.savefig(save_path, dpi=300, bbox_inches='tight')
     plt.close()
     
@@ -342,7 +344,7 @@ def main():
     model = TestMLP()
     print(f"\nModel Architecture:")
     print(f"  Input (28) -> fc1 -> lif1 (14) -> fc2 -> lif2 (10) -> fc3 (2)")
-    print(f"  Beta: 0.8, Threshold: 1.0")
+    print(f"  Beta: {BETA}, Threshold: 1.0")
     
     # Create test input
     test_input = create_test_input(input_size=28)
