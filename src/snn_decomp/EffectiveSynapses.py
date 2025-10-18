@@ -23,8 +23,8 @@ class EffectiveSynapses:
         self,
         weights: torch.Tensor,
         presynaptic_pattern: SpikingPattern,
-        layer_type: str = 'linear',
-        bias: Optional[torch.Tensor] = None
+        layer_type: str = "linear",
+        bias: Optional[torch.Tensor] = None,
     ) -> None:
         """
         Initialize effective synapse callable.
@@ -45,8 +45,10 @@ class EffectiveSynapses:
         self.T = presynaptic_pattern.num_timesteps
         self.N_pre = presynaptic_pattern.num_neurons
 
-        if self.layer_type not in ['linear', 'conv2d']:
-            raise ValueError(f"Unsupported layer_type: {layer_type}. Must be 'linear' or 'conv2d'")
+        if self.layer_type not in ["linear", "conv2d"]:
+            raise ValueError(
+                f"Unsupported layer_type: {layer_type}. Must be 'linear' or 'conv2d'"
+            )
 
     def __call__(self, timestep: int) -> torch.Tensor:
         """
@@ -64,18 +66,16 @@ class EffectiveSynapses:
         """
         spike_mask = self.presynaptic_pattern.get_spike_mask(timestep)
 
-        if self.layer_type == 'linear':
+        if self.layer_type == "linear":
             return self.weights * spike_mask.unsqueeze(0).float()
 
-        elif self.layer_type == 'conv2d':
+        elif self.layer_type == "conv2d":
             in_channels = self.weights.shape[1]
             channel_mask = spike_mask.view(in_channels, -1).any(dim=1)
             return self.weights * channel_mask.view(1, -1, 1, 1).float()
 
     def propagate(
-        self,
-        timestep: int,
-        input_current: Optional[torch.Tensor] = None
+        self, timestep: int, input_current: Optional[torch.Tensor] = None
     ) -> torch.Tensor:
         """
         Compute synaptic current to next layer at timestep t.
@@ -94,20 +94,18 @@ class EffectiveSynapses:
         if input_current is None:
             input_current = spikes.float()
 
-        if self.layer_type == 'linear':
+        if self.layer_type == "linear":
             current = torch.matmul(self.weights, input_current)
 
-        elif self.layer_type == 'conv2d':
+        elif self.layer_type == "conv2d":
             current = torch.nn.functional.conv2d(
-                input_current.unsqueeze(0),
-                self.weights,
-                bias=self.bias
+                input_current.unsqueeze(0), self.weights, bias=self.bias
             ).squeeze(0)
 
         else:
             raise ValueError(f"Unsupported layer_type: {self.layer_type}")
 
-        if self.bias is not None and self.layer_type == 'linear':
+        if self.bias is not None and self.layer_type == "linear":
             current = current + self.bias
 
         return current
@@ -125,7 +123,7 @@ class EffectiveSynapses:
 
         for t in range(self.T):
             eff_weights = self(t)
-            active_mask |= (eff_weights != 0)
+            active_mask |= eff_weights != 0
 
         return active_mask
 
@@ -146,9 +144,11 @@ class EffectiveSynapses:
         active_synapses = active_mask.sum().item()
 
         return {
-            'total_synapses': total_synapses,
-            'active_synapses': active_synapses,
-            'utilization_rate': active_synapses / total_synapses if total_synapses > 0 else 0.0
+            "total_synapses": total_synapses,
+            "active_synapses": active_synapses,
+            "utilization_rate": active_synapses / total_synapses
+            if total_synapses > 0
+            else 0.0,
         }
 
     def __repr__(self) -> str:

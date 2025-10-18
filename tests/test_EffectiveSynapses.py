@@ -9,8 +9,18 @@ from snn_decomp.SpikingPattern import SpikingPattern
 from snn_decomp.EffectiveSynapses import EffectiveSynapses
 
 
-class TestEffectiveSynapsesLinear(unittest.TestCase):
+class TestImportSmokeTest(unittest.TestCase):
+    """Smoke test to ensure EffectiveSynapses can be imported."""
 
+    def test_import_effective_synapses(self):
+        """Test that EffectiveSynapses class can be imported."""
+        from snn_decomp import EffectiveSynapses as ImportedEffectiveSynapses
+
+        self.assertIsNotNone(ImportedEffectiveSynapses)
+        self.assertTrue(callable(ImportedEffectiveSynapses))
+
+
+class TestEffectiveSynapsesLinear(unittest.TestCase):
     def setUp(self):
         self.T = 50
         self.N_in = 20
@@ -28,20 +38,16 @@ class TestEffectiveSynapsesLinear(unittest.TestCase):
 
     def test_initialization(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         self.assertEqual(eff_syn.T, self.T)
         self.assertEqual(eff_syn.N_pre, self.N_in)
-        self.assertEqual(eff_syn.layer_type, 'linear')
+        self.assertEqual(eff_syn.layer_type, "linear")
 
     def test_callable_interface(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         eff_weights_t10 = eff_syn(10)
@@ -57,8 +63,8 @@ class TestEffectiveSynapsesLinear(unittest.TestCase):
         eff_syn = EffectiveSynapses(
             weights=self.weights,
             presynaptic_pattern=self.pattern,
-            layer_type='linear',
-            bias=self.bias
+            layer_type="linear",
+            bias=self.bias,
         )
 
         current_t10 = eff_syn.propagate(10)
@@ -71,9 +77,7 @@ class TestEffectiveSynapsesLinear(unittest.TestCase):
 
     def test_propagate_with_custom_input(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         custom_input = torch.randn(self.N_in)
@@ -84,9 +88,7 @@ class TestEffectiveSynapsesLinear(unittest.TestCase):
 
     def test_effective_weights_zero_for_no_spikes(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         eff_weights_t5 = eff_syn(5)
@@ -95,9 +97,7 @@ class TestEffectiveSynapsesLinear(unittest.TestCase):
 
     def test_effective_weights_nonzero_for_spikes(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         eff_weights_t10 = eff_syn(10)
@@ -108,7 +108,6 @@ class TestEffectiveSynapsesLinear(unittest.TestCase):
 
 
 class TestEffectiveSynapsesConv2d(unittest.TestCase):
-
     def setUp(self):
         self.T = 30
         self.in_ch = 8
@@ -131,18 +130,16 @@ class TestEffectiveSynapsesConv2d(unittest.TestCase):
         eff_syn = EffectiveSynapses(
             weights=self.weights,
             presynaptic_pattern=self.pattern,
-            layer_type='conv2d',
-            bias=self.bias
+            layer_type="conv2d",
+            bias=self.bias,
         )
 
-        self.assertEqual(eff_syn.layer_type, 'conv2d')
+        self.assertEqual(eff_syn.layer_type, "conv2d")
         self.assertIsNotNone(eff_syn.bias)
 
     def test_callable_conv2d(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='conv2d'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="conv2d"
         )
 
         eff_weights = eff_syn(10)
@@ -153,8 +150,8 @@ class TestEffectiveSynapsesConv2d(unittest.TestCase):
         eff_syn = EffectiveSynapses(
             weights=self.weights,
             presynaptic_pattern=self.pattern,
-            layer_type='conv2d',
-            bias=self.bias
+            layer_type="conv2d",
+            bias=self.bias,
         )
 
         input_current = torch.randn(self.in_ch, self.H, self.W)
@@ -165,7 +162,6 @@ class TestEffectiveSynapsesConv2d(unittest.TestCase):
 
 
 class TestEffectiveSynapsesAnalysis(unittest.TestCase):
-
     def setUp(self):
         self.T = 100
         self.N_in = 30
@@ -183,9 +179,7 @@ class TestEffectiveSynapsesAnalysis(unittest.TestCase):
 
     def test_get_active_synapses_over_time(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         active_mask = eff_syn.get_active_synapses_over_time()
@@ -199,21 +193,19 @@ class TestEffectiveSynapsesAnalysis(unittest.TestCase):
 
     def test_compute_synapse_utilization(self):
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=self.pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=self.pattern, layer_type="linear"
         )
 
         stats = eff_syn.compute_synapse_utilization()
 
-        self.assertIn('total_synapses', stats)
-        self.assertIn('active_synapses', stats)
-        self.assertIn('utilization_rate', stats)
+        self.assertIn("total_synapses", stats)
+        self.assertIn("active_synapses", stats)
+        self.assertIn("utilization_rate", stats)
 
-        self.assertEqual(stats['total_synapses'], self.weights.numel())
-        self.assertGreater(stats['active_synapses'], 0)
-        self.assertGreaterEqual(stats['utilization_rate'], 0.0)
-        self.assertLessEqual(stats['utilization_rate'], 1.0)
+        self.assertEqual(stats["total_synapses"], self.weights.numel())
+        self.assertGreater(stats["active_synapses"], 0)
+        self.assertGreaterEqual(stats["utilization_rate"], 0.0)
+        self.assertLessEqual(stats["utilization_rate"], 1.0)
 
     def test_utilization_with_no_spikes(self):
         spikes = torch.zeros(self.T, self.N_in, dtype=torch.bool)
@@ -221,28 +213,23 @@ class TestEffectiveSynapsesAnalysis(unittest.TestCase):
         pattern.record_spikes(spikes)
 
         eff_syn = EffectiveSynapses(
-            weights=self.weights,
-            presynaptic_pattern=pattern,
-            layer_type='linear'
+            weights=self.weights, presynaptic_pattern=pattern, layer_type="linear"
         )
 
         stats = eff_syn.compute_synapse_utilization()
 
-        self.assertEqual(stats['active_synapses'], 0)
-        self.assertEqual(stats['utilization_rate'], 0.0)
+        self.assertEqual(stats["active_synapses"], 0)
+        self.assertEqual(stats["utilization_rate"], 0.0)
 
 
 class TestEffectiveSynapsesEdgeCases(unittest.TestCase):
-
     def test_invalid_layer_type(self):
         pattern = SpikingPattern(10, 5)
         weights = torch.randn(3, 5)
 
         with self.assertRaises(ValueError):
             EffectiveSynapses(
-                weights=weights,
-                presynaptic_pattern=pattern,
-                layer_type='invalid'
+                weights=weights, presynaptic_pattern=pattern, layer_type="invalid"
             )
 
     def test_repr(self):
@@ -250,15 +237,13 @@ class TestEffectiveSynapsesEdgeCases(unittest.TestCase):
         weights = torch.randn(3, 5)
 
         eff_syn = EffectiveSynapses(
-            weights=weights,
-            presynaptic_pattern=pattern,
-            layer_type='linear'
+            weights=weights, presynaptic_pattern=pattern, layer_type="linear"
         )
 
         repr_str = repr(eff_syn)
-        self.assertIn('EffectiveSynapses', repr_str)
-        self.assertIn('linear', repr_str)
+        self.assertIn("EffectiveSynapses", repr_str)
+        self.assertIn("linear", repr_str)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

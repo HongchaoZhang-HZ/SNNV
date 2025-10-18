@@ -27,7 +27,7 @@ class SpikingPattern:
         num_neurons: int,
         sparse_threshold: float = 0.3,
         device: Optional[torch.device] = None,
-        dtype: torch.dtype = torch.bool
+        dtype: torch.dtype = torch.bool,
     ) -> None:
         """
         Initialize SpikingPattern container.
@@ -42,7 +42,7 @@ class SpikingPattern:
         self.num_timesteps = num_timesteps
         self.num_neurons = num_neurons
         self.sparse_threshold = sparse_threshold
-        self.device = device if device is not None else torch.device('cpu')
+        self.device = device if device is not None else torch.device("cpu")
         self.dtype = dtype
 
         self.spike_data: Optional[torch.Tensor] = None
@@ -52,9 +52,7 @@ class SpikingPattern:
         self._initialized: bool = False
 
     def record_spikes(
-        self,
-        spikes: torch.Tensor,
-        timestep: Optional[int] = None
+        self, spikes: torch.Tensor, timestep: Optional[int] = None
     ) -> None:
         """
         Store spike pattern from simulation.
@@ -67,9 +65,13 @@ class SpikingPattern:
             if not self._initialized:
                 self._initialize_storage(spikes.unsqueeze(0))
             if self.is_sparse:
-                raise NotImplementedError("Incremental sparse recording not yet supported")
+                raise NotImplementedError(
+                    "Incremental sparse recording not yet supported"
+                )
             else:
-                self.spike_data[timestep] = spikes.to(dtype=torch.uint8, device=self.device)
+                self.spike_data[timestep] = spikes.to(
+                    dtype=torch.uint8, device=self.device
+                )
         else:
             self._initialize_storage(spikes)
 
@@ -88,7 +90,7 @@ class SpikingPattern:
                 indices.t(),
                 values,
                 size=(self.num_timesteps, self.num_neurons),
-                device=self.device
+                device=self.device,
             )
             self.is_sparse = True
         else:
@@ -98,9 +100,7 @@ class SpikingPattern:
         self._initialized = True
 
     def record_membrane(
-        self,
-        voltages: torch.Tensor,
-        timestep: Optional[int] = None
+        self, voltages: torch.Tensor, timestep: Optional[int] = None
     ) -> None:
         """
         Store membrane potential traces.
@@ -114,13 +114,12 @@ class SpikingPattern:
                 self.num_timesteps,
                 self.num_neurons,
                 dtype=torch.float32,
-                device=self.device
+                device=self.device,
             )
 
         if timestep is not None:
             self.membrane_data[timestep] = voltages.to(
-                dtype=torch.float32,
-                device=self.device
+                dtype=torch.float32, device=self.device
             )
         else:
             self.membrane_data = voltages.to(dtype=torch.float32, device=self.device)
@@ -180,7 +179,7 @@ class SpikingPattern:
                 self.num_timesteps,
                 self.num_neurons,
                 dtype=torch.bool,
-                device=self.device
+                device=self.device,
             )
 
         if self.is_sparse:
@@ -202,7 +201,7 @@ class SpikingPattern:
             indices,
             values,
             size=(self.num_timesteps, self.num_neurons),
-            device=self.device
+            device=self.device,
         )
 
     def get_spike_rate(self) -> float:
@@ -286,7 +285,7 @@ class SpikingPattern:
         else:
             self.spike_data[time_idx, neuron_idx] = int(value)
 
-    def __eq__(self, other: 'SpikingPattern') -> bool:
+    def __eq__(self, other: "SpikingPattern") -> bool:
         """
         Element-wise equality check.
 
@@ -299,15 +298,17 @@ class SpikingPattern:
         if not isinstance(other, SpikingPattern):
             return False
 
-        if self.num_timesteps != other.num_timesteps or \
-           self.num_neurons != other.num_neurons:
+        if (
+            self.num_timesteps != other.num_timesteps
+            or self.num_neurons != other.num_neurons
+        ):
             return False
 
         self_dense = self.to_dense()
         other_dense = other.to_dense()
         return torch.all(self_dense == other_dense).item()
 
-    def __ne__(self, other: 'SpikingPattern') -> bool:
+    def __ne__(self, other: "SpikingPattern") -> bool:
         """
         Element-wise inequality check.
 
@@ -319,7 +320,7 @@ class SpikingPattern:
         """
         return not self.__eq__(other)
 
-    def __sub__(self, other: 'SpikingPattern') -> 'SpikingPattern':
+    def __sub__(self, other: "SpikingPattern") -> "SpikingPattern":
         """
         Compute spike difference (spikes in self but NOT in other).
 
@@ -329,8 +330,10 @@ class SpikingPattern:
         Returns:
             New SpikingPattern with difference
         """
-        if self.num_timesteps != other.num_timesteps or \
-           self.num_neurons != other.num_neurons:
+        if (
+            self.num_timesteps != other.num_timesteps
+            or self.num_neurons != other.num_neurons
+        ):
             raise ValueError("Patterns must have same dimensions for subtraction")
 
         self_dense = self.to_dense()
@@ -342,12 +345,12 @@ class SpikingPattern:
             self.num_timesteps,
             self.num_neurons,
             sparse_threshold=self.sparse_threshold,
-            device=self.device
+            device=self.device,
         )
         result.record_spikes(diff)
         return result
 
-    def negate(self, neuron_idx: int, time_idx: int) -> 'SpikingPattern':
+    def negate(self, neuron_idx: int, time_idx: int) -> "SpikingPattern":
         """
         Flip spike state at specific location.
 
@@ -365,12 +368,12 @@ class SpikingPattern:
             self.num_timesteps,
             self.num_neurons,
             sparse_threshold=self.sparse_threshold,
-            device=self.device
+            device=self.device,
         )
         result.record_spikes(result_data)
         return result
 
-    def first_spike_only(self) -> 'SpikingPattern':
+    def first_spike_only(self) -> "SpikingPattern":
         """
         Keep only first spike per neuron, erase all subsequent spikes.
 
@@ -390,7 +393,7 @@ class SpikingPattern:
             self.num_timesteps,
             self.num_neurons,
             sparse_threshold=self.sparse_threshold,
-            device=self.device
+            device=self.device,
         )
         new_pattern.record_spikes(result)
         return new_pattern
@@ -422,9 +425,9 @@ class SpikingPattern:
             spike_times = np.where(dense[:, n])[0]
             ax.vlines(spike_times, n - 0.4, n + 0.4, **kwargs)
 
-        ax.set_xlabel('Time Step')
-        ax.set_ylabel('Neuron Index')
-        ax.set_title('Spike Raster Plot')
+        ax.set_xlabel("Time Step")
+        ax.set_ylabel("Neuron Index")
+        ax.set_title("Spike Raster Plot")
         ax.set_ylim(-0.5, self.num_neurons - 0.5)
         ax.set_xlim(0, self.num_timesteps)
 
@@ -454,10 +457,10 @@ class SpikingPattern:
         dense = self.to_dense()
         spike_counts = dense.sum(dim=1).cpu().numpy()
 
-        ax.hist(spike_counts, bins=bins, edgecolor='black')
-        ax.set_xlabel('Spike Count')
-        ax.set_ylabel('Frequency')
-        ax.set_title('Spike Count Distribution Over Time')
+        ax.hist(spike_counts, bins=bins, edgecolor="black")
+        ax.set_xlabel("Spike Count")
+        ax.set_ylabel("Frequency")
+        ax.set_title("Spike Count Distribution Over Time")
 
         return fig
 
@@ -472,19 +475,19 @@ class SpikingPattern:
         spike_coords = dense.nonzero().cpu().tolist()
 
         return {
-            'num_timesteps': self.num_timesteps,
-            'num_neurons': self.num_neurons,
-            'spike_rate': self.get_spike_rate(),
-            'is_sparse': self.is_sparse,
-            'spike_coordinates': spike_coords,
-            'metadata': {
-                'device': str(self.device),
-                'dtype': str(self.dtype),
-                'sparse_threshold': self.sparse_threshold
-            }
+            "num_timesteps": self.num_timesteps,
+            "num_neurons": self.num_neurons,
+            "spike_rate": self.get_spike_rate(),
+            "is_sparse": self.is_sparse,
+            "spike_coordinates": spike_coords,
+            "metadata": {
+                "device": str(self.device),
+                "dtype": str(self.dtype),
+                "sparse_threshold": self.sparse_threshold,
+            },
         }
 
-    def save(self, filepath: str, format: str = 'pt') -> None:
+    def save(self, filepath: str, format: str = "pt") -> None:
         """
         Save to file.
 
@@ -494,34 +497,40 @@ class SpikingPattern:
         """
         path = Path(filepath)
 
-        if format == 'pt':
-            torch.save({
-                'num_timesteps': self.num_timesteps,
-                'num_neurons': self.num_neurons,
-                'spike_data': self.to_dense(),
-                'membrane_data': self.membrane_data,
-                'metadata': {
-                    'spike_rate': self.spike_rate,
-                    'sparse_threshold': self.sparse_threshold
-                }
-            }, path)
-        elif format == 'npz':
+        if format == "pt":
+            torch.save(
+                {
+                    "num_timesteps": self.num_timesteps,
+                    "num_neurons": self.num_neurons,
+                    "spike_data": self.to_dense(),
+                    "membrane_data": self.membrane_data,
+                    "metadata": {
+                        "spike_rate": self.spike_rate,
+                        "sparse_threshold": self.sparse_threshold,
+                    },
+                },
+                path,
+            )
+        elif format == "npz":
             np.savez(
                 path,
                 spikes=self.to_dense().cpu().numpy(),
-                membrane=self.membrane_data.cpu().numpy() if self.membrane_data is not None else None,
+                membrane=self.membrane_data.cpu().numpy()
+                if self.membrane_data is not None
+                else None,
                 num_timesteps=self.num_timesteps,
-                num_neurons=self.num_neurons
+                num_neurons=self.num_neurons,
             )
-        elif format == 'json':
+        elif format == "json":
             import json
-            with open(path, 'w') as f:
+
+            with open(path, "w") as f:
                 json.dump(self.to_dict(), f, indent=2)
         else:
             raise ValueError(f"Unsupported format: {format}")
 
     @classmethod
-    def load(cls, filepath: str) -> 'SpikingPattern':
+    def load(cls, filepath: str) -> "SpikingPattern":
         """
         Load from file.
 
@@ -533,27 +542,29 @@ class SpikingPattern:
         """
         path = Path(filepath)
 
-        if path.suffix == '.pt':
+        if path.suffix == ".pt":
             data = torch.load(path)
             pattern = cls(
-                num_timesteps=data['num_timesteps'],
-                num_neurons=data['num_neurons'],
-                sparse_threshold=data['metadata'].get('sparse_threshold', 0.3)
+                num_timesteps=data["num_timesteps"],
+                num_neurons=data["num_neurons"],
+                sparse_threshold=data["metadata"].get("sparse_threshold", 0.3),
             )
-            pattern.record_spikes(data['spike_data'])
-            if data.get('membrane_data') is not None:
-                pattern.record_membrane(data['membrane_data'])
+            pattern.record_spikes(data["spike_data"])
+            if data.get("membrane_data") is not None:
+                pattern.record_membrane(data["membrane_data"])
             return pattern
-        elif path.suffix == '.npz':
+        elif path.suffix == ".npz":
             data = np.load(path, allow_pickle=True)
             pattern = cls(
-                num_timesteps=int(data['num_timesteps']),
-                num_neurons=int(data['num_neurons'])
+                num_timesteps=int(data["num_timesteps"]),
+                num_neurons=int(data["num_neurons"]),
             )
-            pattern.record_spikes(torch.from_numpy(data['spikes']))
-            if 'membrane' in data.files:
-                membrane = data['membrane']
-                if membrane is not None and not (isinstance(membrane, np.ndarray) and membrane.dtype == object):
+            pattern.record_spikes(torch.from_numpy(data["spikes"]))
+            if "membrane" in data.files:
+                membrane = data["membrane"]
+                if membrane is not None and not (
+                    isinstance(membrane, np.ndarray) and membrane.dtype == object
+                ):
                     pattern.record_membrane(torch.from_numpy(membrane))
             return pattern
         else:

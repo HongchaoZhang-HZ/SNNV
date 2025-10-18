@@ -1,0 +1,692 @@
+"""
+Star Set Implementation
+
+Provides the Star class for representing convex polytopes in affine form
+x = V·[1; α] subject to linear constraints C·α ≤ d.
+"""
+
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from typing import Optional, Tuple
+
+import numpy as np
+from scipy.optimize import linprog
+
+
+class Star:
+    """
+    Convex Star set representation.
+
+    A Star set represents points x = V·[1; α] where α satisfies C·α ≤ d.
+    This provides an affine representation with linear constraints on predicate variables.
+
+    Attributes:
+        V (np.ndarray): Generator matrix of shape (n, m+1), where V[:, 0] is the center
+        C (np.ndarray): Constraint coefficient matrix of shape (p, m)
+        d (np.ndarray): Constraint bounds of shape (p,)
+        pred_lb (np.ndarray): Lower bounds on predicate variables α, shape (m,)
+        pred_ub (np.ndarray): Upper bounds on predicate variables α, shape (m,)
+        state_lb (Optional[np.ndarray]): Cached lower bounds on state variables x, shape (n,)
+        state_ub (Optional[np.ndarray]): Cached upper bounds on state variables x, shape (n,)
+        outer_zono: Optional outer zonotope approximation
+    """
+
+    def __init__(
+        self,
+        V: np.ndarray,
+        C: np.ndarray,
+        d: np.ndarray,
+        pred_lb: Optional[np.ndarray] = None,
+        pred_ub: Optional[np.ndarray] = None,
+        state_lb: Optional[np.ndarray] = None,
+        state_ub: Optional[np.ndarray] = None,
+        outer_zono=None,
+    ):
+        """
+        Initialize a Star set.
+
+        Args:
+            V: Generator matrix (n, m+1)
+            C: Constraint coefficients (p, m)
+            d: Constraint bounds (p,)
+            pred_lb: Lower bounds on predicates α (m,), defaults to unbounded
+            pred_ub: Upper bounds on predicates α (m,), defaults to unbounded
+            state_lb: Cached state lower bounds (n,), optional
+            state_ub: Cached state upper bounds (n,), optional
+            outer_zono: Outer zonotope approximation, optional
+
+        Raises:
+            ValueError: If dimensions are incompatible or constraints are invalid
+        """
+        # Convert to numpy if torch tensor
+        V = self._to_numpy(V)
+        C = self._to_numpy(C)
+        d = self._to_numpy(d)
+
+        if V.ndim != 2:
+            raise ValueError(f"V must be 2D array, got shape {V.shape}")
+        if C.ndim != 2:
+            raise ValueError(f"C must be 2D array, got shape {C.shape}")
+        if d.ndim != 1:
+            raise ValueError(f"d must be 1D array, got shape {d.shape}")
+
+        n, m_plus_1 = V.shape
+        m = m_plus_1 - 1
+
+        if C.shape[1] != m:
+            raise ValueError(
+                f"C shape {C.shape} incompatible with V shape {V.shape}: "
+                f"expected C.shape[1] == {m}"
+            )
+        if C.shape[0] != d.shape[0]:
+            raise ValueError(
+                f"C shape {C.shape} incompatible with d shape {d.shape}: "
+                f"expected C.shape[0] == d.shape[0]"
+            )
+
+        self.V = V.astype(np.float64)
+        self.C = C.astype(np.float64)
+        self.d = d.astype(np.float64)
+        self.dim = n
+        self.num_pred = m
+        self.num_constraints = C.shape[0]
+
+        # Predicate bounds
+        if pred_lb is None:
+            self.pred_lb = np.full(m, -np.inf, dtype=np.float64)
+        else:
+            pred_lb = self._to_numpy(pred_lb)
+            if pred_lb.shape != (m,):
+                raise ValueError(f"pred_lb shape {pred_lb.shape} != ({m},)")
+            self.pred_lb = pred_lb.astype(np.float64)
+
+        if pred_ub is None:
+            self.pred_ub = np.full(m, np.inf, dtype=np.float64)
+        else:
+            pred_ub = self._to_numpy(pred_ub)
+            if pred_ub.shape != (m,):
+                raise ValueError(f"pred_ub shape {pred_ub.shape} != ({m},)")
+            self.pred_ub = pred_ub.astype(np.float64)
+
+        # State bounds (cached)
+        if state_lb is not None:
+            state_lb = self._to_numpy(state_lb)
+            if state_lb.shape != (n,):
+                raise ValueError(f"state_lb shape {state_lb.shape} != ({n},)")
+            self.state_lb = state_lb.astype(np.float64)
+        else:
+            self.state_lb = None
+
+        if state_ub is not None:
+            state_ub = self._to_numpy(state_ub)
+            if state_ub.shape != (n,):
+                raise ValueError(f"state_ub shape {state_ub.shape} != ({n},)")
+            self.state_ub = state_ub.astype(np.float64)
+        else:
+            self.state_ub = None
+
+        self.outer_zono = outer_zono
+
+    @staticmethod
+    def _to_numpy(arr):
+        """Convert array-like (including torch tensors) to numpy array."""
+        if arr is None:
+            return None
+        if hasattr(arr, "cpu"):  # PyTorch tensor
+            return arr.cpu().numpy()
+        return np.asarray(arr)
+
+    @classmethod
+    def from_bounds(cls, lb: np.ndarray, ub: np.ndarray) -> "Star":
+        """
+        Create a Star from axis-aligned box bounds.
+
+        Args:
+            lb: Lower bounds (n,)
+            ub: Upper bounds (n,)
+
+        Returns:
+            Star representing the box [lb, ub]
+        """
+        lb = cls._to_numpy(lb)
+        ub = cls._to_numpy(ub)
+
+        if lb.shape != ub.shape:
+            raise ValueError(f"lb shape {lb.shape} != ub shape {ub.shape}")
+        if lb.ndim != 1:
+            raise ValueError(f"lb must be 1D, got shape {lb.shape}")
+
+        n = lb.shape[0]
+        center = (lb + ub) / 2
+        radius = (ub - lb) / 2
+
+        # V = [center | diag(radius)]
+        V = np.column_stack([center, np.diag(radius)])
+
+        # Constraints: -1 <= α <= 1
+        C = np.vstack([np.eye(n), -np.eye(n)])
+        d = np.ones(2 * n, dtype=np.float64)
+
+        pred_lb = -np.ones(n, dtype=np.float64)
+        pred_ub = np.ones(n, dtype=np.float64)
+
+        return cls(V, C, d, pred_lb, pred_ub, lb, ub)
+
+    def affine_map(self, W: np.ndarray, b: Optional[np.ndarray] = None) -> "Star":
+        """
+        Apply affine transformation W·x + b to the star set.
+
+        Args:
+            W: Weight matrix (m, n)
+            b: Bias vector (m,), optional
+
+        Returns:
+            Transformed Star set
+
+        Raises:
+            ValueError: If dimensions are incompatible
+        """
+        W = self._to_numpy(W)
+        if b is not None:
+            b = self._to_numpy(b)
+
+        if W.ndim != 2:
+            raise ValueError(f"W must be 2D, got shape {W.shape}")
+        if W.shape[1] != self.dim:
+            raise ValueError(
+                f"W shape {W.shape} incompatible with star dimension {self.dim}"
+            )
+
+        # V' = W · V
+        V_new = W @ self.V
+
+        # Add bias to center if provided
+        if b is not None:
+            if b.shape != (W.shape[0],):
+                raise ValueError(f"b shape {b.shape} != ({W.shape[0]},)")
+            V_new[:, 0] += b
+
+        # Constraints remain unchanged
+        return Star(
+            V_new,
+            self.C.copy(),
+            self.d.copy(),
+            self.pred_lb.copy(),
+            self.pred_ub.copy(),
+            outer_zono=None,  # Invalidate cached zonotope
+        )
+
+    def _solve_lp(
+        self, f: np.ndarray, minimize: bool = True, lp_solver: str = "default"
+    ) -> Optional[float]:
+        """
+        Solve LP: min/max f^T·α subject to C·α ≤ d and pred_lb ≤ α ≤ pred_ub.
+
+        Args:
+            f: Objective coefficient vector (m,)
+            minimize: If True, minimize; else maximize
+            lp_solver: Solver name ('default' uses scipy HiGHS)
+
+        Returns:
+            Optimal objective value, or None if infeasible
+        """
+        if lp_solver not in ["default", "scipy", "scipy-highs"]:
+            raise NotImplementedError(f"LP solver '{lp_solver}' not implemented")
+
+        c = f if minimize else -f
+
+        # Bounds: pred_lb <= α <= pred_ub
+        bounds = list(zip(self.pred_lb, self.pred_ub))
+
+        # Solve LP
+        result = linprog(
+            c,
+            A_ub=self.C,
+            b_ub=self.d,
+            bounds=bounds,
+            method="highs",
+            options={"disp": False},
+        )
+
+        if result.success:
+            return result.fun if minimize else -result.fun
+        else:
+            return None
+
+    def get_range(self, i: int, lp_solver: str = "default") -> Tuple[float, float]:
+        """
+        Compute exact bounds for dimension i via LP.
+
+        Args:
+            i: Dimension index
+            lp_solver: LP solver to use
+
+        Returns:
+            (min_i, max_i) for dimension i
+
+        Raises:
+            ValueError: If LP is infeasible
+        """
+        if i < 0 or i >= self.dim:
+            raise ValueError(f"Dimension {i} out of range [0, {self.dim})")
+
+        # x_i = V[i, 0] + V[i, 1:] · α
+        # Objective: V[i, 1:] (generators for dimension i)
+        f = self.V[i, 1:]
+
+        min_val = self._solve_lp(f, minimize=True, lp_solver=lp_solver)
+        max_val = self._solve_lp(f, minimize=False, lp_solver=lp_solver)
+
+        if min_val is None or max_val is None:
+            raise ValueError("Star set has infeasible constraints")
+
+        # Add center offset
+        min_val += self.V[i, 0]
+        max_val += self.V[i, 0]
+
+        return (min_val, max_val)
+
+    def estimate_range(self, i: int) -> Tuple[float, float]:
+        """
+        Estimate bounds for dimension i using predicate bounds (fast, no LP).
+
+        Args:
+            i: Dimension index
+
+        Returns:
+            (min_est, max_est) over-approximation for dimension i
+        """
+        if i < 0 or i >= self.dim:
+            raise ValueError(f"Dimension {i} out of range [0, {self.dim})")
+
+        center = self.V[i, 0]
+        generators = self.V[i, 1:]
+
+        # Interval arithmetic: center + sum of generator ranges
+        lb_contrib = np.where(
+            generators >= 0, generators * self.pred_lb, generators * self.pred_ub
+        )
+        ub_contrib = np.where(
+            generators >= 0, generators * self.pred_ub, generators * self.pred_lb
+        )
+
+        min_est = center + np.sum(lb_contrib)
+        max_est = center + np.sum(ub_contrib)
+
+        return (min_est, max_est)
+
+    def estimate_ranges(self) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Estimate bounds for all dimensions using predicate bounds.
+
+        Returns:
+            (lb, ub) arrays of shape (n,)
+
+        Side Effects:
+            Updates self.state_lb and self.state_ub
+        """
+        center = self.V[:, 0]
+        generators = self.V[:, 1:]
+
+        # Vectorized interval arithmetic
+        lb_contrib = np.where(
+            generators >= 0,
+            generators * self.pred_lb[None, :],
+            generators * self.pred_ub[None, :],
+        )
+        ub_contrib = np.where(
+            generators >= 0,
+            generators * self.pred_ub[None, :],
+            generators * self.pred_lb[None, :],
+        )
+
+        lb = center + np.sum(lb_contrib, axis=1)
+        ub = center + np.sum(ub_contrib, axis=1)
+
+        self.state_lb = lb
+        self.state_ub = ub
+
+        return (lb, ub)
+
+    def _get_ranges_parallel(
+        self, lp_solver: str = "default", n_workers: Optional[int] = None
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Compute exact ranges in parallel using ThreadPoolExecutor.
+
+        Args:
+            lp_solver: LP solver to use
+            n_workers: Number of worker threads (None = auto-detect)
+
+        Returns:
+            (lb, ub) arrays of shape (n,)
+        """
+        import os
+
+        if n_workers is None:
+            n_workers = os.cpu_count()
+
+        def solve_dim(i):
+            return self.get_range(i, lp_solver)
+
+        with ThreadPoolExecutor(max_workers=n_workers) as executor:
+            results = list(executor.map(solve_dim, range(self.dim)))
+
+        lb = np.array([r[0] for r in results], dtype=np.float64)
+        ub = np.array([r[1] for r in results], dtype=np.float64)
+
+        return (lb, ub)
+
+    def get_ranges(
+        self,
+        lp_solver: str = "default",
+        parallel: Optional[bool] = None,
+        n_workers: Optional[int] = None,
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Compute exact bounds for all dimensions via LP.
+
+        Args:
+            lp_solver: LP solver to use
+            parallel: If True, use parallel solving; if None, auto-decide
+            n_workers: Number of worker threads (for parallel mode)
+
+        Returns:
+            (lb, ub) arrays of shape (n,)
+        """
+        if parallel is None:
+            parallel = self.dim > 10  # Auto-enable for large dimensions
+
+        if parallel:
+            return self._get_ranges_parallel(lp_solver, n_workers)
+        else:
+            lb = np.zeros(self.dim, dtype=np.float64)
+            ub = np.zeros(self.dim, dtype=np.float64)
+            for i in range(self.dim):
+                lb[i], ub[i] = self.get_range(i, lp_solver)
+            return (lb, ub)
+
+    def get_box(self, lp_solver: str = "default") -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Get exact axis-aligned bounding box via LP.
+
+        Args:
+            lp_solver: LP solver to use
+
+        Returns:
+            (lb, ub) tuple of numpy arrays
+        """
+        return self.get_ranges(lp_solver=lp_solver)
+
+    def is_empty_set(self, lp_solver: str = "default") -> bool:
+        """
+        Check if the star set is empty (infeasible constraints).
+
+        Args:
+            lp_solver: LP solver to use
+
+        Returns:
+            True if constraints are infeasible, False otherwise
+        """
+        # Try to solve a feasibility LP (minimize 0)
+        f = np.zeros(self.num_pred, dtype=np.float64)
+        result = self._solve_lp(f, minimize=True, lp_solver=lp_solver)
+        return result is None
+
+    def contains(self, x: np.ndarray, lp_solver: str = "default") -> bool:
+        """
+        Check if point x is contained in the star set.
+
+        Args:
+            x: Point to check (n,)
+            lp_solver: LP solver to use
+
+        Returns:
+            True if x is in the star set, False otherwise
+        """
+        x = self._to_numpy(x)
+        if x.shape != (self.dim,):
+            raise ValueError(f"x shape {x.shape} != ({self.dim},)")
+
+        # Check if exists α such that V·[1; α] = x and C·α ≤ d
+        # Equivalently: V[:, 1:] · α = x - V[:, 0] and C·α ≤ d
+
+        target = x - self.V[:, 0]
+        generators = self.V[:, 1:]
+
+        # If m < n, system is underdetermined; use least-squares to check feasibility
+        # If m >= n, solve linear system
+
+        try:
+            # Solve generators · α = target for α
+            if self.num_pred >= self.dim:
+                # Over-determined or square system
+                alpha, residual, rank, _ = np.linalg.lstsq(
+                    generators, target, rcond=None
+                )
+                if residual.size > 0 and residual[0] > 1e-6:
+                    return False  # No exact solution
+            else:
+                # Under-determined: use minimum norm solution
+                alpha = np.linalg.lstsq(generators, target, rcond=None)[0]
+
+            # Check if alpha satisfies constraints
+            if np.any(self.C @ alpha > self.d + 1e-6):
+                return False
+            if np.any(alpha < self.pred_lb - 1e-6) or np.any(
+                alpha > self.pred_ub + 1e-6
+            ):
+                return False
+
+            return True
+
+        except np.linalg.LinAlgError:
+            return False
+
+    def intersect_half_space(self, H: np.ndarray, g: float) -> "Star":
+        """
+        Intersect star with half-space H·x ≤ g.
+
+        Args:
+            H: Hyperplane normal (n,)
+            g: Bound scalar
+
+        Returns:
+            New Star with added constraint
+
+        Raises:
+            ValueError: If dimensions are incompatible
+        """
+        H = self._to_numpy(H)
+        if H.shape != (self.dim,):
+            raise ValueError(f"H shape {H.shape} != ({self.dim},)")
+
+        # H·x ≤ g where x = V·[1; α]
+        # H·V·[1; α] ≤ g
+        # H·V[:, 0] + H·V[:, 1:]·α ≤ g
+        # H·V[:, 1:]·α ≤ g - H·V[:, 0]
+
+        H_alpha = H @ self.V[:, 1:]  # (m,)
+        g_alpha = g - H @ self.V[:, 0]  # scalar
+
+        # Add new constraint
+        C_new = np.vstack([self.C, H_alpha.reshape(1, -1)])
+        d_new = np.append(self.d, g_alpha)
+
+        return Star(
+            self.V.copy(),
+            C_new,
+            d_new,
+            self.pred_lb.copy(),
+            self.pred_ub.copy(),
+        )
+
+    def minkowski_sum(self, other: "Star") -> "Star":
+        """
+        Compute Minkowski sum of two star sets (over-approximation).
+
+        Args:
+            other: Another Star set
+
+        Returns:
+            Star representing {x1 + x2 | x1 ∈ self, x2 ∈ other}
+
+        Raises:
+            ValueError: If dimensions don't match
+        """
+        if other.dim != self.dim:
+            raise ValueError(f"Star dimensions must match: {self.dim} != {other.dim}")
+
+        # V_new = [c1 + c2 | V1_gen | V2_gen]
+        c1 = self.V[:, 0]
+        c2 = other.V[:, 0]
+        c_new = c1 + c2
+
+        V1_gen = self.V[:, 1:]
+        V2_gen = other.V[:, 1:]
+        V_new = np.column_stack([c_new, V1_gen, V2_gen])
+
+        # Block-diagonal constraints
+        m1 = self.num_pred
+        m2 = other.num_pred
+        C1_padded = np.column_stack([self.C, np.zeros((self.num_constraints, m2))])
+        C2_padded = np.column_stack([np.zeros((other.num_constraints, m1)), other.C])
+        C_new = np.vstack([C1_padded, C2_padded])
+        d_new = np.concatenate([self.d, other.d])
+
+        # Predicate bounds
+        pred_lb_new = np.concatenate([self.pred_lb, other.pred_lb])
+        pred_ub_new = np.concatenate([self.pred_ub, other.pred_ub])
+
+        return Star(V_new, C_new, d_new, pred_lb_new, pred_ub_new)
+
+    def convex_hull(self, other: "Star") -> "Star":
+        """
+        Compute over-approximation of convex hull of two stars.
+
+        Args:
+            other: Another Star set
+
+        Returns:
+            Star over-approximating conv(self ∪ other)
+
+        Raises:
+            ValueError: If dimensions don't match
+        """
+        if other.dim != self.dim:
+            raise ValueError(f"Star dimensions must match: {self.dim} != {other.dim}")
+
+        # Over-approximation: add λ ∈ [-1, 1] as additional predicate
+        # hull ⊇ {λ·x1 + (1-λ)·x2 | x1 ∈ self, x2 ∈ other, λ ∈ [0, 1]}
+        # We use wider range [-1, 1] for simplicity
+
+        c1 = self.V[:, 0]
+        c2 = other.V[:, 0]
+
+        # New center: midpoint
+        c_new = (c1 + c2) / 2
+
+        # New generators: [V1_gen | V2_gen | (c1 - c2) / 2]
+        V1_gen = self.V[:, 1:]
+        V2_gen = other.V[:, 1:]
+        diff_gen = ((c1 - c2) / 2).reshape(-1, 1)
+
+        V_new = np.column_stack([c_new, V1_gen, V2_gen, diff_gen])
+
+        # Block-diagonal constraints for α1, α2, plus λ ∈ [-1, 1]
+        m1 = self.num_pred
+        m2 = other.num_pred
+
+        C1_padded = np.column_stack([self.C, np.zeros((self.num_constraints, m2 + 1))])
+        C2_padded = np.column_stack(
+            [
+                np.zeros((other.num_constraints, m1)),
+                other.C,
+                np.zeros((other.num_constraints, 1)),
+            ]
+        )
+
+        # Constraints for λ: -1 <= λ <= 1
+        C_lambda = np.array([[0.0] * (m1 + m2) + [1.0], [0.0] * (m1 + m2) + [-1.0]])
+
+        C_new = np.vstack([C1_padded, C2_padded, C_lambda])
+        d_new = np.concatenate([self.d, other.d, [1.0, 1.0]])
+
+        # Predicate bounds
+        pred_lb_new = np.concatenate([self.pred_lb, other.pred_lb, [-1.0]])
+        pred_ub_new = np.concatenate([self.pred_ub, other.pred_ub, [1.0]])
+
+        return Star(V_new, C_new, d_new, pred_lb_new, pred_ub_new)
+
+    def sample(self, N: int) -> np.ndarray:
+        """
+        Sample N points from the star set using rejection sampling.
+
+        Args:
+            N: Number of samples
+
+        Returns:
+            Array of shape (N, n) with sampled points
+
+        Raises:
+            RuntimeError: If acceptance rate is too low
+        """
+        if self.state_lb is None or self.state_ub is None:
+            self.estimate_ranges()
+
+        samples = []
+        attempts = 0
+        max_attempts = N * 1000
+
+        while len(samples) < N and attempts < max_attempts:
+            # Sample uniformly in estimated box
+            x = np.random.uniform(self.state_lb, self.state_ub)
+            attempts += 1
+
+            if self.contains(x):
+                samples.append(x)
+
+        if len(samples) < N:
+            warnings.warn(
+                f"Only generated {len(samples)}/{N} samples after {attempts} attempts. "
+                f"Consider calling estimate_ranges() to tighten bounds first.",
+                UserWarning,
+            )
+
+        if not samples:
+            raise RuntimeError("Failed to generate any samples")
+
+        return np.array(samples, dtype=np.float64)
+
+    def to_image_star(self, h: int, w: int, c: int):
+        """
+        Convert to ImageStar with image dimensions.
+
+        Args:
+            h: Height
+            w: Width
+            c: Channels
+
+        Returns:
+            ImageStar instance
+
+        Raises:
+            ValueError: If h*w*c != dim
+        """
+        if h * w * c != self.dim:
+            raise ValueError(
+                f"Image dimensions {h}x{w}x{c} = {h*w*c} != star dimension {self.dim}"
+            )
+
+        from .image_star import ImageStar
+
+        return ImageStar(
+            self.V.copy(),
+            self.C.copy(),
+            self.d.copy(),
+            self.pred_lb.copy(),
+            self.pred_ub.copy(),
+            h,
+            w,
+            c,
+        )

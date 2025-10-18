@@ -189,3 +189,6 @@ uv.lock
 *.code-workspace
 *.DS_Store
 *.pt
+
+.claude/*
+.specify/*
