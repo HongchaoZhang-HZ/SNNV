@@ -154,38 +154,35 @@ def enumerate_star_vertices(star: Star) -> np.ndarray:
     return vertices
 
 
-def _first_to_fire_boolean_spikes(encoded: torch.Tensor) -> torch.Tensor:
-    """
-    Convert first-to-fire encoded Gaussian pulses into single-spike booleans.
-
-    Args:
-        encoded: Tensor of shape (features, time_steps)
-
-    Returns:
-        Boolean tensor of shape (time_steps, features) with exactly one spike
-        per feature at the peak time index.
-    """
-
-    num_features, _ = encoded.shape
-    spike_times = torch.argmax(encoded, dim=1)
-
-    bool_spikes = torch.zeros(encoded.shape[1], num_features, dtype=torch.bool)
-    feature_indices = torch.arange(num_features)
-    bool_spikes[spike_times, feature_indices] = True
-    return bool_spikes
-
 
 def construct_encoded_from_spike_times(
     spike_times: Tuple[int, ...],
     num_steps: int,
-    sigma: float = 1.5,
+    sigma: float = 1.5,  # Kept for signature compatibility, but unused
 ) -> torch.Tensor:
-    """Construct gaussian spike trains centered at specified times."""
+    """Construct binary spike trains with spikes at specified times."""
 
-    spike_tensor = torch.tensor(spike_times, dtype=torch.float32).unsqueeze(1)
-    time_indices = torch.arange(num_steps, dtype=torch.float32).unsqueeze(0)
-    encoded = torch.exp(-((time_indices - spike_tensor) ** 2) / (2 * sigma**2))
-    return encoded  # (features, time_steps)
+    num_features = len(spike_times)
+    spikes = torch.zeros(num_features, num_steps, dtype=torch.float32)
+    for i, t in enumerate(spike_times):
+        if 0 <= t < num_steps:
+            spikes[i, int(t)] = 1.0
+    return spikes  # (features, time_steps)
+
+
+def _first_to_fire_boolean_spikes(encoded: torch.Tensor) -> torch.Tensor:
+    """
+    Convert first-to-fire encoded spikes to boolean format.
+
+    Args:
+        encoded: Spike tensor of shape (features, time_steps)
+
+    Returns:
+        Boolean spike tensor of shape (time_steps, features)
+    """
+    # The encoding produces binary spikes (0 or 1)
+    # Convert to boolean and transpose to (time_steps, features)
+    return (encoded > 0.5).transpose(0, 1).bool()
 
 
 def simulate_point_with_effective_synapses(
@@ -195,6 +192,7 @@ def simulate_point_with_effective_synapses(
     device: torch.device,
     *,
     encoded_override: Optional[torch.Tensor] = None,
+    verbose: bool = False,
 ) -> Dict[str, Any]:
     """
     Simulate a single input point, capturing spiking patterns and effective
@@ -222,6 +220,22 @@ def simulate_point_with_effective_synapses(
     encoded_feat = encoded.squeeze(0).to(device)  # (features, time_steps)
     encoded_steps = encoded_feat.transpose(0, 1).contiguous()  # (time_steps, features)
 
+    if verbose and point is not None:
+        print(f"\n{'='*80}")
+        print(f"DETAILED STEP-BY-STEP SIMULATION")
+        print(f"{'='*80}")
+        print(f"\n[STEP 0] Raw Input:")
+        print(f"  Input point: {point}")
+        print(f"  Shape: {point.shape}")
+
+        print(f"\n[STEP 1] First-to-Fire Encoding:")
+        spike_times = encoded_feat.argmax(dim=1).cpu().numpy()
+        print(f"  Spike times for each feature: {spike_times}")
+        print(f"  Encoded shape: {encoded_feat.shape} (features x time_steps)")
+        for feat_idx in range(encoded_feat.shape[0]):
+            spike_t = spike_times[feat_idx]
+            print(f"    Feature {feat_idx}: spikes at t={spike_t}")
+
     input_spike_bool = _first_to_fire_boolean_spikes(encoded_feat)
     input_pattern = SpikingPattern(num_steps, encoded_feat.shape[0], device=device)
     input_pattern.record_spikes(input_spike_bool.to(device))
@@ -246,6 +260,28 @@ def simulate_point_with_effective_synapses(
             spk2, mem2 = model.lif2(cur2, mem2)
 
             out = model.fc3(spk2)
+
+            if verbose and point is not None and t < 5:  # Show first 5 timesteps
+                print(f"\n[TIMESTEP t={t}]")
+                print(f"  Input spikes: {x_t.squeeze().cpu().numpy()}")
+                print(f"  FC1 (Linear):")
+                print(f"    Current (before LIF): mean={cur1.mean().item():.4f}, "
+                      f"std={cur1.std().item():.4f}, "
+                      f"range=[{cur1.min().item():.4f}, {cur1.max().item():.4f}]")
+                print(f"  LIF1 (Leaky Integrate-and-Fire):")
+                print(f"    Membrane potential: mean={mem1.mean().item():.4f}, "
+                      f"std={mem1.std().item():.4f}")
+                print(f"    Spikes: {spk1.sum().item():.0f}/{spk1.numel()} neurons fired")
+                print(f"  FC2 (Linear):")
+                print(f"    Current (before LIF): mean={cur2.mean().item():.4f}, "
+                      f"std={cur2.std().item():.4f}, "
+                      f"range=[{cur2.min().item():.4f}, {cur2.max().item():.4f}]")
+                print(f"  LIF2 (Leaky Integrate-and-Fire):")
+                print(f"    Membrane potential: mean={mem2.mean().item():.4f}, "
+                      f"std={mem2.std().item():.4f}")
+                print(f"    Spikes: {spk2.sum().item():.0f}/{spk2.numel()} neurons fired")
+                print(f"  FC3 (Output Linear):")
+                print(f"    Output: {out.squeeze().item():.6f}")
 
             fc1_outputs.append(cur1.squeeze(0))
             lif1_spikes.append(spk1.squeeze(0))
@@ -308,6 +344,37 @@ def simulate_point_with_effective_synapses(
         decode_output(fc3_stack.unsqueeze(1)).detach().cpu().squeeze().item()
     )
 
+    if verbose and point is not None:
+        print(f"\n[FINAL OUTPUT]")
+        print(f"  FC3 outputs over time (first 5): {fc3_series[:5].flatten()}")
+        print(f"  FC3 outputs statistics:")
+        print(f"    Mean: {fc3_series.mean():.6f}")
+        print(f"    Std: {fc3_series.std():.6f}")
+        print(f"    Range: [{fc3_series.min():.6f}, {fc3_series.max():.6f}]")
+        print(f"  Decoded output (time-averaged): {decoded_output:.6f}")
+
+        print(f"\n[SPIKING PATTERNS]")
+        for layer_name in ["input", "lif1", "lif2"]:
+            pattern = input_pattern if layer_name == "input" else (pattern_lif1 if layer_name == "lif1" else pattern_lif2)
+            pattern_dense = pattern.to_dense().cpu().numpy()
+            total_spikes = pattern_dense.sum()
+            neurons_fired = (pattern_dense.sum(axis=0) > 0).sum()
+            print(f"  {layer_name}:")
+            print(f"    Total spikes: {total_spikes:.0f}")
+            print(f"    Neurons that fired: {neurons_fired}/{pattern_dense.shape[1]}")
+
+        print(f"\n[EFFECTIVE SYNAPSES]")
+        eff_input_currents = np.stack(eff_currents_input, axis=0)
+        eff_hidden_currents = np.stack(eff_currents_hidden, axis=0)
+        eff_output_currents = np.stack(eff_currents_output, axis=0)
+        print(f"  input->lif1: shape={eff_input_currents.shape}")
+        print(f"    L2 norms per timestep (first 5): {np.linalg.norm(eff_input_currents[:5], axis=1)}")
+        print(f"  lif1->lif2: shape={eff_hidden_currents.shape}")
+        print(f"    L2 norms per timestep (first 5): {np.linalg.norm(eff_hidden_currents[:5], axis=1)}")
+        print(f"  lif2->output: shape={eff_output_currents.shape}")
+        print(f"    Values per timestep (first 5): {eff_output_currents[:5].flatten()}")
+        print(f"{'='*80}\n")
+
     return {
         "decoded_output": decoded_output,
         "pre_output_series": fc3_series,
@@ -357,12 +424,150 @@ def sample_network_outputs(
     return np.array(outputs, dtype=np.float64)
 
 
+def collect_layer_activations(
+    model: SNNRegressor,
+    container: SNNContainer,
+    points: np.ndarray,
+    device: torch.device,
+    num_steps: int,
+) -> Dict[str, np.ndarray]:
+    """
+    Collect activations at each layer for all sample points.
+
+    Returns:
+        Dictionary mapping layer names to activation arrays of shape
+        (num_samples, layer_dim, time_steps)
+    """
+    num_samples = len(points)
+    input_dim = points.shape[1]
+
+    # Initialize storage for each layer
+    layer_activations = {
+        'input': np.zeros((num_samples, input_dim, num_steps)),
+        'fc1': np.zeros((num_samples, 32, num_steps)),
+        'lif1': np.zeros((num_samples, 32, num_steps)),
+        'fc2': np.zeros((num_samples, 32, num_steps)),
+        'lif2': np.zeros((num_samples, 32, num_steps)),
+        'fc3': np.zeros((num_samples, 1, num_steps)),
+    }
+
+    model = model.to(device)
+    model.eval()
+
+    for sample_idx, point in enumerate(points):
+        point_tensor = torch.tensor(point, dtype=torch.float32, device=device).unsqueeze(0)
+
+        with torch.no_grad():
+            encoded = encode_first_to_fire(point_tensor, num_steps=num_steps)
+
+        # Store input encoding
+        layer_activations['input'][sample_idx] = encoded.squeeze(0).cpu().numpy()
+
+        encoded_feat = encoded.squeeze(0).to(device)
+        mem1 = model.lif1.init_leaky()
+        mem2 = model.lif2.init_leaky()
+
+        with torch.no_grad():
+            for t in range(num_steps):
+                x_t = encoded[:, :, t]
+
+                cur1 = model.fc1(x_t)
+                spk1, mem1 = model.lif1(cur1, mem1)
+
+                cur2 = model.fc2(spk1)
+                spk2, mem2 = model.lif2(cur2, mem2)
+
+                out = model.fc3(spk2)
+
+                # Store activations at this timestep
+                layer_activations['fc1'][sample_idx, :, t] = cur1.squeeze(0).cpu().numpy()
+                layer_activations['lif1'][sample_idx, :, t] = spk1.squeeze(0).cpu().numpy()
+                layer_activations['fc2'][sample_idx, :, t] = cur2.squeeze(0).cpu().numpy()
+                layer_activations['lif2'][sample_idx, :, t] = spk2.squeeze(0).cpu().numpy()
+                layer_activations['fc3'][sample_idx, :, t] = out.squeeze(0).cpu().numpy()
+
+    return layer_activations
+
+
+def verify_soundness(
+    vertex_range: Tuple[float, float],
+    sampled_outputs: np.ndarray,
+    tolerance: float = 1e-6,
+) -> Dict[str, Any]:
+    """
+    Verify if the star set provides a sound (complete) overapproximation.
+
+    A sound overapproximation means all sampled outputs should be contained
+    within the vertex-derived range (with small numerical tolerance).
+
+    Args:
+        vertex_range: (min, max) output range from vertex enumeration
+        sampled_outputs: Array of sampled outputs from the star set
+        tolerance: Numerical tolerance for boundary checks
+
+    Returns:
+        Dictionary with verification results including:
+        - is_sound: Whether all samples are contained
+        - violations: Number of samples outside the range
+        - max_violation: Maximum distance outside the range
+    """
+    vmin, vmax = vertex_range
+
+    # Check for violations (samples outside the vertex range)
+    below_min = sampled_outputs < (vmin - tolerance)
+    above_max = sampled_outputs > (vmax + tolerance)
+
+    violations_below = below_min.sum()
+    violations_above = above_max.sum()
+    total_violations = violations_below + violations_above
+
+    # Calculate maximum violation distance
+    if violations_below > 0:
+        max_violation_below = (vmin - sampled_outputs[below_min]).max()
+    else:
+        max_violation_below = 0.0
+
+    if violations_above > 0:
+        max_violation_above = (sampled_outputs[above_max] - vmax).max()
+    else:
+        max_violation_above = 0.0
+
+    max_violation = max(max_violation_below, max_violation_above)
+
+    is_sound = (total_violations == 0)
+
+    # Calculate coverage metrics
+    sample_min = sampled_outputs.min()
+    sample_max = sampled_outputs.max()
+    sample_range_width = sample_max - sample_min
+    vertex_range_width = vmax - vmin
+
+    # Tightness: how much of the vertex range is actually covered by samples
+    if vertex_range_width > 0:
+        tightness = sample_range_width / vertex_range_width
+    else:
+        tightness = 1.0 if sample_range_width == 0 else float('inf')
+
+    return {
+        "is_sound": is_sound,
+        "total_violations": int(total_violations),
+        "violations_below": int(violations_below),
+        "violations_above": int(violations_above),
+        "max_violation": float(max_violation),
+        "vertex_range": vertex_range,
+        "sample_range": (float(sample_min), float(sample_max)),
+        "tightness": float(tightness),
+        "num_samples": len(sampled_outputs),
+    }
+
+
 def compute_reachability(
     model: SNNRegressor,
     container: SNNContainer,
     anchor: np.ndarray,
     epsilon: float,
     n_samples: int,
+    verbose: bool = False,
 ) -> StarReachabilityResult:
     """Perform star-set propagation and Monte Carlo sampling."""
 
@@ -372,11 +577,14 @@ def compute_reachability(
     model.eval()
 
     input_star = build_input_star(anchor, epsilon)
+
+    # Simulate anchor point with verbose output if requested
     anchor_result = simulate_point_with_effective_synapses(
         model=model,
         container=container,
         point=anchor,
         device=device,
+        verbose=verbose,
     )
     anchor_output = decode_from_effective(
         anchor_result["effective_synapses"]["lif2->output"]
@@ -458,7 +666,12 @@ def compute_reachability(
     sampled_outputs = sample_network_outputs(model, container, sampled_inputs, device)
     sample_range = (float(sampled_outputs.min()), float(sampled_outputs.max()))
 
-    return StarReachabilityResult(
+    # Collect layer-wise activations for all sampled points
+    layer_activations = collect_layer_activations(
+        model, container, sampled_inputs, device, num_steps
+    )
+
+    result = StarReachabilityResult(
         input_star=input_star,
         anchor_point=anchor,
         anchor_output=anchor_output,
@@ -483,6 +696,206 @@ def compute_reachability(
         vertex_range=vertex_range,
         sample_range=sample_range,
     )
+
+    # Store layer activations as an attribute (not part of the dataclass)
+    result.layer_activations = layer_activations  # type: ignore[attr-defined]
+
+    return result
+
+
+def plot_layer_by_layer_star_propagation(
+    result: StarReachabilityResult,
+    layer_activations: Dict[str, np.ndarray],
+    output_path: Path,
+    show: bool,
+) -> None:
+    """
+    Visualize star set propagation through network layers.
+
+    Args:
+        result: Star reachability result for a single anchor
+        layer_activations: Dictionary mapping layer names to activation arrays
+                          Each array has shape (num_samples, layer_dim, time_steps)
+        output_path: Path to save the figure
+        show: Whether to display the figure
+    """
+    # Create figure with subplots for each layer
+    layer_names = [k for k in ['input', 'fc1', 'lif1', 'fc2', 'lif2', 'fc3'] if k in layer_activations]
+    num_layers = len(layer_names)
+
+    fig, axes = plt.subplots(2, num_layers, figsize=(5 * num_layers, 10))
+    if num_layers == 1:
+        axes = axes.reshape(2, 1)
+
+    epsilon_val = result.input_star.state_ub[0] - result.anchor_point[0] if result.input_star.state_ub is not None else 0.0
+    fig.suptitle(f"Star Set Propagation: Spike Time Bounds Analysis\nAnchor: {result.anchor_point}, Epsilon: {epsilon_val:.3f}",
+                 fontsize=14, fontweight='bold')
+
+    for idx, layer_name in enumerate(layer_names):
+        col_idx = idx
+        activations = layer_activations[layer_name]  # (num_samples, neurons, time_steps)
+
+        # Row 1: Spatial distribution (or state space for INPUT layer)
+        ax_spatial = axes[0, col_idx]
+
+        # Special handling for INPUT layer: show state space with star box
+        if layer_name == 'input':
+            ax_spatial.set_title("INPUT\nState Space & Star Set", fontweight='bold')
+
+            # Get sampled points from the star set
+            sampled_points = result.sampled_inputs  # (num_samples, 2)
+
+            # Plot sampled points
+            ax_spatial.scatter(sampled_points[:, 0], sampled_points[:, 1],
+                             s=15, alpha=0.4, color='blue', edgecolor='none',
+                             label=f'{len(sampled_points)} samples')
+
+            # Plot anchor point
+            ax_spatial.scatter(result.anchor_point[0], result.anchor_point[1],
+                             s=100, color='red', marker='*', edgecolor='black',
+                             linewidth=1, label='Anchor', zorder=5)
+
+            # Plot star set box (from bounds)
+            if result.input_star.state_lb is not None and result.input_star.state_ub is not None:
+                lb = result.input_star.state_lb
+                ub = result.input_star.state_ub
+
+                # Draw rectangle
+                from matplotlib.patches import Rectangle
+                width = ub[0] - lb[0]
+                height = ub[1] - lb[1]
+                rect = Rectangle((lb[0], lb[1]), width, height,
+                               edgecolor='green', facecolor='none',
+                               linewidth=2, linestyle='--',
+                               label=f'Star box (ε={epsilon_val:.3f})')
+                ax_spatial.add_patch(rect)
+
+                # Plot vertices
+                vertices = result.vertex_points
+                ax_spatial.scatter(vertices[:, 0], vertices[:, 1],
+                                 s=80, color='green', marker='s', edgecolor='black',
+                                 linewidth=1, label='Vertices', zorder=4)
+
+            ax_spatial.set_xlabel('x₁ (Feature 0)')
+            ax_spatial.set_ylabel('x₂ (Feature 1)')
+            ax_spatial.grid(True, alpha=0.3)
+            ax_spatial.legend(fontsize='small', loc='best')
+            ax_spatial.set_aspect('equal', adjustable='box')
+
+        else:
+            ax_spatial.set_title(f"{layer_name.upper()}\nSpatial Distribution", fontweight='bold')
+
+            # Average over time
+            time_avg = activations.mean(axis=2)  # (num_samples, neurons)
+
+            # Get min/max envelope across samples for each neuron
+            min_vals = time_avg.min(axis=0)
+            max_vals = time_avg.max(axis=0)
+            mean_vals = time_avg.mean(axis=0)
+
+            neuron_indices = np.arange(len(mean_vals))
+
+            ax_spatial.fill_between(neuron_indices, min_vals, max_vals,
+                                    alpha=0.3, color='blue', label='Star set range')
+            ax_spatial.plot(neuron_indices, mean_vals, 'b-', linewidth=2, label='Mean')
+            ax_spatial.scatter(neuron_indices, min_vals, s=20, color='red', alpha=0.5, label='Min')
+            ax_spatial.scatter(neuron_indices, max_vals, s=20, color='green', alpha=0.5, label='Max')
+
+            ax_spatial.set_xlabel('Neuron Index')
+            ax_spatial.set_ylabel('Time-averaged Activation')
+            ax_spatial.grid(True, alpha=0.3)
+            ax_spatial.legend(fontsize='small')
+
+        # Row 2: Temporal evolution (pick a subset of neurons to show)
+        ax_temporal = axes[1, col_idx]
+
+        time_steps = activations.shape[2]
+        time_indices = np.arange(time_steps)
+
+        # Special handling for INPUT layer: show spike time bounds
+        if layer_name == 'input':
+            ax_temporal.set_title(f"{layer_name.upper()}\nSpike Time Bounds (Completeness Source)", fontweight='bold')
+
+            num_neurons = activations.shape[1]
+
+            # For each neuron, find the spike time range
+            for neuron_idx in range(num_neurons):
+                neuron_spikes = activations[:, neuron_idx, :]  # (num_samples, time_steps)
+
+                # Find spike times for each sample
+                spike_times = []
+                for sample_idx in range(neuron_spikes.shape[0]):
+                    spike_t = neuron_spikes[sample_idx, :].argmax()
+                    spike_times.append(spike_t)
+
+                spike_times = np.array(spike_times)
+                min_spike_time = spike_times.min()
+                max_spike_time = spike_times.max()
+
+                # Plot the spike time range as a horizontal bar
+                ax_temporal.barh(neuron_idx, width=max_spike_time - min_spike_time + 1,
+                               left=min_spike_time, height=0.8,
+                               color=f'C{neuron_idx}', alpha=0.6,
+                               label=f'Neuron {neuron_idx}: t∈[{min_spike_time}, {max_spike_time}]')
+
+                # Mark min and max with dots
+                ax_temporal.scatter([min_spike_time, max_spike_time], [neuron_idx, neuron_idx],
+                                  color='red', s=50, zorder=5, marker='|')
+
+            ax_temporal.set_xlabel('Spike Time')
+            ax_temporal.set_ylabel('Input Neuron')
+            ax_temporal.set_yticks(range(num_neurons))
+            ax_temporal.grid(True, alpha=0.3, axis='x')
+            ax_temporal.legend(fontsize='small', loc='best')
+            ax_temporal.set_xlim(-0.5, time_steps - 0.5)
+
+            # Add annotation about completeness
+            unique_combos_count = 1
+            for neuron_idx in range(num_neurons):
+                neuron_spikes = activations[:, neuron_idx, :]
+                spike_times = [neuron_spikes[i, :].argmax() for i in range(neuron_spikes.shape[0])]
+                unique_times = len(set(spike_times))
+                unique_combos_count *= unique_times
+
+            ax_temporal.text(0.98, 0.02,
+                           f'Total spike time combinations: {unique_combos_count}\n'
+                           f'→ Completeness via enumeration',
+                           transform=ax_temporal.transAxes,
+                           fontsize=9, ha='right', va='bottom',
+                           bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.5))
+        else:
+            ax_temporal.set_title(f"{layer_name.upper()}\nTemporal Evolution", fontweight='bold')
+
+            # Select up to 5 neurons to visualize
+            num_neurons = activations.shape[1]
+            neuron_subset = np.linspace(0, num_neurons - 1, min(5, num_neurons), dtype=int)
+
+            for neuron_idx in neuron_subset:
+                neuron_traces = activations[:, neuron_idx, :]  # (num_samples, time_steps)
+
+                min_trace = neuron_traces.min(axis=0)
+                max_trace = neuron_traces.max(axis=0)
+                mean_trace = neuron_traces.mean(axis=0)
+
+                color = f'C{neuron_idx % 10}'
+                ax_temporal.fill_between(time_indices, min_trace, max_trace,
+                                        alpha=0.2, color=color)
+                ax_temporal.plot(time_indices, mean_trace, color=color,
+                               linewidth=1.5, label=f'Neuron {neuron_idx}')
+
+            ax_temporal.set_xlabel('Time Step')
+            ax_temporal.set_ylabel('Activation')
+            ax_temporal.grid(True, alpha=0.3)
+            ax_temporal.legend(fontsize='small', loc='best')
+
+    plt.tight_layout()
+    fig.savefig(output_path, dpi=150, bbox_inches='tight')
+    print(f"Layer-by-layer visualization saved to: {output_path}")
+
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
 
 
 def plot_results(
@@ -609,15 +1022,15 @@ def plot_results(
             label=f"Vertices (anchor {idx + 1})",
         )
 
-        if derived_count > 0:
-            ax_outputs.scatter(
-                derived_x,
-                res.derived_outputs,
-                color=color,
-                marker="^",
-                s=50,
-                label=f"Derived spikes (anchor {idx + 1})",
-            )
+        # if derived_count > 0:
+        #     ax_outputs.scatter(
+        #         derived_x,
+        #         res.derived_outputs,
+        #         color=color,
+        #         marker="^",
+        #         s=50,
+        #         label=f"Derived spikes (anchor {idx + 1})",
+        #     )
 
         # Highlight vertex output envelope
         envelope_start = vertex_x[0] if vertex_x.size else block_start
@@ -836,15 +1249,19 @@ def main() -> None:
         print(f"\n=== Anchor {idx + 1} / {len(anchors)} ===")
         print(f"Anchor point: {anchor}")
 
+        # Enable verbose mode for the first anchor only
+        verbose = (idx == 0)
+
         result = compute_reachability(
             model=model,
             container=container,
             anchor=anchor,
             epsilon=args.epsilon,
             n_samples=args.samples,
+            verbose=verbose,
         )
 
-        print(f"  Anchor output: {result.anchor_output:.4f}")
+        print(f"\n  Anchor output: {result.anchor_output:.4f}")
         print(
             f"  Vertex output range: {result.vertex_range[0]:.4f} to {result.vertex_range[1]:.4f}"
         )
@@ -852,14 +1269,24 @@ def main() -> None:
             f"  Sampled output range: {result.sample_range[0]:.4f} to {result.sample_range[1]:.4f}"
         )
 
-        print("  Star vertices and decoded outputs:")
+        # Verify soundness
+        soundness = verify_soundness(result.vertex_range, result.sampled_outputs)
+        print(f"\n  [SOUNDNESS VERIFICATION]")
+        print(f"    Is sound (complete): {soundness['is_sound']}")
+        if soundness['is_sound']:
+            print(f"    ✓ All {soundness['num_samples']} samples are contained in vertex range")
+        else:
+            print(f"    ✗ Violations detected: {soundness['total_violations']}/{soundness['num_samples']}")
+            print(f"      Below minimum: {soundness['violations_below']}")
+            print(f"      Above maximum: {soundness['violations_above']}")
+            print(f"      Max violation distance: {soundness['max_violation']:.6f}")
+        print(f"    Tightness (sample_width/vertex_width): {soundness['tightness']:.4f}")
+        print(f"    Vertex range width: {result.vertex_range[1] - result.vertex_range[0]:.6f}")
+        print(f"    Sample range width: {result.sample_range[1] - result.sample_range[0]:.6f}")
+
+        print("\n  Star vertices and decoded outputs:")
         for vertex, output in zip(result.vertex_points, result.vertex_outputs):
             print(f"    {vertex}: {output:.4f}")
-
-        if len(result.derived_spike_times) > 0:
-            print("  Derived spike patterns and outputs:")
-            for spike_times, output in zip(result.derived_spike_times, result.derived_outputs):
-                print(f"    spikes={spike_times}: {output:.4f}")
 
         print("  LIF activation summary:")
         for layer_name, pattern in result.anchor_patterns.items():
@@ -876,8 +1303,19 @@ def main() -> None:
 
         results.append(result)
 
+    # Create layer-by-layer visualization for the first anchor
+    if len(results) > 0 and hasattr(results[0], 'layer_activations'):
+        layer_viz_path = args.output.parent / (args.output.stem + "_layers" + args.output.suffix)
+        plot_layer_by_layer_star_propagation(
+            results[0],
+            results[0].layer_activations,  # type: ignore[attr-defined]
+            layer_viz_path,
+            args.show
+        )
+        print(f"\nLayer-by-layer visualization saved to: {layer_viz_path}")
+
     plot_results(results, args.output, args.show)
-    print(f"\nVisualization saved to: {args.output}")
+    print(f"Standard visualization saved to: {args.output}")
 
 
 if __name__ == "__main__":

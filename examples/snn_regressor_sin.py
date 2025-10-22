@@ -136,45 +136,38 @@ def generate_dataset(n_samples=1000, x_range=(-np.pi, np.pi), seed=42):
     return X, y
 
 
-def encode_first_to_fire(x, num_steps=25, tau=1.0, threshold=0.5):
+def encode_first_to_fire(x, num_steps=25):
     """
     Encode inputs using first-to-fire (time-to-first-spike) encoding.
 
-    Higher input values fire earlier. Uses continuous spike times with interpolation.
+    Higher input values fire earlier. Delegates to snntorch.spikegen.latency.
+    This version uses binary spikes, not Gaussian pulses.
 
     Args:
         x: Input values (batch, features)
         num_steps: Number of time steps
-        tau: Time scaling factor (controls spike time spread)
-        threshold: Threshold (unused, kept for API compatibility)
+        tau: Unused, kept for API compatibility.
+        threshold: Unused, kept for API compatibility.
 
     Returns:
         Spike trains (batch, features, num_steps)
     """
-    batch_size, n_features = x.shape
+    # Normalize inputs to [0, 1] using fixed global range
+    # This matches the training data range and ensures consistent encoding
+    ENCODING_MIN = -np.pi
+    ENCODING_MAX = np.pi
+    x_norm = (x - ENCODING_MIN) / (ENCODING_MAX - ENCODING_MIN)
 
-    # Normalize inputs to [0, 1]
-    x_min = x.min()
-    x_max = x.max()
-    x_norm = (x - x_min) / (x_max - x_min + 1e-8)
+    # snntorch.spikegen.latency emits spikes with layout (time, batch, features).
+    # Use linear=True to match the previous implementation's spike time calculation.
+    spikes = spikegen.latency(
+        x_norm,
+        num_steps=num_steps,
+        linear=True,
+        normalize=True,
+    )
 
-    # Convert to spike times: higher values -> earlier spikes
-    # Map to time range [1, num_steps-1] to avoid boundary issues
-    spike_times = (num_steps - 2) * (1.0 - x_norm) + 1.0
-    spike_times = spike_times * tau
-
-    # Create spike trains with Gaussian pulses centered at spike times
-    # This provides smooth, differentiable encoding
-    spikes = torch.zeros((batch_size, n_features, num_steps))
-
-    time_indices = torch.arange(num_steps, dtype=torch.float32).unsqueeze(0).unsqueeze(0)  # (1, 1, num_steps)
-    spike_times_expanded = spike_times.unsqueeze(-1)  # (batch, features, 1)
-
-    # Gaussian spike with sigma=1.5 for smooth encoding
-    sigma = 1.5
-    spikes = torch.exp(-((time_indices - spike_times_expanded) ** 2) / (2 * sigma ** 2))
-
-    return spikes
+    return spikes.permute(1, 2, 0).contiguous()
 
 
 def decode_output(out_rec):
@@ -215,12 +208,11 @@ def train_epoch(model, dataloader, optimizer, criterion, device):
         X_batch = X_batch.to(device)
         y_batch = y_batch.to(device)
 
-        # Encode inputs
-        X_spikes = encode_first_to_fire(X_batch, num_steps=model.num_steps)
-        X_spikes = X_spikes.to(device)
+        # Encode input and move to device
+        X_batch = encode_first_to_fire(X_batch, num_steps=model.num_steps).to(device)
 
         # Forward pass
-        out_rec = model(X_spikes)
+        out_rec = model(X_batch)
 
         # Decode output by averaging over time
         y_pred = decode_output(out_rec)
@@ -261,12 +253,13 @@ def evaluate(model, dataloader, criterion, device):
             X_batch = X_batch.to(device)
             y_batch = y_batch.to(device)
 
-            # Encode inputs
-            X_spikes = encode_first_to_fire(X_batch, num_steps=model.num_steps)
-            X_spikes = X_spikes.to(device)
+            # Encode input and move to device
+            X_batch = encode_first_to_fire(X_batch, num_steps=model.num_steps).to(
+                device
+            )
 
             # Forward pass
-            out_rec = model(X_spikes)
+            out_rec = model(X_batch)
 
             # Decode output by averaging over time
             y_pred = decode_output(out_rec)
@@ -294,11 +287,11 @@ def plot_predictions(model, X_test, y_test, device, save_path):
     model.eval()
 
     with torch.no_grad():
-        X_test_t = torch.FloatTensor(X_test).to(device)
-        X_spikes = encode_first_to_fire(X_test_t, num_steps=model.num_steps)
-        X_spikes = X_spikes.to(device)
+        X_test_t = torch.FloatTensor(X_test)
+        # Encode input and move to device
+        X_test_t = encode_first_to_fire(X_test_t, num_steps=model.num_steps).to(device)
 
-        out_rec = model(X_spikes)
+        out_rec = model(X_test_t)
         y_pred = decode_output(out_rec).cpu().numpy()
 
     # Create scatter plot
@@ -306,7 +299,9 @@ def plot_predictions(model, X_test, y_test, device, save_path):
 
     # Predicted vs Actual
     axes[0].scatter(y_test, y_pred, alpha=0.5)
-    axes[0].plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], "r--", lw=2)
+    axes[0].plot(
+        [y_test.min(), y_test.max()], [y_test.min(), y_test.max()], "r--", lw=2
+    )
     axes[0].set_xlabel("Ground Truth")
     axes[0].set_ylabel("Predicted")
     axes[0].set_title("Predicted vs Ground Truth")
@@ -336,7 +331,7 @@ def main():
         "batch_size": 64,
         "learning_rate": 1e-3,
         "beta": 0.95,  # LIF decay rate (higher = longer memory)
-        "num_steps": 10,  # Simulation time steps
+        "num_steps": 25,  # Simulation time steps
         "n_train": 8000,
         "n_val": 2000,
         "n_test": 2000,
@@ -385,7 +380,7 @@ def main():
         model.parameters(),
         lr=config["learning_rate"],
         weight_decay=1e-4,
-        betas=(0.9, 0.999)
+        betas=(0.9, 0.999),
     )
 
     # Learning rate scheduler with warmup and cosine annealing
@@ -397,8 +392,8 @@ def main():
     print(f"\nTraining for {config['num_epochs']} epochs...")
     train_losses = []
     val_losses = []
-    best_val_loss = float('inf')
-    patience = 20
+    best_val_loss = float("inf")
+    patience = 100
     patience_counter = 0
 
     for epoch in range(1, config["num_epochs"] + 1):
@@ -412,7 +407,7 @@ def main():
 
         # Learning rate scheduling
         scheduler.step()
-        current_lr = optimizer.param_groups[0]['lr']
+        current_lr = optimizer.param_groups[0]["lr"]
 
         print(
             f"Epoch {epoch:3d}/{config['num_epochs']} | "
@@ -427,7 +422,9 @@ def main():
         else:
             patience_counter += 1
             if patience_counter >= patience:
-                print(f"\nEarly stopping at epoch {epoch} (best val loss: {best_val_loss:.6f})")
+                print(
+                    f"\nEarly stopping at epoch {epoch} (best val loss: {best_val_loss:.6f})"
+                )
                 break
 
         # Save checkpoint every N epochs
@@ -484,7 +481,9 @@ def main():
 
     # Compute final test MSE
     test_dataset = TensorDataset(torch.FloatTensor(X_test), torch.FloatTensor(y_test))
-    test_loader = DataLoader(test_dataset, batch_size=config["batch_size"], shuffle=False)
+    test_loader = DataLoader(
+        test_dataset, batch_size=config["batch_size"], shuffle=False
+    )
     test_loss = evaluate(model, test_loader, criterion, device)
     print(f"\nFinal Test MSE: {test_loss:.6f}")
 
