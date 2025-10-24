@@ -782,8 +782,47 @@ def plot_layer_by_layer_star_propagation(
             ax_spatial.legend(fontsize='small', loc='best')
             ax_spatial.set_aspect('equal', adjustable='box')
 
+        elif layer_name in ['lif1', 'lif2']:
+            # Special handling for LIF layers: show first spike time
+            ax_spatial.set_title(f"{layer_name.upper()}\nFirst Spike Time", fontweight='bold')
+
+            # Compute first spike times for each neuron in each sample
+            # Shape: (num_samples, num_neurons)
+            num_samples = activations.shape[0]
+            num_neurons = activations.shape[1]
+            first_spike_times = np.full((num_samples, num_neurons), 25.0)  # Default: no spike = 25
+
+            for sample_idx in range(num_samples):
+                for neuron_idx in range(num_neurons):
+                    spike_train = activations[sample_idx, neuron_idx, :]  # (time_steps,)
+                    spike_indices = np.where(spike_train > 0.5)[0]
+                    if len(spike_indices) > 0:
+                        first_spike_times[sample_idx, neuron_idx] = spike_indices[0]
+
+            # Get min/max/mean first spike times across samples for each neuron
+            min_vals = first_spike_times.min(axis=0)
+            max_vals = first_spike_times.max(axis=0)
+            mean_vals = first_spike_times.mean(axis=0)
+
+            neuron_indices = np.arange(num_neurons)
+
+            # Plot envelope
+            ax_spatial.fill_between(neuron_indices, min_vals, max_vals,
+                                    alpha=0.3, color='blue', label='Star set range')
+            ax_spatial.plot(neuron_indices, mean_vals, 'b-', linewidth=2, label='Mean')
+            ax_spatial.scatter(neuron_indices, min_vals, s=20, color='red', alpha=0.5, label='Min')
+            ax_spatial.scatter(neuron_indices, max_vals, s=20, color='green', alpha=0.5, label='Max')
+
+            ax_spatial.set_xlabel('Neuron Index')
+            ax_spatial.set_ylabel('First Spike Time')
+            ax_spatial.set_ylim(-0.5, 25.5)
+            ax_spatial.grid(True, alpha=0.3)
+            ax_spatial.legend(fontsize='small')
+            ax_spatial.invert_yaxis()  # Earlier spikes (lower values) at top
+
         else:
-            ax_spatial.set_title(f"{layer_name.upper()}\nSpatial Distribution", fontweight='bold')
+            # For FC layers: keep time-averaged activation
+            ax_spatial.set_title(f"{layer_name.upper()}\nTime-averaged Activation", fontweight='bold')
 
             # Average over time
             time_avg = activations.mean(axis=2)  # (num_samples, neurons)
