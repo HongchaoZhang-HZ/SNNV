@@ -9,7 +9,8 @@ Classes:
     Zono: Zonotope sets for efficient over-approximation (x = c + V·α, α ∈ [-1,1])
     ImageStar: Star sets with image shape metadata (height, width, channels)
     ImageZono: Zonotope sets with image shape metadata
-    FTFStarRep: First-to-fire star representation for SNN reachability analysis
+    FTFStarRep: First-to-fire star representation for SNN reachability analysis (MLP)
+    FTFStarRepCNN: First-to-fire star representation for CNN SNNs
 
 Type Aliases:
     Box: Tuple of (lower_bounds, upper_bounds) as numpy arrays
@@ -24,8 +25,9 @@ from .image_zono import ImageZono
 from .star import Star
 from .zono import Zono
 from .ftf_star_rep import FTFStarRep
+from .ftf_star_rep_cnn import FTFStarRepCNN
 
 # Type alias for bounding boxes
 Box = Tuple[np.ndarray, np.ndarray]
 
-__all__ = ["Star", "Zono", "ImageStar", "ImageZono", "FTFStarRep", "Box"]
+__all__ = ["Star", "Zono", "ImageStar", "ImageZono", "FTFStarRep", "FTFStarRepCNN", "Box"]
