@@ -94,7 +94,7 @@ def load_test_image(image_idx: int) -> tuple[np.ndarray, int]:
 
 
 def create_input_star(
-    image: np.ndarray, epsilon: float, num_perturb_pixels: int = 5
+    image: np.ndarray, epsilon: float, num_perturb_pixels: int = 10
 ) -> tuple[Star, tuple[int, int, int], list[tuple[int, int]]]:
     """
     Create input star set around MNIST image with selective pixel perturbation.
@@ -105,7 +105,7 @@ def create_input_star(
     Args:
         image: MNIST image (1, 28, 28)
         epsilon: Perturbation radius in normalized intensity
-        num_perturb_pixels: Number of non-background pixels to perturb (default: 5)
+        num_perturb_pixels: Number of non-background pixels to perturb (default: 10)
 
     Returns:
         Tuple of (input_star, input_shape, perturbed_pixel_coords) where:
