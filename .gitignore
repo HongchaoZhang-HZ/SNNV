@@ -192,3 +192,4 @@ uv.lock
 
 .claude/*
 .specify/*
+examples/MNIST_examples/data/

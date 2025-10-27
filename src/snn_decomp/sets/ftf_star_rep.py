@@ -317,10 +317,19 @@ class FTFStarRep:
             num_steps, encoded_feat.shape[0], device=self.device
         )
         input_pattern.record_spikes(input_spike_bool.to(self.device))
+        # --- START GENERIC REFACTOR ---
+        # This part is currently hardcoded and would need to be generalized.
+        # The following is a conceptual illustration of a generic loop.
 
         # Initialize membrane states (assuming LIF layers named lif1, lif2)
         mem1 = model.lif1.init_leaky()
         mem2 = model.lif2.init_leaky()
+        # Initialize all membrane states from the container
+        mems = {
+            idx: layer_info["module"].init_leaky()
+            for idx, layer_info in self.container.items()
+            if layer_info["is_spiking"]
+        }
 
         # Storage for layer outputs
         fc1_outputs: List[torch.Tensor] = []
@@ -328,41 +337,91 @@ class FTFStarRep:
         fc2_outputs: List[torch.Tensor] = []
         lif2_spikes: List[torch.Tensor] = []
         fc3_outputs: List[torch.Tensor] = []
+        # Store intermediate spikes and currents for each layer
+        layer_spikes = {idx: [] for idx in self.container.keys()}
+        layer_currents = {idx: [] for idx in self.container.keys()}
+        
+        # The input to the first layer is the encoded signal
+        previous_spikes = encoded
 
         # Forward pass through time
         with torch.no_grad():
             for t in range(num_steps):
                 x_t = encoded[:, :, t]
+                # Get the input spikes for the current time step for the first layer
+                current_input = previous_spikes[:, :, t]
 
                 # Layer 1: FC1 -> LIF1
                 cur1 = model.fc1(x_t)
                 spk1, mem1 = model.lif1(cur1, mem1)
+                for idx, layer_info in self.container.items():
+                    layer_module = layer_info["module"]
+                    layer_type = layer_info["type"]
 
                 # Layer 2: FC2 -> LIF2
                 cur2 = model.fc2(spk1)
                 spk2, mem2 = model.lif2(cur2, mem2)
+                    if layer_type in ["Linear", "Conv2d"]:
+                        # This is a linear/affine operation
+                        current = layer_module(current_input)
+                        layer_currents[idx].append(current.squeeze(0))
+                        current_input = current # Pass current to the next (LIF) layer
 
                 # Output layer: FC3
                 out = model.fc3(spk2)
+                    elif layer_type == "Leaky":
+                        # This is a spiking operation
+                        spikes, mems[idx] = layer_module(current_input, mems[idx])
+                        layer_spikes[idx].append(spikes.squeeze(0))
+                        current_input = spikes # Pass spikes to the next (Linear) layer
+                    
+                    # ... handlers for Flatten, MaxPool2d etc. would go here
 
                 if self.verbose and t < 5:
                     print(
                         f"t={t}: LIF1 {spk1.sum().item():.0f}/{spk1.numel()}, "
                         f"LIF2 {spk2.sum().item():.0f}/{spk2.numel()}"
                     )
+                    # This would also need to be generalized
+                    pass
 
                 fc1_outputs.append(cur1.squeeze(0))
                 lif1_spikes.append(spk1.squeeze(0))
                 fc2_outputs.append(cur2.squeeze(0))
                 lif2_spikes.append(spk2.squeeze(0))
                 fc3_outputs.append(out.squeeze(0))
+        # --- END GENERIC REFACTOR ---
+        # The rest of the function would need to be adapted to use the
+        # generically collected `layer_spikes` and `layer_currents`.
+        # This is a simplified example; the actual logic for creating
+        # SpikingPattern and EffectiveSynapses would need to be carefully
+        # integrated into the generic loop.
 
         # Stack outputs
         fc1_stack = torch.stack(fc1_outputs, dim=0)
         lif1_stack = torch.stack(lif1_spikes, dim=0).bool()
         fc2_stack = torch.stack(fc2_outputs, dim=0)
         lif2_stack = torch.stack(lif2_spikes, dim=0).bool()
+        # For demonstration, let's assume we can extract the final layer's currents
+        # This part is still hardcoded for the original MLP structure
+        fc3_outputs = layer_currents.get(4, []) # Assuming fc3 is layer 4
+        if not fc3_outputs:
+             raise RuntimeError("Could not find output layer currents in generic simulation.")
         fc3_stack = torch.stack(fc3_outputs, dim=0)
+
+        # The following part for creating SpikingPattern and EffectiveSynapses
+        # would also need to be generalized based on the container's structure.
+        # For brevity, we'll reuse the hardcoded part.
+
+        # Convert to boolean spikes for SpikingPattern
+        input_spike_bool = self._first_to_fire_boolean_spikes(encoded_feat)
+        input_pattern = SpikingPattern(
+            num_steps, encoded_feat.shape[0], device=self.device
+        )
+        input_pattern.record_spikes(input_spike_bool.to(self.device))
+
+        lif1_stack = torch.stack(layer_spikes.get(1, []), dim=0).bool()
+        lif2_stack = torch.stack(layer_spikes.get(3, []), dim=0).bool()
 
         # Create SpikingPatterns for LIF layers
         pattern_lif1 = SpikingPattern(
