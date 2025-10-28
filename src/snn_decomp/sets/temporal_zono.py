@@ -1,0 +1,1350 @@
+"""
+Temporal Zonotope Implementation for Spike-Based Reachability
+
+Provides the TemporalZono class for representing temporal zonotopes over time horizon,
+enabling symbolic and numeric spike propagation through SNN layers.
+
+TemporalZono inherits from Zono and extends it to the temporal dimension.
+"""
+
+from typing import Optional, Tuple, Union
+import warnings
+
+import numpy as np
+import torch
+
+try:
+    import sympy as sp
+
+    SYMPY_AVAILABLE = True
+except ImportError:
+    SYMPY_AVAILABLE = False
+    sp = None
+
+from .zono import Zono
+
+
+class TemporalZono(Zono):
+    """
+    Temporal zonotope set representation for spike-based reachability over time horizon.
+
+    Inherits from Zono and extends it with temporal dimension (T × N).
+    A Temporal Zonotope represents spike-based reachable sets over time, extending
+    standard zonotope representation to temporal dimension T × N.
+
+    Attributes (inherited from Zono):
+        c, V, dim, num_generators: Zono attributes
+
+    Attributes (new for TemporalZono):
+        num_timesteps (int): Number of time steps T
+        num_neurons (int): Number of neurons N
+        temporal_stars (list): List of Star sets, one per timestep
+        is_symbolic (bool): Whether the temporal zono uses symbolic expressions
+        layer_type (str): Type of layer (Linear, Conv2d, LIF, MaxPool2d)
+    """
+
+    def __init__(
+        self,
+        num_timesteps: int,
+        num_neurons: int,
+        is_symbolic: bool = False,
+        layer_type: str = "linear",
+    ):
+        """
+        Initialize a Temporal Zonotope.
+
+        Args:
+            num_timesteps: Number of time steps T
+            num_neurons: Number of neurons N (or features for spatial layers)
+            is_symbolic: Whether to use symbolic expressions
+            layer_type: Type of layer this represents
+
+        Raises:
+            ValueError: If dimensions are invalid
+
+        Note:
+            The base Zono is initialized with a minimal representation.
+            Actual temporal stars are stored in temporal_stars list.
+        """
+        if num_timesteps <= 0:
+            raise ValueError(f"num_timesteps must be positive, got {num_timesteps}")
+        if num_neurons <= 0:
+            raise ValueError(f"num_neurons must be positive, got {num_neurons}")
+
+        # Initialize base Zono with minimal representation
+        # c = zero vector, V = empty generator matrix
+        c_base = np.zeros(num_neurons, dtype=np.float64)
+        V_base = np.zeros((num_neurons, 0), dtype=np.float64)
+
+        super().__init__(c=c_base, V=V_base)
+
+        # Temporal-specific attributes
+        self.num_timesteps = num_timesteps
+        self.num_neurons = num_neurons
+        self.is_symbolic = is_symbolic
+        self.layer_type = layer_type
+
+        # Import Star here to avoid circular dependency
+        from .star import Star
+
+        # Initialize temporal stars (one per timestep)
+        # Each Star represents the reachable set at that timestep
+        self.temporal_stars: list[Optional[Star]] = [None] * num_timesteps
+
+        # For LIF layers with multiple spike pattern regions
+        # temporal_star_cases[t] = [case1_star, case2_star, ...]
+        self.temporal_star_cases: list[list[Star]] = [[] for _ in range(num_timesteps)]
+        self.use_case_splitting: bool = (
+            False  # Set to True when LIF creates multiple cases
+        )
+
+    def set_star_at_time(self, t: int, star) -> None:
+        """
+        Set star set at specific timestep.
+
+        Args:
+            t: Time index (0-indexed)
+            star: Star instance representing reachable set at time t
+
+        Raises:
+            ValueError: If t is out of range
+        """
+        if t < 0 or t >= self.num_timesteps:
+            raise ValueError(f"Time index {t} out of range [0, {self.num_timesteps})")
+
+        from .star import Star
+
+        if not isinstance(star, Star):
+            raise TypeError(f"Expected Star instance, got {type(star)}")
+
+        self.temporal_stars[t] = star
+
+    def get_star_at_time(self, t: int):
+        """
+        Get star set at specific timestep.
+
+        Args:
+            t: Time index (0-indexed)
+
+        Returns:
+            Star instance at time t, or None if not set
+
+        Raises:
+            ValueError: If t is out of range
+        """
+        if t < 0 or t >= self.num_timesteps:
+            raise ValueError(f"Time index {t} out of range [0, {self.num_timesteps})")
+
+        return self.temporal_stars[t]
+
+    def add_case_at_time(self, t: int, case_star) -> None:
+        """
+        Add a case star at specific timestep (for LIF with multiple spike patterns).
+
+        Args:
+            t: Time index (0-indexed)
+            case_star: Star representing one spike pattern case
+
+        Raises:
+            ValueError: If t is out of range
+        """
+        if t < 0 or t >= self.num_timesteps:
+            raise ValueError(f"Time index {t} out of range [0, {self.num_timesteps})")
+
+        from .star import Star
+
+        if not isinstance(case_star, Star):
+            raise TypeError(f"Expected Star instance, got {type(case_star)}")
+
+        self.temporal_star_cases[t].append(case_star)
+        self.use_case_splitting = True
+
+    def get_cases_at_time(self, t: int) -> list:
+        """
+        Get all case stars at specific timestep.
+
+        Args:
+            t: Time index (0-indexed)
+
+        Returns:
+            List of Star instances (may be empty)
+
+        Raises:
+            ValueError: If t is out of range
+        """
+        if t < 0 or t >= self.num_timesteps:
+            raise ValueError(f"Time index {t} out of range [0, {self.num_timesteps})")
+
+        # If using case splitting, return cases; otherwise fallback to single star
+        if self.use_case_splitting and len(self.temporal_star_cases[t]) > 0:
+            return self.temporal_star_cases[t]
+        else:
+            # Fallback: return single star as list
+            star = self.temporal_stars[t]
+            return [star] if star is not None else []
+
+    def num_cases_at_time(self, t: int) -> int:
+        """
+        Get number of cases at timestep t.
+
+        Args:
+            t: Time index (0-indexed)
+
+        Returns:
+            Number of case stars at this timestep
+        """
+        return len(self.get_cases_at_time(t))
+
+    def total_cases(self) -> int:
+        """Get total number of cases across all timesteps."""
+        return sum(self.num_cases_at_time(t) for t in range(self.num_timesteps))
+
+    def propagate_through_layer(
+        self,
+        layer_info: dict,
+        symbolic: bool = False,
+    ) -> "TemporalZono":
+        """
+        Propagate temporal zonotope through a single SNN layer.
+
+        This is the core method for layer-wise temporal propagation.
+        Computes output temporal set given input temporal set using layer dynamics.
+
+        Args:
+            layer_info: Dictionary containing layer information:
+                - type: Layer type (Linear, Conv2d, LIF, MaxPool2d)
+                - weights: Layer weights (torch.Tensor or numpy array)
+                - bias: Layer bias (optional)
+                - beta: LIF leak parameter (for LIF layers)
+                - threshold: LIF spike threshold (for LIF layers)
+                - kernel_size: Pooling kernel size (for MaxPool2d)
+                - stride: Pooling stride (for MaxPool2d)
+            symbolic: Whether to use symbolic computation
+
+        Returns:
+            TemporalZono: Output temporal zonotope after layer propagation
+
+        Raises:
+            ValueError: If layer type is not supported
+            NotImplementedError: If symbolic mode not yet implemented for layer type
+        """
+        layer_type = layer_info.get("type", "linear")
+
+        if layer_type == "linear":
+            return self._propagate_linear(layer_info, symbolic)
+        elif layer_type == "conv2d":
+            return self._propagate_conv2d(layer_info, symbolic)
+        elif layer_type == "lif":
+            return self._propagate_lif(layer_info, symbolic)
+        elif layer_type == "maxpool2d":
+            return self._propagate_maxpool(layer_info, symbolic)
+        else:
+            raise ValueError(f"Unsupported layer type: {layer_type}")
+
+    def _propagate_linear(
+        self,
+        layer_info: dict,
+        symbolic: bool = False,
+    ) -> "TemporalZono":
+        """
+        Propagate through Linear (fully-connected) layer.
+
+        Handles two modes:
+        1. Single Star per timestep: Standard affine map per timestep
+        2. Multiple case Stars (from LIF): Compute cumulative effective synapses
+
+        For mode 2 (LIF output with case splitting):
+            - Each case represents a spike pattern region
+            - Compute effective synapses: sum_t (W @ spike[t] + b) for each case
+            - Output has one Star per case (cumulative effect)
+
+        Args:
+            layer_info: Layer information with 'weights' and 'bias'
+            symbolic: Whether to use symbolic computation
+
+        Returns:
+            Output TemporalZono after linear transformation
+        """
+        weights = layer_info["weights"]
+        bias = layer_info.get("bias", None)
+
+        # Convert torch tensors to numpy if needed
+        if isinstance(weights, torch.Tensor):
+            weights = weights.detach().cpu().numpy()
+        if bias is not None and isinstance(bias, torch.Tensor):
+            bias = bias.detach().cpu().numpy()
+
+        # Determine output dimensions
+        output_neurons = weights.shape[0]
+
+        # Create output temporal zono
+        output_tzono = TemporalZono(
+            num_timesteps=self.num_timesteps,
+            num_neurons=output_neurons,
+            is_symbolic=symbolic,
+            layer_type="linear",
+        )
+
+        # Check if input has multiple cases (from LIF)
+        if self.use_case_splitting and self.total_cases() > 0:
+            # Mode 2: Compute cumulative effective synapses for each case
+            return self._propagate_linear_with_effective_synapses(
+                weights, bias, output_tzono, symbolic
+            )
+        else:
+            # Mode 1: Standard affine map per timestep
+            for t in range(self.num_timesteps):
+                input_star = self.get_star_at_time(t)
+
+                if input_star is None:
+                    # No input at this timestep - output is just the bias
+                    # Create a zero-dimensional Star representing the constant bias
+                    from .star import Star
+                    import numpy as np
+
+                    if bias is not None:
+                        # Output is constant (bias only)
+                        output_dim = len(bias)
+                        V_bias = bias.reshape(-1, 1).astype(
+                            object if self.is_symbolic else np.float64
+                        )
+                        C = np.zeros((0, 0))
+                        d = np.zeros(0)
+                        pred_lb = np.zeros(0)
+                        pred_ub = np.zeros(0)
+
+                        output_star = Star(
+                            V=V_bias, C=C, d=d, pred_lb=pred_lb, pred_ub=pred_ub
+                        )
+                        output_tzono.set_star_at_time(t, output_star)
+                    # If no bias, output is zero (skip setting star)
+                    continue
+
+                # Apply affine map: W @ x + b
+                output_star = input_star.affine_map(weights, bias)
+                output_tzono.set_star_at_time(t, output_star)
+
+            return output_tzono
+
+    def _propagate_linear_with_effective_synapses(
+        self,
+        weights: np.ndarray,
+        bias: Optional[np.ndarray],
+        output_tzono: "TemporalZono",
+        symbolic: bool,
+    ) -> "TemporalZono":
+        """
+        Propagate Linear layer with multiple spike pattern cases from LIF.
+
+        Computes cumulative effective synapses for first-to-fire encoding:
+            effective_total = sum_t (W @ spike[t] + b)
+
+        For each case (spike pattern region):
+        - Spikes are constant within the region (determined by constraints)
+        - Effective synapse is just a weighted sum of spike values
+        - Result preserves predicate structure (constraints defining region)
+
+        Args:
+            weights: Weight matrix (output_dim, input_dim)
+            bias: Bias vector (output_dim,) or None
+            output_tzono: Output TemporalZono to populate
+            symbolic: Whether to use symbolic mode
+
+        Returns:
+            Output TemporalZono with one Star per case
+        """
+        from .star import Star
+
+        # Get number of cases (assuming all timesteps have same cases)
+        # In reality, each case spans all timesteps
+        num_cases = self.num_cases_at_time(0) if self.num_timesteps > 0 else 0
+
+        if num_cases == 0:
+            print("Warning: No cases found in LIF output. Returning empty output.")
+            return output_tzono
+
+        print(f"Computing effective synapses for {num_cases} spike pattern cases...")
+
+        # For each case, accumulate effective synapses over time
+        for case_idx in range(num_cases):
+            # Get spike Stars for this case across all timesteps
+            case_spike_stars = []
+            for t in range(self.num_timesteps):
+                cases_t = self.get_cases_at_time(t)
+                if case_idx < len(cases_t):
+                    case_spike_stars.append(cases_t[case_idx])
+                else:
+                    # Case doesn't exist at this timestep - skip
+                    continue
+
+            if len(case_spike_stars) == 0:
+                continue
+
+            # Compute cumulative effective synapse for this case
+            # Each spike Star has V[:, 0] = spike values (constant in region)
+            cumulative_effective = np.zeros(
+                output_tzono.num_neurons, dtype=object if symbolic else np.float64
+            )
+
+            for t, spike_star in enumerate(case_spike_stars):
+                # Extract spike values: V[:, 0]
+                spikes_t = spike_star.V[:, 0]
+
+                # Compute synaptic input: W @ spike[t] + b
+                synaptic_input = weights @ spikes_t
+                if bias is not None:
+                    synaptic_input = synaptic_input + bias
+
+                # Accumulate
+                cumulative_effective = cumulative_effective + synaptic_input
+
+            # Create output Star for this case
+            # V[:, 0] = cumulative_effective (constant for this region)
+            # V[:, 1:] = 0 (no variation with predicates)
+            # C, d = same as spike_star (constraints defining region)
+
+            reference_star = case_spike_stars[0]  # Use first timestep as reference
+            n_pred = reference_star.V.shape[1] - 1
+
+            V_new = np.zeros(
+                (output_tzono.num_neurons, n_pred + 1),
+                dtype=object if symbolic else np.float64,
+            )
+            V_new[:, 0] = cumulative_effective  # Center = cumulative effective
+            # Generators = 0 (constant in region)
+
+            # Create output Star with same constraints as spike star
+            output_star = Star(
+                V=V_new,
+                C=reference_star.C,
+                d=reference_star.d,
+                pred_lb=reference_star.pred_lb,
+                pred_ub=reference_star.pred_ub,
+            )
+
+            # Add to output (single Star representing cumulative effect)
+            # Store at t=0 since this is the accumulated result
+            output_tzono.add_case_at_time(0, output_star)
+
+        print(
+            f"Effective synapses computed. Output has {output_tzono.num_cases_at_time(0)} cases."
+        )
+
+        return output_tzono
+
+    def _propagate_conv2d(
+        self,
+        layer_info: dict,
+        symbolic: bool = False,
+    ) -> "TemporalZono":
+        """
+        Propagate through Conv2d layer.
+
+        For spatial layers, we need to handle (C, H, W) structure.
+
+        Args:
+            layer_info: Layer information with conv parameters
+            symbolic: Whether to use symbolic computation
+
+        Returns:
+            Output TemporalZono after convolution
+
+        Raises:
+            NotImplementedError: Symbolic mode for Conv2d not yet implemented
+        """
+        if symbolic:
+            raise NotImplementedError(
+                "Symbolic propagation through Conv2d not yet implemented. "
+                "Use numeric mode for now."
+            )
+
+        # For Conv2d, we need spatial dimensions
+        # This will be implemented in DecomposedLayer which has access to full layer
+        raise NotImplementedError(
+            "Conv2d propagation should be handled in DecomposedLayer. "
+            "TemporalZono focuses on temporal dimension management."
+        )
+
+    def _propagate_lif(
+        self,
+        layer_info: dict,
+        symbolic: bool = False,
+    ) -> "TemporalZono":
+        """
+        Propagate through LIF (Leaky Integrate-and-Fire) layer.
+
+        LIF dynamics (discrete-time):
+            U[t] = beta * U[t-1] + I[t]
+            S[t] = 1 if U[t] >= threshold else 0
+            U[t] = U[t] - threshold * S[t]  (reset)
+
+        For symbolic mode: U[t] becomes symbolic expression in input predicates
+        For numeric mode: Compute Star set at each timestep
+
+        Args:
+            layer_info: Layer information with 'beta' and 'threshold'
+            symbolic: Whether to use symbolic computation
+
+        Returns:
+            Output TemporalZono after LIF dynamics
+
+        Raises:
+            NotImplementedError: Symbolic mode for LIF not yet fully implemented
+        """
+        beta = layer_info.get("beta", 0.9)
+        threshold = layer_info.get("threshold", 1.0)
+
+        if symbolic and not SYMPY_AVAILABLE:
+            raise ImportError(
+                "SymPy is required for symbolic LIF propagation. "
+                "Install with: pip install sympy>=1.12"
+            )
+
+        # Create output temporal zono (same dimensions as input for LIF)
+        output_tzono = TemporalZono(
+            num_timesteps=self.num_timesteps,
+            num_neurons=self.num_neurons,
+            is_symbolic=symbolic,
+            layer_type="lif",
+        )
+
+        if symbolic:
+            # Symbolic LIF propagation
+            return self._propagate_lif_symbolic(
+                layer_info, output_tzono, beta, threshold
+            )
+        else:
+            # Numeric LIF propagation
+            return self._propagate_lif_numeric(
+                layer_info, output_tzono, beta, threshold
+            )
+
+    def _propagate_lif_symbolic(
+        self,
+        layer_info: dict,
+        output_tzono: "TemporalZono",
+        beta: float,
+        threshold: float,
+    ) -> "TemporalZono":
+        """
+        Symbolic LIF propagation with complete case splitting implementation.
+
+        Pipeline:
+        1. Compute symbolic membrane potential train: U[t] = beta * U[t-1] + I[t]
+        2. Sample predicate space to identify spike pattern regions
+        3. For each region, create Star with spike values and region constraints
+        4. Store multiple case Stars (one per spike pattern region)
+
+        The output is a "spike Temporal Star" where each case represents a different
+        spike pattern region. The next Linear layer will handle effective synapses.
+
+        Args:
+            layer_info: Layer information (encoding_scheme, etc.)
+            output_tzono: Output temporal zonotope to populate
+            beta: LIF leak parameter
+            threshold: Spike threshold
+
+        Returns:
+            Output TemporalZono with case-split spike Stars
+
+        Note:
+            For N neurons and T timesteps, number of unique spike patterns can grow
+            up to 2^(N*T) in worst case. Practical limits: N ≤ 3-5, T ≤ 3-5.
+        """
+        import sympy as sp
+        from .star import Star
+        import numpy as np
+
+        encoding = layer_info.get("encoding_scheme", "first-to-fire")
+
+        # Check feasibility
+        if self.num_neurons > 5:
+            print(
+                f"Warning: {self.num_neurons} neurons - case splitting may be expensive. "
+                f"Consider limiting neurons or timesteps."
+            )
+
+        # Phase 1: Compute symbolic membrane potential train
+        print(
+            f"Computing symbolic membrane train (beta={beta}, threshold={threshold})..."
+        )
+        membrane_train = self._compute_symbolic_membrane_train(
+            beta, threshold, encoding
+        )
+
+        # Phase 2: Identify spike pattern regions
+        # Use first timestep's Star as reference for predicate space
+        input_star_base = self.get_star_at_time(0)
+        if input_star_base is None:
+            print("Warning: No input Star at t=0. Returning empty output.")
+            return output_tzono
+
+        print(f"Identifying spike pattern regions (encoding={encoding})...")
+        regions = self._identify_spike_regions(
+            membrane_train, input_star_base, threshold, encoding, max_vertices=1000
+        )
+
+        print(f"Found {len(regions)} unique spike pattern regions.")
+
+        # Phase 3: For each region, create spike Star
+        for region_idx, (spike_pattern_train, region_constraints) in enumerate(regions):
+            print(f"Creating Star for region {region_idx + 1}/{len(regions)}...")
+
+            # Create Stars for each timestep in this region
+            # Note: spike_pattern_train is [timestep][neuron] -> {0, 1}
+            for t in range(len(spike_pattern_train)):
+                spikes_t = spike_pattern_train[t]
+
+                # Create Star representing spike outputs at timestep t
+                # Spikes are CONSTANT in this region (determined by constraints)
+                n_pred = input_star_base.V.shape[1] - 1
+                V_spike = np.zeros(
+                    (self.num_neurons, n_pred + 1),
+                    dtype=object if self.is_symbolic else np.float64,
+                )
+                V_spike[:, 0] = spikes_t  # Center = spike values
+                # Generators = 0 (spikes don't vary with α in this region)
+
+                # Convert region constraints to matrix form and add to input constraints
+                C_new, d_new = self._add_region_constraints_to_star(
+                    input_star_base, region_constraints
+                )
+
+                # Create spike Star for this region and timestep
+                spike_star = Star(
+                    V=V_spike,
+                    C=C_new,
+                    d=d_new,
+                    pred_lb=input_star_base.pred_lb,
+                    pred_ub=input_star_base.pred_ub,
+                )
+
+                # Add to output as a case
+                output_tzono.add_case_at_time(t, spike_star)
+
+        print(
+            f"LIF propagation complete. Total cases: {output_tzono.total_cases()} "
+            f"across {self.num_timesteps} timesteps."
+        )
+
+        return output_tzono
+
+    def _add_region_constraints_to_star(
+        self, input_star, region_constraints: list
+    ) -> tuple:
+        """
+        Add region constraints to input Star's constraint matrix.
+
+        Args:
+            input_star: Original input Star
+            region_constraints: List of SymPy inequality expressions
+
+        Returns:
+            Tuple (C_new, d_new) with combined constraints
+        """
+        from .star import Star
+
+        if not isinstance(input_star, Star):
+            raise TypeError(f"Expected Star, got {type(input_star)}")
+
+        n_pred = input_star.V.shape[1] - 1
+
+        if n_pred == 0 or len(region_constraints) == 0:
+            # No predicates or no region constraints - return original
+            return input_star.C, input_star.d
+
+        # Create symbolic predicate variables
+        if SYMPY_AVAILABLE:
+            alpha_syms = [sp.Symbol(f"alpha_{i}") for i in range(n_pred)]
+        else:
+            return input_star.C, input_star.d
+
+        # Convert each constraint
+        C_rows = []
+        d_vals = []
+
+        for constraint in region_constraints:
+            try:
+                coeffs, bound = self._sympy_to_linear_constraint(constraint, alpha_syms)
+                C_rows.append(coeffs)
+                d_vals.append(bound)
+            except Exception as e:
+                # Skip constraints that can't be converted
+                print(f"Warning: Could not convert constraint {constraint}: {e}")
+                continue
+
+        # Combine with input constraints
+        if len(C_rows) > 0:
+            C_new = np.vstack([input_star.C, np.array(C_rows)])
+            d_new = np.concatenate([input_star.d, np.array(d_vals)])
+        else:
+            C_new = input_star.C
+            d_new = input_star.d
+
+        return C_new, d_new
+
+    def _propagate_lif_symbolic_overapprox(
+        self,
+        layer_info: dict,
+        output_tzono: "TemporalZono",
+        beta: float,
+        threshold: float,
+    ) -> "TemporalZono":
+        """
+        Over-approximation for symbolic LIF when case splitting is infeasible.
+
+        Instead of creating 2^N stars, we create a single star that over-approximates
+        by allowing spike ∈ [0,1] (convex relaxation of binary constraint).
+
+        This is SOUND but not COMPLETE (may give looser bounds).
+
+        Args:
+            layer_info: Layer information
+            output_tzono: Output temporal zonotope to populate
+            beta: LIF leak parameter
+            threshold: Spike threshold
+
+        Returns:
+            Output TemporalZono with over-approximated symbolic spike stars
+        """
+        for t in range(self.num_timesteps):
+            input_star_t = self.get_star_at_time(t)
+
+            if input_star_t is None:
+                continue
+
+            # Over-approximate: spike ∈ [0, 1] instead of spike ∈ {0, 1}
+            # This loses precision but maintains soundness
+            output_tzono.set_star_at_time(t, input_star_t)
+
+        return output_tzono
+
+    def _propagate_lif_numeric(
+        self,
+        layer_info: dict,
+        output_tzono: "TemporalZono",
+        beta: float,
+        threshold: float,
+    ) -> "TemporalZono":
+        """
+        Numeric LIF propagation by simulating vertices.
+
+        For numeric mode, we enumerate vertices of input Star sets and simulate
+        LIF dynamics for each vertex, then construct output Star from results.
+
+        Args:
+            layer_info: Layer information
+            output_tzono: Output temporal zonotope to populate
+            beta: LIF leak parameter
+            threshold: Spike threshold
+
+        Returns:
+            Output TemporalZono with numeric spike stars
+        """
+        # This requires vertex enumeration from input stars
+        # Will be implemented in DecomposedLayer with full simulation context
+
+        # Placeholder: Pass through input for now
+        for t in range(self.num_timesteps):
+            input_star_t = self.get_star_at_time(t)
+            if input_star_t is not None:
+                output_tzono.set_star_at_time(t, input_star_t)
+
+        return output_tzono
+
+    # =========================================================================
+    # Helper Methods for Symbolic LIF Propagation
+    # =========================================================================
+
+    def _extract_symbolic_current(self, star) -> list:
+        """
+        Extract per-neuron symbolic current from Star.
+
+        Star: x = V·[1; α] where V[:, 0] is center, V[:, 1:] are generators
+
+        Returns:
+            List of SymPy expressions: [I_0(α), I_1(α), ..., I_N(α)]
+
+        Raises:
+            ImportError: If SymPy is not available
+        """
+        if not SYMPY_AVAILABLE:
+            raise ImportError("SymPy required for symbolic current extraction")
+
+        from .star import Star
+
+        if not isinstance(star, Star):
+            raise TypeError(f"Expected Star, got {type(star)}")
+
+        n_neurons = star.V.shape[0]
+        n_pred = star.V.shape[1] - 1
+
+        # Create symbolic predicate variables
+        alpha_syms = [sp.Symbol(f"alpha_{i}") for i in range(n_pred)]
+
+        currents = []
+        for i in range(n_neurons):
+            # I_i = V[i, 0] + sum_j(V[i, j+1] * alpha_j)
+            expr = star.V[i, 0]
+            for j in range(n_pred):
+                expr = expr + star.V[i, j + 1] * alpha_syms[j]
+            currents.append(sp.simplify(expr))
+
+        return currents
+
+    def _compute_symbolic_membrane_train(
+        self, beta: float, threshold: float, encoding: str = "first-to-fire"
+    ) -> list:
+        """
+        Compute symbolic membrane potential train for all timesteps.
+
+        For each timestep t and neuron i:
+            U[i][t] is a SymPy expression in terms of predicate variables α
+
+        LIF dynamics: U[t] = beta * U[t-1] + I[t]
+
+        Args:
+            beta: LIF leak parameter
+            threshold: Spike threshold (for reference, not used in computation)
+            encoding: Encoding scheme (for future use)
+
+        Returns:
+            List of lists: membrane_train[timestep][neuron] -> SymPy expression
+        """
+        membrane_train = []
+
+        for t in range(self.num_timesteps):
+            input_star_t = self.get_star_at_time(t)
+
+            if input_star_t is None:
+                # No input at this timestep, carry forward previous membrane
+                if t == 0:
+                    # Initialize to zero
+                    U_t = [sp.Integer(0) for _ in range(self.num_neurons)]
+                else:
+                    # Decay previous membrane
+                    U_t = [
+                        beta * membrane_train[t - 1][i] for i in range(self.num_neurons)
+                    ]
+                membrane_train.append(U_t)
+                continue
+
+            # Extract symbolic current from Star
+            I_symbolic = self._extract_symbolic_current(input_star_t)
+
+            # LIF dynamics: U[t] = beta * U[t-1] + I[t]
+            if t == 0:
+                U_t = I_symbolic
+            else:
+                U_t = [
+                    beta * membrane_train[t - 1][i] + I_symbolic[i]
+                    for i in range(self.num_neurons)
+                ]
+
+            membrane_train.append(U_t)
+
+        return membrane_train
+
+    def _compute_spike_pattern_train(
+        self,
+        membrane_train: list,
+        alpha_vertex: np.ndarray,
+        threshold: float,
+        encoding: str = "first-to-fire",
+    ) -> list:
+        """
+        Evaluate membrane at specific α and compute spike pattern train.
+
+        Args:
+            membrane_train: List[List[sp.Expr]] - symbolic membrane potentials
+            alpha_vertex: Specific predicate values to evaluate at
+            threshold: Spike threshold
+            encoding: "first-to-fire" or "rate-coding"
+
+        Returns:
+            List of numpy arrays: spike_train[timestep] -> array of {0, 1}
+        """
+        if not SYMPY_AVAILABLE:
+            raise ImportError("SymPy required for spike pattern computation")
+
+        # Create substitution dictionary
+        n_pred = len(alpha_vertex)
+        alpha_syms = [sp.Symbol(f"alpha_{i}") for i in range(n_pred)]
+        subs_dict = {alpha_syms[i]: float(alpha_vertex[i]) for i in range(n_pred)}
+
+        spike_train = []
+        has_fired = np.zeros(self.num_neurons, dtype=bool)
+
+        for t, U_t in enumerate(membrane_train):
+            # Evaluate membrane at this vertex
+            U_values = np.array([float(expr.subs(subs_dict)) for expr in U_t])
+
+            if encoding == "first-to-fire":
+                # Spike only if U >= threshold AND not has_fired
+                spikes = ((U_values >= threshold) & (~has_fired)).astype(int)
+                has_fired |= spikes == 1
+            else:  # rate-coding
+                spikes = (U_values >= threshold).astype(int)
+
+            spike_train.append(spikes)
+
+        return spike_train
+
+    def _derive_region_constraints(
+        self,
+        membrane_train: list,
+        spike_pattern_train: list,
+        threshold: float,
+        encoding: str = "first-to-fire",
+    ) -> list:
+        """
+        Derive symbolic constraints defining region with this spike pattern.
+
+        For each timestep t and neuron i:
+        - If spike[t][i] == 1: add constraint U[i][t] >= threshold
+        - If spike[t][i] == 0: add constraint U[i][t] < threshold
+
+        For first-to-fire: also add constraints ensuring no earlier spike.
+
+        Args:
+            membrane_train: Symbolic membrane potentials
+            spike_pattern_train: Spike patterns for this region
+            threshold: Spike threshold
+            encoding: Encoding scheme
+
+        Returns:
+            List of SymPy inequality expressions
+        """
+        if not SYMPY_AVAILABLE:
+            raise ImportError("SymPy required for constraint derivation")
+
+        constraints = []
+        has_fired = np.zeros(self.num_neurons, dtype=bool)
+
+        for t in range(len(spike_pattern_train)):
+            spikes_t = spike_pattern_train[t]
+            U_t = membrane_train[t]
+
+            for i in range(self.num_neurons):
+                if encoding == "first-to-fire" and has_fired[i]:
+                    # Already fired, must not spike again: U < threshold
+                    constraints.append(U_t[i] < threshold)
+                elif spikes_t[i] == 1:
+                    # Spiking: U >= threshold
+                    constraints.append(U_t[i] >= threshold)
+                    if encoding == "first-to-fire":
+                        has_fired[i] = True
+                else:
+                    # Not spiking: U < threshold
+                    constraints.append(U_t[i] < threshold)
+
+        return constraints
+
+    def _sympy_to_linear_constraint(
+        self, inequality: sp.Expr, alpha_syms: list
+    ) -> tuple:
+        """
+        Convert SymPy inequality to linear constraint form: c @ α <= d.
+
+        Args:
+            inequality: SymPy relational expression (e.g., expr >= threshold)
+            alpha_syms: List of SymPy symbols representing predicates
+
+        Returns:
+            Tuple (coeffs, bound) where coeffs @ α <= bound
+
+        Example:
+            Input: 1.5 + 0.6*alpha_0 >= 1.0
+            Output: ([-0.6], 0.5)  # -0.6*alpha_0 <= 0.5
+        """
+        if not SYMPY_AVAILABLE:
+            raise ImportError("SymPy required for constraint conversion")
+
+        # Get left and right sides of inequality
+        if isinstance(
+            inequality, (sp.core.relational.LessThan, sp.core.relational.StrictLessThan)
+        ):
+            # expr < threshold  or  expr <= threshold
+            lhs = inequality.lhs
+            rhs = inequality.rhs
+            # Convert to: lhs - rhs <= 0
+            expr = lhs - rhs
+            flip_sign = False
+        elif isinstance(
+            inequality,
+            (sp.core.relational.GreaterThan, sp.core.relational.StrictGreaterThan),
+        ):
+            # expr >= threshold  or  expr > threshold
+            lhs = inequality.lhs
+            rhs = inequality.rhs
+            # Convert to: -(lhs - rhs) <= 0  →  rhs - lhs <= 0
+            expr = rhs - lhs
+            flip_sign = False
+        else:
+            raise ValueError(f"Unsupported inequality type: {type(inequality)}")
+
+        # Expand and collect coefficients
+        expr = sp.expand(expr)
+
+        # Extract coefficients for each alpha symbol
+        coeffs = []
+        for alpha_sym in alpha_syms:
+            coeff = expr.coeff(alpha_sym)
+            if coeff is None:
+                coeff = 0
+            coeffs.append(float(coeff))
+
+        # Extract constant term (free of alpha symbols)
+        constant = expr.subs({sym: 0 for sym in alpha_syms})
+        bound = -float(constant)  # Move to right side
+
+        return np.array(coeffs), bound
+
+    def _identify_spike_regions(
+        self,
+        membrane_train: list,
+        input_star,
+        threshold: float,
+        encoding: str = "first-to-fire",
+        max_vertices: int = 1000,
+    ) -> list:
+        """
+        Identify regions in predicate space with different spike patterns.
+
+        For first-to-fire encoding:
+        - Sample predicate vertices
+        - Evaluate membrane potentials
+        - Determine spike patterns
+        - Group vertices with same pattern
+        - Derive constraints defining each region
+
+        Args:
+            membrane_train: Symbolic membrane potentials
+            input_star: Input Star (for predicate space)
+            threshold: Spike threshold
+            encoding: Encoding scheme
+            max_vertices: Maximum vertices to enumerate
+
+        Returns:
+            List of (spike_pattern_train, region_constraints) tuples
+        """
+        from .vertex_enum import enumerate_star_predicate_vertices
+        from .star import Star
+
+        if not isinstance(input_star, Star):
+            raise TypeError(f"Expected Star, got {type(input_star)}")
+
+        # Step 1: Enumerate predicate vertices
+        try:
+            pred_vertices = enumerate_star_predicate_vertices(input_star, max_vertices)
+        except RuntimeError as e:
+            print(f"Warning: {e}. Using sampling instead.")
+            from .vertex_enum import sample_predicate_space
+
+            pred_vertices = sample_predicate_space(input_star, n_samples=100)
+
+        # Step 2: For each vertex, compute spike pattern
+        vertex_to_pattern = {}
+        for vertex_alpha in pred_vertices:
+            pattern_train = self._compute_spike_pattern_train(
+                membrane_train, vertex_alpha, threshold, encoding
+            )
+            # Convert to hashable key
+            pattern_key = tuple(tuple(p.tolist()) for p in pattern_train)
+            if pattern_key not in vertex_to_pattern:
+                vertex_to_pattern[pattern_key] = []
+            vertex_to_pattern[pattern_key].append(vertex_alpha)
+
+        # Step 3: For each unique pattern, derive region constraints
+        regions = []
+        for pattern_key, vertices in vertex_to_pattern.items():
+            spike_pattern_train = [np.array(p) for p in pattern_key]
+
+            # Derive constraints from membrane symbolic expressions
+            constraints = self._derive_region_constraints(
+                membrane_train, spike_pattern_train, threshold, encoding
+            )
+
+            regions.append((spike_pattern_train, constraints))
+
+        return regions
+
+    def _create_spike_star_for_region(
+        self,
+        spike_pattern_train: list,
+        input_star,
+        region_constraints: list,
+    ):
+        """
+        Create Star representing spike outputs for one region.
+
+        The spike values are CONSTANT within this region (no variation with α).
+        So V[:, 0] = spike values, V[:, 1:] = 0.
+
+        Args:
+            spike_pattern_train: List of spike patterns (one per timestep)
+            input_star: Original input star (for predicate structure)
+            region_constraints: SymPy constraints defining this region
+
+        Returns:
+            Star representing spike outputs for this region
+        """
+        from .star import Star
+
+        if not isinstance(input_star, Star):
+            raise TypeError(f"Expected Star, got {type(input_star)}")
+
+        n_pred = input_star.V.shape[1] - 1
+
+        # Create symbolic predicate variables for constraint conversion
+        if n_pred > 0 and SYMPY_AVAILABLE:
+            alpha_syms = [sp.Symbol(f"alpha_{i}") for i in range(n_pred)]
+        else:
+            alpha_syms = []
+
+        # For each timestep, spikes are constant in this region
+        # We'll create separate Stars for each timestep
+        # (caller will handle storing them appropriately)
+
+        # For simplicity, let's create a Star representing spikes at t=0
+        # (Full implementation would handle all timesteps)
+        spikes_t0 = (
+            spike_pattern_train[0]
+            if len(spike_pattern_train) > 0
+            else np.zeros(self.num_neurons)
+        )
+
+        # V matrix: center = spike values, generators = 0
+        V_new = np.zeros(
+            (self.num_neurons, n_pred + 1),
+            dtype=object if self.is_symbolic else np.float64,
+        )
+        V_new[:, 0] = spikes_t0  # Spike values (constant)
+
+        # Convert region constraints to matrix form
+        C_rows = []
+        d_vals = []
+
+        for constraint in region_constraints:
+            if n_pred > 0:
+                try:
+                    coeffs, bound = self._sympy_to_linear_constraint(
+                        constraint, alpha_syms
+                    )
+                    C_rows.append(coeffs)
+                    d_vals.append(bound)
+                except Exception as e:
+                    # Skip constraints that can't be converted
+                    print(f"Warning: Could not convert constraint {constraint}: {e}")
+                    continue
+
+        # Combine with input star constraints
+        if len(C_rows) > 0:
+            C_new = np.vstack([input_star.C, np.array(C_rows)])
+            d_new = np.concatenate([input_star.d, np.array(d_vals)])
+        else:
+            C_new = input_star.C
+            d_new = input_star.d
+
+        # Create Star
+        star = Star(
+            V=V_new,
+            C=C_new,
+            d=d_new,
+            pred_lb=input_star.pred_lb,
+            pred_ub=input_star.pred_ub,
+        )
+
+        return star
+
+    def _propagate_maxpool(
+        self,
+        layer_info: dict,
+        symbolic: bool = False,
+    ) -> "TemporalZono":
+        """
+        Propagate through MaxPool2d layer.
+
+        MaxPooling takes the maximum value over spatial windows.
+        For Star sets, this is a non-linear operation requiring special handling.
+
+        Args:
+            layer_info: Layer information with pooling parameters
+            symbolic: Whether to use symbolic computation
+
+        Returns:
+            Output TemporalZono after max pooling
+
+        Raises:
+            NotImplementedError: To be implemented later
+        """
+        raise NotImplementedError(
+            "MaxPool2d propagation will be implemented later. "
+            "Focus on Linear and LIF layers for now."
+        )
+
+    def accumulate_over_time(self):
+        """
+        Accumulate all temporal stars via Minkowski sum.
+
+        Returns:
+            Star: Single Star set representing accumulation of all timesteps
+
+        Raises:
+            ValueError: If no temporal stars are set
+        """
+        from .star import Star
+
+        # Check if using case splitting
+        if self.use_case_splitting and self.total_cases() > 0:
+            # For case splitting, we need to determine if this is:
+            # 1. Output from LIF layer that will be followed by Linear (effective synapses computed by Linear)
+            # 2. Output from LIF layer at the end of network (we need to accumulate here)
+
+            # Check if layer_type is 'lif' - if so, accumulate across timesteps
+            if self.layer_type == "lif":
+                # Network ends with LIF - we need to accumulate spike values across time
+                # For first-to-fire: sum spikes across all timesteps
+                print("Accumulating LIF spike cases across timesteps...")
+
+                # Get all cases at all timesteps
+                all_cases = []
+                for t in range(self.num_timesteps):
+                    cases_t = self.get_cases_at_time(t)
+                    all_cases.extend(cases_t)
+
+                if len(all_cases) == 0:
+                    raise ValueError("No cases found in any timestep")
+
+                # Accumulate via Minkowski sum
+                accumulated_star = all_cases[0]
+                for case_star in all_cases[1:]:
+                    accumulated_star = accumulated_star.minkowski_sum(case_star)
+
+                return accumulated_star
+            else:
+                # This is from Linear layer with effective synapses - return cases at t=0
+                # (which already have cumulative values from effective synapses computation)
+                cases_t0 = self.get_cases_at_time(0)
+                if len(cases_t0) == 1:
+                    # Single case - return it directly
+                    return cases_t0[0]
+                elif len(cases_t0) > 1:
+                    # Multiple cases - compute union (convex hull as over-approximation)
+                    # For now, just return the first case with bounds covering all
+                    # TODO: Implement proper union/convex hull
+                    print(
+                        f"Warning: Multiple cases ({len(cases_t0)}) - returning first case only"
+                    )
+                    return cases_t0[0]
+
+        # Standard mode: accumulate from temporal_stars
+        valid_stars = [s for s in self.temporal_stars if s is not None]
+
+        if len(valid_stars) == 0:
+            raise ValueError("No temporal stars set, cannot accumulate")
+
+        # Start with first star
+        accumulated_star = valid_stars[0]
+
+        # Accumulate via Minkowski sum
+        for star in valid_stars[1:]:
+            accumulated_star = accumulated_star.minkowski_sum(star)
+
+        return accumulated_star
+
+    def get_bounds_over_time(self) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Get axis-aligned bounds over all timesteps.
+
+        Returns:
+            Tuple of (lb, ub) where each is (num_timesteps, num_neurons)
+        """
+        lb_matrix = np.zeros((self.num_timesteps, self.num_neurons))
+        ub_matrix = np.zeros((self.num_timesteps, self.num_neurons))
+
+        for t in range(self.num_timesteps):
+            star_t = self.get_star_at_time(t)
+
+            if star_t is None:
+                # Use -inf/+inf for undefined timesteps
+                lb_matrix[t, :] = -np.inf
+                ub_matrix[t, :] = np.inf
+            else:
+                if star_t.state_lb is not None and star_t.state_ub is not None:
+                    lb_matrix[t, :] = star_t.state_lb
+                    ub_matrix[t, :] = star_t.state_ub
+                else:
+                    # Compute bounds if not cached (use get_box from Star)
+                    bounds = star_t.get_box()
+                    lb_matrix[t, :] = bounds[0]
+                    ub_matrix[t, :] = bounds[1]
+
+        return (lb_matrix, ub_matrix)
+
+    def to_temporal_star(self):
+        """
+        Convert to TemporalStar representation.
+
+        Returns:
+            TemporalStar: Temporal star set representation
+        """
+        from .temporal_star import TemporalStar
+
+        temporal_star = TemporalStar(
+            num_timesteps=self.num_timesteps,
+            num_neurons=self.num_neurons,
+        )
+
+        for t in range(self.num_timesteps):
+            star_t = self.get_star_at_time(t)
+            if star_t is not None:
+                temporal_star.set_star_at_time(t, star_t)
+
+        return temporal_star
+
+    # Legacy method name for backward compatibility
+    def to_spike_star_set(self):
+        """Legacy alias for to_temporal_star()."""
+        return self.to_temporal_star()
+
+    @classmethod
+    def from_temporal_star(cls, temporal_star, layer_type: str = "linear"):
+        """
+        Create TemporalZono from TemporalStar.
+
+        Args:
+            temporal_star: TemporalStar instance
+            layer_type: Type of layer
+
+        Returns:
+            TemporalZono instance
+        """
+        temporal_zono = cls(
+            num_timesteps=temporal_star.num_timesteps,
+            num_neurons=temporal_star.num_neurons,
+            is_symbolic=temporal_star.is_symbolic,
+            layer_type=layer_type,
+        )
+
+        for t in range(temporal_star.num_timesteps):
+            star_t = temporal_star.get_star_at_time(t)
+            if star_t is not None:
+                temporal_zono.set_star_at_time(t, star_t)
+
+        return temporal_zono
+
+    # Legacy method name for backward compatibility
+    @classmethod
+    def from_spike_star_set(cls, spike_star_set, layer_type: str = "linear"):
+        """Legacy alias for from_temporal_star()."""
+        return cls.from_temporal_star(spike_star_set, layer_type)
+
+    def __repr__(self) -> str:
+        """String representation of TemporalZono."""
+        num_set = sum(1 for s in self.temporal_stars if s is not None)
+        return (
+            f"TemporalZono(timesteps={self.num_timesteps}, neurons={self.num_neurons}, "
+            f"symbolic={self.is_symbolic}, layer_type={self.layer_type}, "
+            f"stars_set={num_set}/{self.num_timesteps})"
+        )

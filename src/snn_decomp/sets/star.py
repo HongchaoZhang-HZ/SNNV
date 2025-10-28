@@ -3,25 +3,40 @@ Star Set Implementation
 
 Provides the Star class for representing convex polytopes in affine form
 x = V·[1; α] subject to linear constraints C·α ≤ d.
+
+Supports symbolic expressions via SymPy for formal verification workflows.
 """
 
 import warnings
 from concurrent.futures import ThreadPoolExecutor
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Union, Dict, Any
 
 import numpy as np
 from scipy.optimize import linprog
 
+# Optional SymPy support for symbolic expressions
+try:
+    import sympy as sp
+
+    SYMPY_AVAILABLE = True
+except ImportError:
+    SYMPY_AVAILABLE = False
+    sp = None
+
 
 class Star:
     """
-    Convex Star set representation.
+    Convex Star set representation with optional symbolic expression support.
 
     A Star set represents points x = V·[1; α] where α satisfies C·α ≤ d.
     This provides an affine representation with linear constraints on predicate variables.
 
+    Supports symbolic expressions (SymPy) in V for formal verification workflows.
+    When symbolic mode is active, V is stored as dtype=object containing SymPy expressions.
+
     Attributes:
         V (np.ndarray): Generator matrix of shape (n, m+1), where V[:, 0] is the center
+                        dtype=float64 for numeric mode, dtype=object for symbolic mode
         C (np.ndarray): Constraint coefficient matrix of shape (p, m)
         d (np.ndarray): Constraint bounds of shape (p,)
         pred_lb (np.ndarray): Lower bounds on predicate variables α, shape (m,)
@@ -29,6 +44,7 @@ class Star:
         state_lb (Optional[np.ndarray]): Cached lower bounds on state variables x, shape (n,)
         state_ub (Optional[np.ndarray]): Cached upper bounds on state variables x, shape (n,)
         outer_zono: Optional outer zonotope approximation
+        is_symbolic (bool): True if V contains SymPy expressions
     """
 
     def __init__(
@@ -84,7 +100,15 @@ class Star:
                 f"expected C.shape[0] == d.shape[0]"
             )
 
-        self.V = V.astype(np.float64)
+        # Detect symbolic mode by checking for SymPy expressions in V
+        self._is_symbolic = self._detect_symbolic(V)
+
+        if self._is_symbolic:
+            # Store as object array to preserve symbolic expressions
+            self.V = V if V.dtype == object else V.astype(object)
+        else:
+            self.V = V.astype(np.float64)
+
         self.C = C.astype(np.float64)
         self.d = d.astype(np.float64)
         self.dim = n
@@ -127,6 +151,11 @@ class Star:
 
         self.outer_zono = outer_zono
 
+    @property
+    def is_symbolic(self) -> bool:
+        """True if V contains SymPy symbolic expressions."""
+        return self._is_symbolic
+
     @staticmethod
     def _to_numpy(arr):
         """Convert array-like (including torch tensors) to numpy array."""
@@ -135,6 +164,48 @@ class Star:
         if hasattr(arr, "cpu"):  # PyTorch tensor
             return arr.cpu().numpy()
         return np.asarray(arr)
+
+    @staticmethod
+    def _detect_symbolic(V: np.ndarray) -> bool:
+        """
+        Detect if V contains SymPy symbolic expressions.
+
+        Args:
+            V: Generator matrix to check
+
+        Returns:
+            True if V contains at least one SymPy expression
+        """
+        if not SYMPY_AVAILABLE:
+            return False
+
+        # Check if V has object dtype (possible symbolic)
+        if V.dtype != object:
+            return False
+
+        # Check if any element is a SymPy expression
+        flat = V.flat
+        for elem in flat:
+            if isinstance(elem, sp.Basic):
+                return True
+
+        return False
+
+    def _check_symbolic_operation(self, operation_name: str):
+        """
+        Raise error if attempting unsupported operation in symbolic mode.
+
+        Args:
+            operation_name: Name of the operation being attempted
+
+        Raises:
+            ValueError: If in symbolic mode and operation is not supported
+        """
+        if self.is_symbolic:
+            raise ValueError(
+                f"Cannot perform {operation_name} on symbolic Star. "
+                f"Call to_numeric() first to evaluate symbolic expressions."
+            )
 
     @classmethod
     def from_bounds(cls, lb: np.ndarray, ub: np.ndarray) -> "Star":
@@ -172,9 +243,120 @@ class Star:
 
         return cls(V, C, d, pred_lb, pred_ub, lb, ub)
 
+    def substitute(self, subs_dict: Dict[Any, Any]) -> "Star":
+        """
+        Substitute symbolic variables with values or other expressions.
+
+        Args:
+            subs_dict: Dictionary mapping SymPy symbols to replacement values/expressions
+
+        Returns:
+            New Star with substituted expressions
+
+        Raises:
+            ImportError: If SymPy is not available
+            ValueError: If not in symbolic mode
+        """
+        if not SYMPY_AVAILABLE:
+            raise ImportError("SymPy is required for symbolic operations")
+
+        if not self.is_symbolic:
+            raise ValueError("Cannot substitute on non-symbolic Star")
+
+        # Substitute in V matrix
+        V_new = np.empty_like(self.V, dtype=object)
+        for i in range(self.V.shape[0]):
+            for j in range(self.V.shape[1]):
+                elem = self.V[i, j]
+                if isinstance(elem, sp.Basic):
+                    V_new[i, j] = elem.subs(subs_dict)
+                else:
+                    V_new[i, j] = elem
+
+        return Star(
+            V_new,
+            self.C.copy(),
+            self.d.copy(),
+            self.pred_lb.copy(),
+            self.pred_ub.copy(),
+            outer_zono=None,
+        )
+
+    def to_numeric(self, alpha_values: Optional[np.ndarray] = None) -> "Star":
+        """
+        Evaluate symbolic expressions to obtain numeric Star.
+
+        Args:
+            alpha_values: Optional values for predicate variables (m,)
+                         If None, uses midpoint of pred_lb and pred_ub
+
+        Returns:
+            Numeric Star with evaluated expressions
+
+        Raises:
+            ImportError: If SymPy is not available
+            ValueError: If not in symbolic mode
+        """
+        if not SYMPY_AVAILABLE:
+            raise ImportError("SymPy is required for symbolic operations")
+
+        if not self.is_symbolic:
+            # Already numeric, return copy
+            return Star(
+                self.V.copy(),
+                self.C.copy(),
+                self.d.copy(),
+                self.pred_lb.copy(),
+                self.pred_ub.copy(),
+                self.state_lb.copy() if self.state_lb is not None else None,
+                self.state_ub.copy() if self.state_ub is not None else None,
+                self.outer_zono,
+            )
+
+        # Determine alpha values
+        if alpha_values is None:
+            # Use midpoint
+            alpha_values = (self.pred_lb + self.pred_ub) / 2
+        elif alpha_values.shape != (self.num_pred,):
+            raise ValueError(
+                f"alpha_values shape {alpha_values.shape} != ({self.num_pred},)"
+            )
+
+        # Create substitution dictionary using generic alpha symbols
+        # Assumes symbolic expressions use sp.Symbol('alpha_0'), sp.Symbol('alpha_1'), etc.
+        subs_dict = {
+            sp.Symbol(f"alpha_{i}"): float(alpha_values[i])
+            for i in range(self.num_pred)
+        }
+
+        # Evaluate V matrix
+        V_new = np.zeros_like(self.V, dtype=np.float64)
+        for i in range(self.V.shape[0]):
+            for j in range(self.V.shape[1]):
+                elem = self.V[i, j]
+                if isinstance(elem, sp.Basic):
+                    try:
+                        V_new[i, j] = float(elem.subs(subs_dict))
+                    except (TypeError, ValueError):
+                        # If still symbolic after substitution, evaluate numerically
+                        V_new[i, j] = float(elem.evalf(subs=subs_dict))
+                else:
+                    V_new[i, j] = float(elem)
+
+        return Star(
+            V_new,
+            self.C.copy(),
+            self.d.copy(),
+            self.pred_lb.copy(),
+            self.pred_ub.copy(),
+            outer_zono=None,
+        )
+
     def affine_map(self, W: np.ndarray, b: Optional[np.ndarray] = None) -> "Star":
         """
         Apply affine transformation W·x + b to the star set.
+
+        Supports symbolic expressions: applies W to symbolic centers/generators element-wise.
 
         Args:
             W: Weight matrix (m, n)
@@ -197,14 +379,34 @@ class Star:
                 f"W shape {W.shape} incompatible with star dimension {self.dim}"
             )
 
-        # V' = W · V
-        V_new = W @ self.V
+        # V' = W · V (works for both numeric and symbolic)
+        if self.is_symbolic:
+            # For symbolic mode, perform matrix multiplication element-wise
+            # This preserves SymPy expressions
+            V_new = np.empty((W.shape[0], self.V.shape[1]), dtype=object)
+            for i in range(W.shape[0]):
+                for j in range(self.V.shape[1]):
+                    # V_new[i, j] = sum(W[i, k] * self.V[k, j] for k in range(W.shape[1]))
+                    elem = sum(W[i, k] * self.V[k, j] for k in range(W.shape[1]))
+                    # Simplify if SymPy expression
+                    if SYMPY_AVAILABLE and isinstance(elem, sp.Basic):
+                        V_new[i, j] = sp.simplify(elem)
+                    else:
+                        V_new[i, j] = elem
+        else:
+            V_new = W @ self.V
 
         # Add bias to center if provided
         if b is not None:
             if b.shape != (W.shape[0],):
                 raise ValueError(f"b shape {b.shape} != ({W.shape[0]},)")
-            V_new[:, 0] += b
+            if self.is_symbolic:
+                for i in range(len(b)):
+                    V_new[i, 0] = V_new[i, 0] + b[i]
+                    if SYMPY_AVAILABLE and isinstance(V_new[i, 0], sp.Basic):
+                        V_new[i, 0] = sp.simplify(V_new[i, 0])
+            else:
+                V_new[:, 0] += b
 
         # Constraints remain unchanged
         return Star(
@@ -229,7 +431,12 @@ class Star:
 
         Returns:
             Optimal objective value, or None if infeasible
+
+        Raises:
+            ValueError: If attempting LP on symbolic Star
         """
+        self._check_symbolic_operation("LP solving")
+
         if lp_solver not in ["default", "scipy", "scipy-highs"]:
             raise NotImplementedError(f"LP solver '{lp_solver}' not implemented")
 
@@ -521,12 +728,19 @@ class Star:
             self.pred_ub.copy(),
         )
 
-    def minkowski_sum(self, other: "Star") -> "Star":
+    def minkowski_sum(self, other: "Star", tolerance: float = 1e-9) -> "Star":
         """
         Compute Minkowski sum of two star sets (over-approximation).
 
+        Optimized for identical constraints case (common when deriving from same input Star):
+        - If norm(C1 - C2) + norm(d1 - d2) < tolerance, use element-wise generator addition
+        - Otherwise, use block-diagonal constraint stacking
+
+        Based on MATLAB NNV Star implementation.
+
         Args:
             other: Another Star set
+            tolerance: Threshold for detecting identical constraints (default: 1e-9)
 
         Returns:
             Star representing {x1 + x2 | x1 ∈ self, x2 ∈ other}
@@ -537,28 +751,80 @@ class Star:
         if other.dim != self.dim:
             raise ValueError(f"Star dimensions must match: {self.dim} != {other.dim}")
 
-        # V_new = [c1 + c2 | V1_gen | V2_gen]
         c1 = self.V[:, 0]
         c2 = other.V[:, 0]
-        c_new = c1 + c2
+
+        # Add centers (works for both numeric and symbolic)
+        if self.is_symbolic or other.is_symbolic:
+            c_new = np.empty(self.dim, dtype=object)
+            for i in range(self.dim):
+                c_new[i] = c1[i] + c2[i]
+                if SYMPY_AVAILABLE and isinstance(c_new[i], sp.Basic):
+                    c_new[i] = sp.simplify(c_new[i])
+        else:
+            c_new = c1 + c2
 
         V1_gen = self.V[:, 1:]
         V2_gen = other.V[:, 1:]
-        V_new = np.column_stack([c_new, V1_gen, V2_gen])
 
-        # Block-diagonal constraints
-        m1 = self.num_pred
-        m2 = other.num_pred
-        C1_padded = np.column_stack([self.C, np.zeros((self.num_constraints, m2))])
-        C2_padded = np.column_stack([np.zeros((other.num_constraints, m1)), other.C])
-        C_new = np.vstack([C1_padded, C2_padded])
-        d_new = np.concatenate([self.d, other.d])
+        # Check if constraints are identical (optimized case)
+        identical_constraints = False
+        if (
+            self.num_pred == other.num_pred
+            and self.num_constraints == other.num_constraints
+        ):
+            # Check constraint matrices and bounds
+            C_diff = np.linalg.norm(self.C - other.C)
+            d_diff = np.linalg.norm(self.d - other.d)
+            pred_lb_diff = np.linalg.norm(self.pred_lb - other.pred_lb)
+            pred_ub_diff = np.linalg.norm(self.pred_ub - other.pred_ub)
 
-        # Predicate bounds
-        pred_lb_new = np.concatenate([self.pred_lb, other.pred_lb])
-        pred_ub_new = np.concatenate([self.pred_ub, other.pred_ub])
+            if (C_diff + d_diff + pred_lb_diff + pred_ub_diff) < tolerance:
+                identical_constraints = True
 
-        return Star(V_new, C_new, d_new, pred_lb_new, pred_ub_new)
+        if identical_constraints:
+            # Optimized case: Same constraints, add generators element-wise
+            # V_new = [c1 + c2, V1 + V2], C unchanged
+            if self.is_symbolic or other.is_symbolic:
+                V_gen_new = np.empty_like(V1_gen, dtype=object)
+                for i in range(V1_gen.shape[0]):
+                    for j in range(V1_gen.shape[1]):
+                        V_gen_new[i, j] = V1_gen[i, j] + V2_gen[i, j]
+                        if SYMPY_AVAILABLE and isinstance(V_gen_new[i, j], sp.Basic):
+                            V_gen_new[i, j] = sp.simplify(V_gen_new[i, j])
+            else:
+                V_gen_new = V1_gen + V2_gen
+
+            V_new = np.column_stack([c_new, V_gen_new])
+
+            # Constraints unchanged
+            return Star(
+                V_new,
+                self.C.copy(),
+                self.d.copy(),
+                self.pred_lb.copy(),
+                self.pred_ub.copy(),
+            )
+        else:
+            # General case: Different constraints, use block-diagonal stacking
+            # V_new = [c1 + c2 | V1 | V2], C_new = diag(C1, C2)
+            V_new = np.column_stack([c_new, V1_gen, V2_gen])
+
+            # Block-diagonal constraints
+            m1 = self.num_pred
+            m2 = other.num_pred
+            C1_padded = np.column_stack([self.C, np.zeros((self.num_constraints, m2))])
+            C2_padded = np.column_stack(
+                [np.zeros((other.num_constraints, m1)), other.C]
+            )
+            C_new = np.vstack([C1_padded, C2_padded])
+            d_new = np.concatenate([self.d, other.d])
+
+            # Predicate bounds
+            pred_lb_new = np.concatenate([self.pred_lb, other.pred_lb])
+            pred_ub_new = np.concatenate([self.pred_ub, other.pred_ub])
+
+            return Star(V_new, C_new, d_new, pred_lb_new, pred_ub_new)
 
     def convex_hull(self, other: "Star") -> "Star":
         """

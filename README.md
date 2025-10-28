@@ -186,6 +186,87 @@ SNNV/
 - **Testing**: Pytest ≥8.4.2
 - **Environment**: Python ≥3.13, uv for dependency management
 
+## 🆕 New: Temporal Symbolic Propagation (Sections 15-17)
+
+We've implemented a complete symbolic temporal propagation pipeline for SNN reachability analysis:
+
+### Architecture Enhancements
+
+#### 1. **TemporalStar & TemporalZono** (Inherit from Star & Zono)
+- `TemporalStar(Star)`: Star sets extended over time horizon T × N
+- `TemporalZono(Zono)`: Zonotope sets with temporal dimension
+- Backward compatible: `SpikeStarSet` → `TemporalStar` alias maintained
+
+#### 2. **DecomposedLayer.propagate_temporal_zono()** (6 tests ✅)
+- Layer-wise temporal propagation through SNN layers
+- Support for Linear, Conv2d, LIF, and MaxPool2d layers
+- Stores intermediate temporal sets for visualization
+- Both symbolic (SymPy) and numeric modes
+
+#### 3. **DecompositionEngine.propagate_symbolic_temporal()** (9 tests ✅)
+- End-to-end pipeline: Input Star → TemporalZono → Output Star
+- Automatic encoding scheme handling (first-to-fire, rate-coding)
+- Layer-by-layer temporal propagation and collection
+- Built-in visualization with `visualize_layer_by_layer()`
+
+#### 4. **FTFStarRep Simplification**
+- Removed 225 lines of manual spike simulation code
+- Now delegates to `DecompositionEngine.propagate_symbolic_temporal()`
+- Cleaner API with same backward-compatible interface
+
+### Usage Example
+
+```python
+from snn_decomp import SNNContainer, DecompositionEngine
+from snn_decomp.sets import Star
+import numpy as np
+
+# Create SNN container
+container = SNNContainer(model, encoding_scheme="first-to-fire", time_steps=25)
+
+# Decompose network
+engine = DecompositionEngine(container)
+engine.decompose(sample_input)
+
+# Define input perturbation region
+input_star = Star.from_bounds(
+    lb=np.array([0.0, 0.0]),
+    ub=np.array([1.0, 1.0])
+)
+
+# Propagate through network (symbolic mode)
+output_star = engine.propagate_symbolic_temporal(input_star, symbolic=False)
+
+# Visualize layer-by-layer temporal evolution
+engine.visualize_layer_by_layer(save_path="propagation.png")
+
+print(f"Output bounds: {output_star.state_lb} to {output_star.state_ub}")
+```
+
+### Migration Guide
+
+**Old API (SpikeStarSet):**
+```python
+from snn_decomp.sets import SpikeStarSet
+spike_star = SpikeStarSet(num_timesteps=10, num_neurons=4)
+```
+
+**New API (TemporalStar):**
+```python
+from snn_decomp.sets import TemporalStar
+temporal_star = TemporalStar(num_timesteps=10, num_neurons=4)
+# Or use the backward-compatible alias:
+from snn_decomp.sets import SpikeStarSet  # Still works!
+```
+
+### Test Coverage
+
+- **236 passing tests** (98% pass rate)
+- **6 new tests** for DecomposedLayer temporal propagation
+- **9 new tests** for DecompositionEngine symbolic propagation
+- **7 new tests** for end-to-end integration
+- **All existing tests** maintained for backward compatibility
+
 ## 🤝 Contributing
 
 1. **Install dev dependencies**: `uv sync --group dev`

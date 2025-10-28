@@ -206,8 +206,8 @@ class TestStarOperations:
         star2 = Star.from_bounds(np.array([0, 0]), np.array([1, 1]))
         star_sum = star1.minkowski_sum(star2)
 
-        # Sum should have combined predicates
-        assert star_sum.num_pred == star1.num_pred + star2.num_pred
+        # Identical constraints: optimized path, predicates NOT doubled
+        assert star_sum.num_pred == star1.num_pred  # Optimized case
 
         # Check bounds approximately [0, 2] x [0, 2]
         lb, ub = star_sum.estimate_ranges()
@@ -292,3 +292,251 @@ class TestStarEdgeCases:
         star.estimate_ranges()
         assert star.state_lb is not None
         assert star.state_ub is not None
+
+
+class TestSymbolicStar:
+    """Test symbolic expression support in Star."""
+
+    def test_sympy_available(self):
+        """Test that SymPy is available for tests."""
+        try:
+            import sympy as sp
+
+            assert True
+        except ImportError:
+            pytest.skip("SymPy not available")
+
+    def test_symbolic_star_creation(self):
+        """Test creating a Star with symbolic expressions."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        # Create symbolic variables
+        alpha_0, alpha_1 = sp.symbols("alpha_0 alpha_1")
+
+        # Create Star with symbolic center
+        V = np.array([[1 + alpha_0, 0.5, 0.0], [2 + alpha_1, 0.0, 0.5]], dtype=object)
+        C = np.vstack([np.eye(2), -np.eye(2)])
+        d = np.ones(4, dtype=np.float64)
+        pred_lb = -np.ones(2, dtype=np.float64)
+        pred_ub = np.ones(2, dtype=np.float64)
+
+        star = Star(V, C, d, pred_lb, pred_ub)
+
+        assert star.is_symbolic
+        assert star.V.dtype == object
+        assert isinstance(star.V[0, 0], sp.Basic)
+
+    def test_numeric_star_not_symbolic(self, simple_star):
+        """Test that numeric Star is not marked as symbolic."""
+        assert not simple_star.is_symbolic
+
+    def test_symbolic_affine_map(self):
+        """Test affine map on symbolic Star."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        # Create symbolic Star
+        alpha_0 = sp.Symbol("alpha_0")
+        V = np.array([[1 + alpha_0, 0.5], [2, 0.5]], dtype=object)
+        C = np.array([[1], [-1]], dtype=np.float64)
+        d = np.ones(2, dtype=np.float64)
+        pred_lb = np.array([-1], dtype=np.float64)
+        pred_ub = np.array([1], dtype=np.float64)
+
+        star = Star(V, C, d, pred_lb, pred_ub)
+
+        # Apply affine map W*x + b
+        W = np.array([[2, 0], [0, 1]])
+        b = np.array([1, 0])
+
+        result = star.affine_map(W, b)
+
+        # Check result is still symbolic
+        assert result.is_symbolic
+        assert result.V.dtype == object
+
+        # Check transformed center: W @ [1 + alpha_0, 2] + [1, 0] = [2 + 2*alpha_0 + 1, 2]
+        # = [3 + 2*alpha_0, 2]
+        assert isinstance(result.V[0, 0], sp.Basic)
+
+    def test_symbolic_minkowski_sum_identical_constraints(self):
+        """Test Minkowski sum on symbolic Stars with identical constraints."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        alpha_0 = sp.Symbol("alpha_0")
+
+        # Create two symbolic Stars with identical constraints
+        V1 = np.array([[1 + alpha_0, 0.5], [2, 0.5]], dtype=object)
+        V2 = np.array([[3, 0.3], [4 + alpha_0, 0.2]], dtype=object)
+
+        C = np.array([[1], [-1]], dtype=np.float64)
+        d = np.ones(2, dtype=np.float64)
+        pred_lb = np.array([-1], dtype=np.float64)
+        pred_ub = np.array([1], dtype=np.float64)
+
+        star1 = Star(V1, C, d, pred_lb, pred_ub)
+        star2 = Star(V2, C, d, pred_lb, pred_ub)
+
+        # Compute Minkowski sum
+        result = star1.minkowski_sum(star2)
+
+        # Should use optimized path (identical constraints)
+        assert result.num_pred == 1  # Not doubled
+        assert result.is_symbolic
+
+        # Check center is sum: [1 + alpha_0 + 3, 2 + 4 + alpha_0] = [4 + alpha_0, 6 + alpha_0]
+        assert isinstance(result.V[0, 0], sp.Basic)
+
+    def test_symbolic_to_numeric(self):
+        """Test converting symbolic Star to numeric."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        alpha_0 = sp.Symbol("alpha_0")
+
+        # Create symbolic Star
+        V = np.array([[1 + alpha_0, 0.5], [2, 0.5]], dtype=object)
+        C = np.array([[1], [-1]], dtype=np.float64)
+        d = np.ones(2, dtype=np.float64)
+        pred_lb = np.array([-1], dtype=np.float64)
+        pred_ub = np.array([1], dtype=np.float64)
+
+        star = Star(V, C, d, pred_lb, pred_ub)
+        assert star.is_symbolic
+
+        # Convert to numeric using specific alpha value
+        alpha_values = np.array([0.5])
+        numeric_star = star.to_numeric(alpha_values)
+
+        assert not numeric_star.is_symbolic
+        assert numeric_star.V.dtype == np.float64
+
+        # Check center evaluated: 1 + 0.5 = 1.5
+        np.testing.assert_array_almost_equal(numeric_star.V[0, 0], 1.5)
+        np.testing.assert_array_almost_equal(numeric_star.V[1, 0], 2.0)
+
+    def test_symbolic_to_numeric_midpoint(self):
+        """Test converting symbolic Star to numeric using midpoint."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        alpha_0 = sp.Symbol("alpha_0")
+
+        V = np.array([[1 + 2 * alpha_0, 0.5], [2, 0.5]], dtype=object)
+        C = np.array([[1], [-1]], dtype=np.float64)
+        d = np.ones(2, dtype=np.float64)
+        pred_lb = np.array([-1], dtype=np.float64)
+        pred_ub = np.array([1], dtype=np.float64)
+
+        star = Star(V, C, d, pred_lb, pred_ub)
+
+        # Convert using midpoint (0.0)
+        numeric_star = star.to_numeric()
+
+        # Check center evaluated with midpoint: 1 + 2*0.0 = 1.0
+        np.testing.assert_array_almost_equal(numeric_star.V[0, 0], 1.0)
+
+    def test_symbolic_substitute(self):
+        """Test symbolic variable substitution."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        alpha_0 = sp.Symbol("alpha_0")
+        beta = sp.Symbol("beta")
+
+        # Create symbolic Star
+        V = np.array([[1 + alpha_0, 0.5], [2 + beta, 0.5]], dtype=object)
+        C = np.array([[1], [-1]], dtype=np.float64)
+        d = np.ones(2, dtype=np.float64)
+        pred_lb = np.array([-1], dtype=np.float64)
+        pred_ub = np.array([1], dtype=np.float64)
+
+        star = Star(V, C, d, pred_lb, pred_ub)
+
+        # Substitute beta with 2*alpha_0
+        result = star.substitute({beta: 2 * alpha_0})
+
+        assert result.is_symbolic
+        # Check that beta was replaced
+        assert beta not in result.V[1, 0].free_symbols
+        assert alpha_0 in result.V[1, 0].free_symbols
+
+    def test_lp_on_symbolic_raises_error(self):
+        """Test that LP operations on symbolic Star raise error."""
+        pytest.importorskip("sympy")
+        import sympy as sp
+
+        alpha_0 = sp.Symbol("alpha_0")
+
+        V = np.array([[1 + alpha_0, 0.5], [2, 0.5]], dtype=object)
+        C = np.array([[1], [-1]], dtype=np.float64)
+        d = np.ones(2, dtype=np.float64)
+        pred_lb = np.array([-1], dtype=np.float64)
+        pred_ub = np.array([1], dtype=np.float64)
+
+        star = Star(V, C, d, pred_lb, pred_ub)
+
+        with pytest.raises(ValueError, match="symbolic"):
+            star.get_range(0)
+
+
+class TestMinkowskiSumOptimization:
+    """Test optimized Minkowski sum for identical constraints."""
+
+    def test_identical_constraints_optimization(self, simple_star):
+        """Test that identical constraints use optimized path."""
+        # Create two Stars with identical constraints
+        star1 = simple_star
+        star2 = simple_star
+
+        result = star1.minkowski_sum(star2)
+
+        # Should not double the number of predicate variables
+        assert result.num_pred == star1.num_pred
+        assert result.dim == star1.dim
+
+        # Check that constraints are identical to original
+        np.testing.assert_array_almost_equal(result.C, star1.C)
+        np.testing.assert_array_almost_equal(result.d, star1.d)
+
+    def test_different_constraints_general_case(self):
+        """Test that different constraints use block-diagonal stacking."""
+        # Create two Stars with different constraints
+        V1 = np.column_stack([np.array([0.5, 0.5]), np.eye(2)])
+        C1 = np.array([[1, 0], [0, 1], [-1, 0], [0, -1]])
+        d1 = np.ones(4, dtype=np.float64)
+        pred_lb1 = -np.ones(2, dtype=np.float64)
+        pred_ub1 = np.ones(2, dtype=np.float64)
+
+        V2 = np.column_stack([np.array([1.0, 1.0]), np.eye(2) * 0.5])
+        C2 = np.array([[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1]])  # Different!
+        d2 = np.ones(5, dtype=np.float64)
+        pred_lb2 = -np.ones(2, dtype=np.float64)
+        pred_ub2 = np.ones(2, dtype=np.float64)
+
+        star1 = Star(V1, C1, d1, pred_lb1, pred_ub1)
+        star2 = Star(V2, C2, d2, pred_lb2, pred_ub2)
+
+        result = star1.minkowski_sum(star2)
+
+        # Should double the number of predicate variables
+        assert result.num_pred == star1.num_pred + star2.num_pred
+        assert result.num_constraints == star1.num_constraints + star2.num_constraints
+
+    def test_minkowski_sum_center_addition(self):
+        """Test that centers are added correctly in Minkowski sum."""
+        lb1 = np.array([0.0, 0.0])
+        ub1 = np.array([1.0, 1.0])
+        star1 = Star.from_bounds(lb1, ub1)
+
+        lb2 = np.array([2.0, 3.0])
+        ub2 = np.array([3.0, 4.0])
+        star2 = Star.from_bounds(lb2, ub2)
+
+        result = star1.minkowski_sum(star2)
+
+        # Centers should add: [0.5, 0.5] + [2.5, 3.5] = [3.0, 4.0]
+        expected_center = star1.V[:, 0] + star2.V[:, 0]
+        np.testing.assert_array_almost_equal(result.V[:, 0], expected_center)
