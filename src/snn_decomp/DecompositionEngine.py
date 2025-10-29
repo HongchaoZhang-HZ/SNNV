@@ -736,18 +736,19 @@ class DecompositionEngine:
         """
         raise NotImplementedError("Solver export not yet implemented")
 
-    def propagate_symbolic_temporal(self, input_star, symbolic: bool = True):
+    def propagate_symbolic_temporal(self, input_data, symbolic: bool = True):
         """
-        Propagate input Star set through SNN using temporal zonotope propagation.
+        Propagate input through SNN using temporal zonotope propagation.
 
         This method orchestrates layer-by-layer temporal propagation through the SNN:
-        1. Converts input Star → TemporalZono (first-to-fire encoding)
-        2. Propagates layer-by-layer using DecomposedLayer.propagate_temporal_zono()
-        3. Collects layer activations/temporal sets for each layer
-        4. Returns output Star set representing reachable outputs
+        1. If input is Star: Converts input Star → TemporalZono (first-to-fire encoding)
+        2. If input is TemporalZono: Uses it directly (already encoded)
+        3. Propagates layer-by-layer using DecomposedLayer.propagate_temporal_zono()
+        4. Collects layer activations/temporal sets for each layer
+        5. Returns output Star set representing reachable outputs
 
         Args:
-            input_star: Input Star set (input domain specification)
+            input_data: Input Star set (raw values) or TemporalZono (already encoded)
             symbolic: Whether to use symbolic (SymPy) or numeric mode
 
         Returns:
@@ -755,26 +756,35 @@ class DecompositionEngine:
 
         Raises:
             ValueError: If no layers have been decomposed yet
-            NotImplementedError: If symbolic mode not yet fully implemented
+            TypeError: If input_data is neither Star nor TemporalZono
         """
         from .sets import Star, TemporalZono
-
-        if not isinstance(input_star, Star):
-            raise TypeError(f"Expected Star, got {type(input_star)}")
 
         if len(self.decomposed_layers) == 0:
             raise ValueError(
                 "No layers decomposed yet. Run decompose() first to extract layer structure."
             )
 
-        # Step 1: Convert input Star → TemporalZono (first-to-fire encoding)
-        # For first-to-fire: spike time = (threshold - input_value) / input_rate
-        # We'll create a TemporalZono with stars at each timestep
-        input_tzono = self._star_to_temporal_zono(
-            input_star,
-            num_timesteps=self.time_steps,
-            encoding_scheme=self.encoding_scheme,
-        )
+        # Step 1: Get or create TemporalZono input
+        if isinstance(input_data, Star):
+            # Convert input Star → TemporalZono (first-to-fire encoding)
+            # For first-to-fire: spike time = (threshold - input_value) / input_rate
+            # We'll create a TemporalZono with stars at each timestep
+            input_tzono = self._star_to_temporal_zono(
+                input_data,
+                num_timesteps=self.time_steps,
+                encoding_scheme=self.encoding_scheme,
+            )
+        elif isinstance(input_data, TemporalZono):
+            # Input is already a temporal representation (pre-encoded)
+            # Use it directly - this allows custom encoding schemes
+            input_tzono = input_data
+        else:
+            raise TypeError(
+                f"Expected Star or TemporalZono, got {type(input_data)}. "
+                f"Input must be either a Star set (will be encoded) or "
+                f"a TemporalZono (already encoded)."
+            )
 
         # Step 2: Propagate layer-by-layer
         current_tzono = input_tzono

@@ -135,7 +135,18 @@ class TemporalZono(Zono):
         if t < 0 or t >= self.num_timesteps:
             raise ValueError(f"Time index {t} out of range [0, {self.num_timesteps})")
 
-        return self.temporal_stars[t]
+        # Check standard temporal_stars first
+        star = self.temporal_stars[t]
+
+        # If None and we're using case splitting, try to get first case
+        if star is None and self.use_case_splitting:
+            cases_t = self.get_cases_at_time(t)
+            if len(cases_t) > 0:
+                # Return first case as representative
+                # (For input to symbolic membrane computation, cases share same predicate space)
+                return cases_t[0]
+
+        return star
 
     def add_case_at_time(self, t: int, case_star) -> None:
         """
@@ -422,9 +433,12 @@ class TemporalZono(Zono):
                 pred_ub=reference_star.pred_ub,
             )
 
-            # Add to output (single Star representing cumulative effect)
-            # Store at t=0 since this is the accumulated result
-            output_tzono.add_case_at_time(0, output_star)
+            # Add to output at ALL timesteps
+            # The effective synapse is a constant (cumulative) input that feeds
+            # into the next LIF layer at each timestep, like a DC current
+            # This matches how snntorch handles effective synapses
+            for t in range(self.num_timesteps):
+                output_tzono.add_case_at_time(t, output_star)
 
         print(
             f"Effective synapses computed. Output has {output_tzono.num_cases_at_time(0)} cases."
@@ -665,7 +679,11 @@ class TemporalZono(Zono):
 
         for constraint in region_constraints:
             try:
-                coeffs, bound = self._sympy_to_linear_constraint(constraint, alpha_syms)
+                result = self._sympy_to_linear_constraint(constraint, alpha_syms)
+                if result is None:
+                    # Trivially True constraint - skip it
+                    continue
+                coeffs, bound = result
                 C_rows.append(coeffs)
                 d_vals.append(bound)
             except Exception as e:
@@ -952,6 +970,7 @@ class TemporalZono(Zono):
 
         Returns:
             Tuple (coeffs, bound) where coeffs @ α <= bound
+            Returns None if constraint is trivially True or unsatisfiable (False)
 
         Example:
             Input: 1.5 + 0.6*alpha_0 >= 1.0
@@ -959,6 +978,16 @@ class TemporalZono(Zono):
         """
         if not SYMPY_AVAILABLE:
             raise ImportError("SymPy required for constraint conversion")
+
+        # Handle BooleanTrue and BooleanFalse (from evaluated constant constraints)
+        if isinstance(inequality, sp.logic.boolalg.BooleanTrue):
+            # Trivially satisfied constraint - can be ignored
+            # Return None to signal caller to skip this constraint
+            return None
+        elif isinstance(inequality, sp.logic.boolalg.BooleanFalse):
+            # Unsatisfiable constraint - this region is infeasible
+            # Return an impossible constraint: 0 <= -1
+            return np.zeros(len(alpha_syms)), -1.0
 
         # Get left and right sides of inequality
         if isinstance(
@@ -1128,9 +1157,13 @@ class TemporalZono(Zono):
         for constraint in region_constraints:
             if n_pred > 0:
                 try:
-                    coeffs, bound = self._sympy_to_linear_constraint(
+                    result = self._sympy_to_linear_constraint(
                         constraint, alpha_syms
                     )
+                    if result is None:
+                        # Trivially True constraint - skip it
+                        continue
+                    coeffs, bound = result
                     C_rows.append(coeffs)
                     d_vals.append(bound)
                 except Exception as e:
