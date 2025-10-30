@@ -1,0 +1,8 @@
+# Checkpoints Directory
+
+This directory stores trained model checkpoints.
+
+Generated files:
+- `snn_battery_best.pth` - Best model based on validation RMSE
+- `snn_battery_final.pth` - Final model after training
+- `snn_battery_epoch_N.pth` - Periodic checkpoints every N epochs

@@ -1,0 +1,10 @@
+# Outputs Directory
+
+This directory stores visualization outputs from training and verification.
+
+Generated files:
+- `training_curves.png` - Training and validation loss/RMSE curves
+- `predictions.png` - Predicted vs actual RUL plots
+- `input_perturbations.png` - Input feature perturbations
+- `spike_time_delta.png` - Spike time changes visualization
+- `validation_comparison.png` - Formal bounds vs empirical samples

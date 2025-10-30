@@ -1,0 +1,40 @@
+# Data files
+data/
+*.csv
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Checkpoints (keep directory structure but ignore weights)
+checkpoints/*.pth
+!checkpoints/.gitkeep
+
+# Outputs
+outputs/*.png
+outputs/*.pdf
+outputs/*.json
+!outputs/.gitkeep
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
