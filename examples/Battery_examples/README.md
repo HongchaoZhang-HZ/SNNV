@@ -62,12 +62,20 @@ Output: RUL prediction
 
 ### Verification
 
-- **`ftf_battery_star_rep.py`**: Star set verification script
+- **`ftf_battery_star_rep.py`**: Single-sample star set verification with detailed visualizations
   - Loads trained model
   - Creates input star set around test sample
   - Computes formal reachability bounds
   - Validates against Monte Carlo sampling
-  - Generates visualizations
+  - Generates layer-by-layer visualization
+  - Produces spike time delta plots
+
+- **`verify_battery_rul.py`**: Comprehensive multi-sample verification script
+  - Evaluates test accuracy
+  - Verifies multiple test samples
+  - Computes coverage and over-approximation statistics
+  - Generates verification summary plots
+  - Provides robustness analysis
 
 ## Installation
 
@@ -137,6 +145,8 @@ config = {
 
 After training, run formal verification:
 
+#### Option A: Single Sample with Detailed Visualization
+
 ```bash
 cd examples/Battery_examples
 python ftf_battery_star_rep.py --sample-idx 0 --epsilon 0.05 --samples 100
@@ -152,9 +162,10 @@ python ftf_battery_star_rep.py --sample-idx 0 --epsilon 0.05 --samples 100
 **Output**:
 - `outputs/input_perturbations.png` - Input feature perturbation visualization
 - `outputs/spike_time_delta.png` - Spike time changes per feature
+- `outputs/layer_by_layer_visualization.png` - Layer-wise activation bounds
 - `outputs/validation_comparison.png` - Formal bounds vs empirical samples
 
-Expected verification output:
+Expected output:
 ```
 Computing star set reachability...
 Output star set bounds:
@@ -165,6 +176,37 @@ Validation Results:
   Coverage: 100.0% (100/100 samples contained)
   Status: PASS
   Over-approximation ratio: 1.85x
+```
+
+#### Option B: Multi-Sample Verification with Summary Statistics
+
+```bash
+cd examples/Battery_examples
+python verify_battery_rul.py --epsilon 0.05 --samples 100 --num-test-samples 10
+```
+
+**Arguments**:
+- `--checkpoint`: Path to model checkpoint (default: `checkpoints/snn_battery_best.pth`)
+- `--epsilon`: Perturbation radius (default: 0.05)
+- `--samples`: Monte Carlo samples per verification (default: 100)
+- `--num-test-samples`: Number of test samples to verify (default: 5)
+- `--output-dir`: Output directory (default: `outputs/verification`)
+- `--verbose`: Enable verbose output
+
+**Output**:
+- `outputs/verification/verification_summary.png` - Coverage, over-approximation, errors
+
+Expected output:
+```
+VERIFICATION SUMMARY
+============================================================
+Samples verified: 10
+Pass rate (100% coverage): 100.0%
+Average coverage: 100.0%
+Average over-approximation: 2.15x
+Average prediction error: 0.0234
+Test RMSE: 0.0876
+✓ ALL SAMPLES VERIFIED SUCCESSFULLY!
 ```
 
 ## Expected Results

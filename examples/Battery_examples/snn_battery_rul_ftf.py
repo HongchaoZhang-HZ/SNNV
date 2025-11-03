@@ -42,12 +42,12 @@ from kagglehub import KaggleDatasetAdapter
 
 class SNNBatteryRegressor(nn.Module):
     """
-    Simple SNN Regressor for battery RUL prediction with first-to-fire encoding.
+    Optimized SNN Regressor for battery RUL prediction with first-to-fire encoding.
     
-    Architecture (Small for Verification):
-        - FC1: input_dim → 16 neurons, LIF
-        - FC2: 16 → 8 neurons, LIF
-        - FC3: 8 → 1 output (regression, no LIF)
+    Architecture (Balanced for Accuracy + Verification):
+        - FC1: input_dim → 32 neurons, BatchNorm, LIF
+        - FC2: 32 → 16 neurons, BatchNorm, LIF
+        - FC3: 16 → 1 output (regression, no LIF)
     """
 
     def __init__(self, input_dim, beta=0.95, num_steps=25):
@@ -65,14 +65,30 @@ class SNNBatteryRegressor(nn.Module):
         self.num_steps = num_steps
         self.beta = beta
 
-        # Fully connected layers (small architecture for verification)
-        self.fc1 = nn.Linear(input_dim, 16)
-        self.lif1 = snn.Leaky(beta=beta, spike_grad=surrogate.fast_sigmoid())
+        # Fully connected layers (optimized for accuracy while verification-friendly)
+        self.fc1 = nn.Linear(input_dim, 32)
+        self.bn1 = nn.BatchNorm1d(32)
+        self.lif1 = snn.Leaky(beta=beta, spike_grad=surrogate.fast_sigmoid(slope=50))
         
-        self.fc2 = nn.Linear(16, 8)
-        self.lif2 = snn.Leaky(beta=beta, spike_grad=surrogate.fast_sigmoid())
+        self.fc2 = nn.Linear(32, 16)
+        self.bn2 = nn.BatchNorm1d(16)
+        self.lif2 = snn.Leaky(beta=beta, spike_grad=surrogate.fast_sigmoid(slope=50))
         
-        self.fc3 = nn.Linear(8, 1)  # Regression output (no LIF)
+        self.fc3 = nn.Linear(16, 1)  # Regression output (no LIF)
+        
+        # Initialize weights with Kaiming initialization (better for ReLU-like activations)
+        self._initialize_weights()
+    
+    def _initialize_weights(self):
+        """Initialize network weights with Kaiming initialization."""
+        for m in self.modules():
+            if isinstance(m, nn.Linear):
+                nn.init.kaiming_normal_(m.weight, mode='fan_in', nonlinearity='relu')
+                if m.bias is not None:
+                    nn.init.constant_(m.bias, 0)
+            elif isinstance(m, nn.BatchNorm1d):
+                nn.init.constant_(m.weight, 1)
+                nn.init.constant_(m.bias, 0)
 
     def forward(self, x):
         """
@@ -98,12 +114,14 @@ class SNNBatteryRegressor(nn.Module):
             # Input at current time step: (batch, input_dim)
             x_t = x[:, :, step]
 
-            # FC1 + LIF1
+            # FC1 + BatchNorm + LIF1
             cur1 = self.fc1(x_t)
+            cur1 = self.bn1(cur1)
             spk1, mem1 = self.lif1(cur1, mem1)
 
-            # FC2 + LIF2
+            # FC2 + BatchNorm + LIF2
             cur2 = self.fc2(spk1)
+            cur2 = self.bn2(cur2)
             spk2, mem2 = self.lif2(cur2, mem2)
 
             # FC3 (output, no LIF)
@@ -147,9 +165,10 @@ def encode_first_to_fire(features, num_steps=25):
 
 def decode_first_to_fire_regression(out_rec, num_steps, training=False):
     """
-    Decode output by averaging spike times or using mean output.
+    Decode output using weighted average (later timesteps matter more).
     
-    For regression tasks, we use the mean output across time steps.
+    For regression tasks, we use exponentially weighted mean where later
+    time steps have higher weight, as they contain more integrated information.
 
     Args:
         out_rec: Output values over time (num_steps, batch, 1)
@@ -159,16 +178,127 @@ def decode_first_to_fire_regression(out_rec, num_steps, training=False):
     Returns:
         predictions (batch, 1) - RUL predictions
     """
-    # During training and inference: use mean over time
-    # This provides a differentiable surrogate for the spike time
-    predictions = torch.mean(out_rec, dim=0)  # (batch, 1)
+    # Create exponential weights (later timesteps have higher weight)
+    # Weight grows exponentially: w_t = exp(t / num_steps)
+    time_indices = torch.arange(num_steps, dtype=torch.float32, device=out_rec.device)
+    weights = torch.exp(time_indices / num_steps)  # (num_steps,)
+    weights = weights / weights.sum()  # Normalize to sum to 1
+    weights = weights.view(-1, 1, 1)  # (num_steps, 1, 1)
+    
+    # Weighted average over time
+    predictions = torch.sum(out_rec * weights, dim=0)  # (batch, 1)
     
     return predictions
 
 
+def engineer_battery_features(df):
+    """
+    Engineer physics-informed features for battery degradation.
+    
+    Args:
+        df: DataFrame with raw battery measurements
+        
+    Returns:
+        DataFrame with engineered features
+    """
+    df_eng = df.copy()
+    
+    # Capacity degradation features (if capacity exists)
+    if 'capacity' in df.columns:
+        # Capacity fade: deviation from initial capacity
+        if 'battery_id' in df.columns:
+            initial_capacity = df.groupby('battery_id')['capacity'].transform('first')
+        else:
+            initial_capacity = df['capacity'].iloc[0]
+        df_eng['capacity_fade'] = initial_capacity - df['capacity']
+        df_eng['capacity_fade_rate'] = df_eng.groupby('battery_id')['capacity'].diff() if 'battery_id' in df.columns else df['capacity'].diff()
+        df_eng['capacity_fade_rate'] = df_eng['capacity_fade_rate'].fillna(0)
+    
+    # Power and energy features
+    if 'voltage' in df.columns and 'current' in df.columns:
+        df_eng['power'] = df['voltage'] * df['current']
+        if 'battery_id' in df.columns:
+            df_eng['energy_cumsum'] = df.groupby('battery_id')['power'].cumsum()
+        else:
+            df_eng['energy_cumsum'] = df['power'].cumsum()
+    
+    # Temperature deviation (batteries degrade faster at extreme temps)
+    if 'temperature' in df.columns:
+        if 'battery_id' in df.columns:
+            mean_temp = df.groupby('battery_id')['temperature'].transform('mean')
+        else:
+            mean_temp = df['temperature'].mean()
+        df_eng['temp_deviation'] = df['temperature'] - mean_temp
+    
+    # Voltage drop (indicator of degradation)
+    if 'voltage' in df.columns:
+        if 'battery_id' in df.columns:
+            initial_voltage = df.groupby('battery_id')['voltage'].transform('first')
+        else:
+            initial_voltage = df['voltage'].iloc[0]
+        df_eng['voltage_drop'] = initial_voltage - df['voltage']
+    
+    # Resistance increase (key degradation indicator)
+    if 'resistance' in df.columns:
+        if 'battery_id' in df.columns:
+            initial_resistance = df.groupby('battery_id')['resistance'].transform('first')
+        else:
+            initial_resistance = df['resistance'].iloc[0]
+        df_eng['resistance_increase'] = df['resistance'] - initial_resistance
+    
+    # Fill NaNs
+    df_eng = df_eng.fillna(method='bfill').fillna(method='ffill').fillna(0)
+    
+    return df_eng
+
+
+def temporal_train_test_split(df, val_split=0.15, test_split=0.15):
+    """
+    Split data temporally for time-series (train on early cycles, test on late cycles).
+    This prevents data leakage and better reflects real-world deployment.
+    
+    Args:
+        df: DataFrame with battery data
+        val_split: Fraction for validation
+        test_split: Fraction for test
+        
+    Returns:
+        train_df, val_df, test_df
+    """
+    if 'battery_id' in df.columns and 'cycle' in df.columns:
+        # Split each battery's lifecycle temporally
+        train_dfs, val_dfs, test_dfs = [], [], []
+        
+        for battery_id in df['battery_id'].unique():
+            battery_df = df[df['battery_id'] == battery_id].sort_values('cycle')
+            n = len(battery_df)
+            
+            train_end = int(n * (1 - val_split - test_split))
+            val_end = int(n * (1 - test_split))
+            
+            train_dfs.append(battery_df.iloc[:train_end])
+            val_dfs.append(battery_df.iloc[train_end:val_end])
+            test_dfs.append(battery_df.iloc[val_end:])
+        
+        train_df = pd.concat(train_dfs, ignore_index=True)
+        val_df = pd.concat(val_dfs, ignore_index=True)
+        test_df = pd.concat(test_dfs, ignore_index=True)
+    else:
+        # Simple temporal split if no battery_id
+        n = len(df)
+        train_end = int(n * (1 - val_split - test_split))
+        val_end = int(n * (1 - test_split))
+        
+        train_df = df.iloc[:train_end]
+        val_df = df.iloc[train_end:val_end]
+        test_df = df.iloc[val_end:]
+    
+    return train_df, val_df, test_df
+
+
 def load_battery_data(batch_size=32, validation_split=0.1, test_split=0.15, max_samples=None):
     """
-    Load and preprocess NASA Battery Dataset from Kaggle.
+    Load and preprocess NASA Battery Dataset with improved feature engineering.
 
     Args:
         batch_size: Batch size for data loaders
@@ -181,7 +311,7 @@ def load_battery_data(batch_size=32, validation_split=0.1, test_split=0.15, max_
         val_loader: Validation data loader
         test_loader: Test data loader
         input_dim: Number of input features
-        scaler: Fitted StandardScaler for inference
+        scaler: Fitted scaler with normalization parameters
     """
     print("Loading NASA Battery Dataset from Kaggle...")
     
@@ -208,9 +338,11 @@ def load_battery_data(batch_size=32, validation_split=0.1, test_split=0.15, max_
         # Each file contains: cycle, voltage, current, temperature, capacity, etc.
         
         all_data = []
-        for csv_file in csv_files[:4]:  # Use first 4 battery files for now
+        # Use all available battery files for better training data
+        for i, csv_file in enumerate(csv_files):
             try:
                 df = pd.read_csv(csv_file)
+                df['battery_id'] = i  # Add battery identifier
                 print(f"Loaded {csv_file.name}: {df.shape[0]} rows, {df.shape[1]} columns")
                 all_data.append(df)
             except Exception as e:
@@ -233,52 +365,85 @@ def load_battery_data(batch_size=32, validation_split=0.1, test_split=0.15, max_
     # Preprocess data
     df = preprocess_battery_data(df)
     
+    # Engineer features (physics-informed)
+    print("\nEngineering features...")
+    df = engineer_battery_features(df)
+    
+    # Create RUL target if doesn't exist
+    if 'RUL' not in df.columns and 'cycle' in df.columns:
+        if 'battery_id' in df.columns:
+            # Calculate RUL per battery
+            def calc_rul(group):
+                max_cycle = group['cycle'].max()
+                return max_cycle - group['cycle']
+            df['RUL'] = df.groupby('battery_id', group_keys=False).apply(calc_rul).reset_index(drop=True)
+        else:
+            max_cycle = df['cycle'].max()
+            df['RUL'] = max_cycle - df['cycle']
+    
     # Limit samples if specified (for quick testing)
     if max_samples is not None and len(df) > max_samples:
         df = df.sample(n=max_samples, random_state=42).reset_index(drop=True)
         print(f"Limited to {max_samples} samples for testing")
     
     # Separate features and target
-    # Target: RUL (Remaining Useful Life) or SOH (State of Health)
-    # If RUL column doesn't exist, we'll create it from cycle number
-    if 'RUL' not in df.columns and 'cycle' in df.columns:
-        max_cycle = df['cycle'].max()
-        df['RUL'] = max_cycle - df['cycle']
+    exclude_cols = ['RUL', 'SOH', 'battery_id', 'cycle', 'time']
+    feature_cols = [col for col in df.columns if col not in exclude_cols]
     
-    feature_cols = [col for col in df.columns if col not in ['RUL', 'SOH', 'battery_id']]
+    # Select top features by correlation with RUL
+    correlations = df[feature_cols].corrwith(df['RUL']).abs()
+    top_features = correlations.nlargest(min(12, len(feature_cols))).index.tolist()
     
-    X = df[feature_cols].values
-    y = df['RUL'].values if 'RUL' in df.columns else df.iloc[:, -1].values
+    print(f"\nTop features by correlation with RUL:")
+    for feat in top_features:
+        print(f"  - {feat}: {correlations[feat]:.3f}")
+    
+    feature_cols = top_features
+    
+    # Temporal split (train on early cycles, test on late cycles)
+    print("\nPerforming temporal train/val/test split...")
+    train_df, val_df, test_df = temporal_train_test_split(df, validation_split, test_split)
+    
+    X_train = train_df[feature_cols].values
+    y_train = train_df['RUL'].values
+    
+    X_val = val_df[feature_cols].values
+    y_val = val_df['RUL'].values
+    
+    X_test = test_df[feature_cols].values
+    y_test = test_df['RUL'].values
     
     print(f"\nFeatures: {feature_cols}")
-    print(f"Input dimension: {X.shape[1]}")
-    print(f"Target shape: {y.shape}")
-    print(f"Target range: [{y.min():.2f}, {y.max():.2f}]")
+    print(f"Input dimension: {len(feature_cols)}")
+    print(f"Target range: [{y_train.min():.2f}, {y_train.max():.2f}]")
     
-    # Normalize features to [0, 1] for first-to-fire encoding
-    scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(X)
+    # Use RobustScaler (handles outliers better)
+    from sklearn.preprocessing import RobustScaler
+    scaler = RobustScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_val_scaled = scaler.transform(X_val)
+    X_test_scaled = scaler.transform(X_test)
     
-    # Scale to [0, 1] range
-    X_min = X_scaled.min(axis=0)
-    X_max = X_scaled.max(axis=0)
-    X_normalized = (X_scaled - X_min) / (X_max - X_min + 1e-8)
+    # Scale to [0, 1] range for first-to-fire encoding
+    X_min = X_train_scaled.min(axis=0)
+    X_max = X_train_scaled.max(axis=0)
+    X_train_normalized = np.clip((X_train_scaled - X_min) / (X_max - X_min + 1e-8), 0, 1)
+    X_val_normalized = np.clip((X_val_scaled - X_min) / (X_max - X_min + 1e-8), 0, 1)
+    X_test_normalized = np.clip((X_test_scaled - X_min) / (X_max - X_min + 1e-8), 0, 1)
     
     # Normalize target to [0, 1] for training stability
-    y_min, y_max = y.min(), y.max()
-    y_normalized = (y - y_min) / (y_max - y_min + 1e-8)
+    y_min, y_max = y_train.min(), y_train.max()
+    y_train_normalized = (y_train - y_min) / (y_max - y_min + 1e-8)
+    y_val_normalized = (y_val - y_min) / (y_max - y_min + 1e-8)
+    y_test_normalized = (y_test - y_min) / (y_max - y_min + 1e-8)
     
-    # Split data
-    # First split: train+val vs test
-    X_train_val, X_test, y_train_val, y_test = train_test_split(
-        X_normalized, y_normalized, test_size=test_split, random_state=42
-    )
-    
-    # Second split: train vs val
-    val_size = validation_split / (1 - test_split)
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_train_val, y_train_val, test_size=val_size, random_state=42
-    )
+    # Use normalized arrays
+    X_train = X_train_normalized
+    X_val = X_val_normalized
+    X_test = X_test_normalized
+    y_train = y_train_normalized
+    y_val = y_val_normalized
+    y_test = y_test_normalized
     
     # Convert to PyTorch tensors
     X_train = torch.FloatTensor(X_train)
@@ -313,8 +478,9 @@ def load_battery_data(batch_size=32, validation_split=0.1, test_split=0.15, max_
     scaler.y_max = y_max
     scaler.X_min = X_min
     scaler.X_max = X_max
+    scaler.feature_names = feature_cols
     
-    return train_loader, val_loader, test_loader, X.shape[1], scaler
+    return train_loader, val_loader, test_loader, len(feature_cols), scaler
 
 
 def create_synthetic_battery_data(n_samples=1000):
@@ -419,8 +585,12 @@ def train_epoch(model, dataloader, optimizer, criterion, device, num_steps):
         # Backward pass
         optimizer.zero_grad()
         loss.backward()
+        
+        # Gradient clipping (prevents exploding gradients)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        
         optimizer.step()
-
+        
         # Accumulate metrics
         total_loss += loss.item()
         all_predictions.append(predictions.detach().cpu())
@@ -596,20 +766,20 @@ def plot_predictions(model, dataloader, device, num_steps, save_path, scaler):
 
 
 def main():
-    """Main training loop."""
-    # Configuration - Reverted to original working settings
+    """Main training loop with optimized hyperparameters."""
+    # Configuration - Optimized for accuracy while keeping verification tractable
     config = {
-        "num_epochs": 100,
+        "num_epochs": 150,  # Increased for better convergence
         "batch_size": 32,
-        "learning_rate": 1e-3,  #LR that worked well
-        "beta": 0.95,  
-        "num_steps": 25,
-        "validation_split": 0.1,  
+        "learning_rate": 1e-3,
+        "beta": 0.95,  # LIF decay constant
+        "num_steps": 25,  # Keep at 25 for verification tractability
+        "validation_split": 0.15,  # Slightly more validation data
         "test_split": 0.15,
-        "save_interval": 20,
+        "save_interval": 25,
         "checkpoint_dir": "examples/Battery_examples/checkpoints",
         "output_dir": "examples/Battery_examples/outputs",
-        "max_samples": 1000,  # Keep limited for consistent comparison
+        "max_samples": None,  # Use all available data for best accuracy
     }
 
     # Create directories
@@ -643,22 +813,25 @@ def main():
     )
     model = model.to(device)
 
-    # Initialize weights
-    for m in model.modules():
-        if isinstance(m, nn.Linear):
-            nn.init.xavier_uniform_(m.weight)
-            if m.bias is not None:
-                nn.init.zeros_(m.bias)
+    # Note: Weight initialization now handled in model's _initialize_weights()
 
     # Loss and optimizer
     criterion = nn.MSELoss()
     optimizer = torch.optim.AdamW(
-        model.parameters(), lr=config["learning_rate"], weight_decay=1e-4
+        model.parameters(),
+        lr=config["learning_rate"],
+        weight_decay=1e-4,
+        betas=(0.9, 0.999)
     )
 
-    # Learning rate scheduler
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=config["num_epochs"], eta_min=1e-5
+    # Learning rate scheduler - ReduceLROnPlateau for adaptive learning
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer,
+        mode='min',
+        factor=0.5,
+        patience=10,
+        verbose=True,
+        min_lr=1e-6
     )
 
     # Training loop
@@ -670,7 +843,7 @@ def main():
     val_losses = []
     val_rmses = []
     best_val_rmse = float("inf")
-    patience = 20
+    patience = 30  # Increased patience for better convergence
     patience_counter = 0
 
     for epoch in range(1, config["num_epochs"] + 1):
@@ -688,8 +861,8 @@ def main():
         val_losses.append(val_loss)
         val_rmses.append(val_rmse)
 
-        # Learning rate step
-        scheduler.step()
+        # Learning rate step (ReduceLROnPlateau needs metric)
+        scheduler.step(val_rmse)
         current_lr = optimizer.param_groups[0]["lr"]
 
         # Print progress

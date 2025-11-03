@@ -86,6 +86,23 @@ def compare_implementations(
     print(
         f"  Sample range: [{result_original.sample_range[0]:.6f}, {result_original.sample_range[1]:.6f}]"
     )
+    
+    # Soundness check: print violations for Monte Carlo samples
+    vmin, vmax = result_original.vertex_range
+    sampled_outputs = result_original.sampled_outputs
+    below_min = sampled_outputs < (vmin - 1e-6)
+    above_max = sampled_outputs > (vmax + 1e-6)
+    violations_below = below_min.sum()
+    violations_above = above_max.sum()
+    total_violations = violations_below + violations_above
+    max_violation_below = (vmin - sampled_outputs[below_min]).max() if violations_below > 0 else 0.0
+    max_violation_above = (sampled_outputs[above_max] - vmax).max() if violations_above > 0 else 0.0
+    max_violation = max(max_violation_below, max_violation_above)
+    print(f"\n[Soundness Check: Monte Carlo samples vs. vertex range]")
+    print(f"  Total violations: {total_violations}")
+    print(f"    Below min: {violations_below}")
+    print(f"    Above max: {violations_above}")
+    print(f"  Max violation distance: {max_violation:.6e}")
 
     # ========================================================================
     # FTFStarRep IMPLEMENTATION
