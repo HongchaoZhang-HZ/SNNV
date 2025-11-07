@@ -230,70 +230,152 @@
 - [ ] 20.7 Add examples showing symbolic vs numeric modes
 - [ ] 20.8 Update architectural diagrams to show inheritance relationships
 
-## 21. Symbolic LIF Propagation with Case Splitting (COMPLETED ✅)
+## 21. Deviation-Based Input Encoding with Direct Zonotope Construction (COMPLETED ✅)
+### Context
+Implemented deviation-based first-to-fire input encoding that represents spike times as `t_i = anchor_i + δ_i` with "exactly one deviation per neuron" constraints, using direct zonotope construction to efficiently represent all spike time combinations symbolically without explicit enumeration or incremental Minkowski sum.
+
+### Key Achievement
+Successfully created a compact symbolic representation of input spike time uncertainty that:
+- Represents all spike time combinations exactly (no over-approximation)
+- Uses minimal generators (N = total number of deviations across all neurons)
+- Avoids Minkowski sum generator collapse issue
+- Propagates efficiently through multiple SNN layers
+
+### Implementation Tasks
+- [x] 21.0.1 Implement explicit enumeration for validation (`verify_input_encoding_minkowski_sum()`)
+  - Dense sampling of continuous input space (step=0.2)
+  - First-to-fire encoding for each sample
+  - Collect unique spike-time combinations as ground truth
+- [x] 21.0.2 Compute spike time bounds per neuron from input Star
+  - Find min/max spike times by sampling input Star vertices
+  - Use `encode_first_to_fire()` from snn_regressor_sin.py
+- [x] 21.0.3 Choose anchor as CENTER of spike time range
+  - `anchor_i = (t_min_i + t_max_i) // 2` for each neuron i
+  - More intuitive than using bounds directly
+- [x] 21.0.4 Compute deviation ranges per neuron
+  - `deviation_range_i = range(t_min_i - anchor_i, t_max_i - anchor_i + 1)`
+  - Example: anchor=11, range=[10,12] → deviations={-1, 0, +1}
+- [x] 21.0.5 Create anchor spike pattern (center of zonotope)
+  - `anchor_spike_train[t, i] = 1` if `t == anchor_i`, else 0
+  - Flatten to 1D vector: `center = flatten(anchor_spike_train)`
+- [x] 21.0.6 Create deviation vectors (generators)
+  - For each neuron i and each deviation d in its range:
+    - Create spike train with spike at `t = anchor_i + d`
+    - Subtract anchor contribution: `dev_vec = flatten(spike_train) - center_contribution`
+  - Total: N deviation vectors where N = sum(len(range_i) for all neurons)
+- [x] 21.0.7 Construct V matrix directly
+  - `V[:, 0] = center` (anchor spike pattern)
+  - `V[:, j+1] = deviation_vector_j` for j in 0..N-1
+  - Shape: (dim, 1+N) where dim = num_timesteps × num_neurons
+- [x] 21.0.8 Add "exactly one deviation per neuron" constraints
+  - For neuron i with deviations at indices [start, ..., end]:
+    - Constraint 1: `sum(α[start:end+1]) ≤ 1` (upper bound)
+    - Constraint 2: `-sum(α[start:end+1]) ≤ -1` (lower bound)
+  - Together enforce: `sum = 1` (equality)
+  - Implemented as C matrix (2*n_neurons rows, N columns)
+- [x] 21.0.9 Add predicate bounds `pred_lb=0, pred_ub=1` for all deviations
+  - Each deviation indicator α_j ∈ [0, 1]
+  - With equality constraints, exactly one α per neuron will be 1, rest 0
+- [x] 21.0.10 Verify symbolic Star covers all explicit combinations
+  - Compare: 9 explicit patterns vs symbolic Star representation
+  - Check: All explicit patterns fall within symbolic bounds
+- [x] 21.0.11 Validate against Minkowski sum collapse issue
+  - Previous approach: 26 deviation Stars → collapsed to 1 generator
+  - Direct construction: 6 generators preserved correctly
+
+### Test Results
+- **Input:** epsilon=0.15, anchor=[0.8, -0.8]
+- **Explicit enumeration:** 9 unique spike-time combinations (3×3 grid)
+- **Symbolic encoding:** 6 generators (3 per neuron)
+- **Validation:** All 9 explicit patterns covered by symbolic Star
+- **Propagation:** Successfully propagated through FC1 → LIF1 → FC2 → LIF2
+  - 16 symbolic cases after LIF1
+  - 16 symbolic cases after LIF2
+
+### Performance Comparison
+- Explicit enumeration (input only): 0.01s
+- Symbolic encoding + full propagation: ~335s
+  - Input encoding: ~0.1s
+  - FC1 propagation: ~5s
+  - LIF1 propagation: ~195s (case splitting)
+  - FC2 propagation: ~0.5s
+  - LIF2 propagation: ~135s (case splitting)
+
+### Files Modified
+- `examples/verify_encoding_and_lif1.py` (lines 633-931)
+  - Function: `verify_input_encoding_minkowski_sum()` with direct zonotope construction
+  - Full pipeline: explicit enumeration → symbolic encoding → layer-by-layer propagation → timing comparison
+
+### Key Insights
+1. **Minkowski sum optimization can be problematic:** When all Stars have identical constraints, the optimized path collapses generators via element-wise addition
+2. **Direct construction is more reliable:** Build the zonotope directly with the desired structure
+3. **Constraint design is critical:** "Exactly one per neuron" ensures correct spike time selection
+4. **Anchor-based encoding is intuitive:** Natural representation of uncertainty around center
+
+## 22. Symbolic LIF Propagation with Case Splitting (COMPLETED ✅)
 ### Context
 Implemented complete symbolic LIF propagation that maintains symbolic membrane potentials, generates discrete spike patterns via case splitting, computes effective synapses, and reconstructs temporal stars with piecewise-linear symbolic structure. This achieves **completeness** (exact equivalence to explicit vertex enumeration) while working within the Star's affine representation.
 
 ### Implementation Tasks
-- [x] 21.1 Create vertex enumeration utilities (`src/snn_decomp/sets/vertex_enum.py`)
+- [x] 22.1 Create vertex enumeration utilities (`src/snn_decomp/sets/vertex_enum.py`)
   - `enumerate_star_predicate_vertices()`: Enumerate predicate polytope vertices
   - `sample_predicate_space()`: Fallback sampling for large problems
   - Handles box constraints efficiently, uses pypoman for general polytopes
-- [x] 21.2 Implement symbolic current extraction from Star sets
+- [x] 22.2 Implement symbolic current extraction from Star sets
   - `_extract_symbolic_current()`: Extract per-neuron symbolic current from Star
   - Creates SymPy expressions: `I_i = V[i,0] + sum_j(V[i,j+1] * alpha_j)`
-- [x] 21.3 Implement symbolic membrane train computation
+- [x] 22.3 Implement symbolic membrane train computation
   - `_compute_symbolic_membrane_train()`: Compute `U[t] = beta * U[t-1] + I[t]` symbolically
   - Returns membrane_train[timestep][neuron] → SymPy expression
-- [x] 21.4 Implement spike pattern computation at predicate vertices
+- [x] 22.4 Implement spike pattern computation at predicate vertices
   - `_compute_spike_pattern_train()`: Evaluate membrane at specific α, compute spike pattern
   - Handles first-to-fire encoding (neurons spike at most once)
-- [x] 21.5 Implement region constraint derivation from spike patterns
+- [x] 22.5 Implement region constraint derivation from spike patterns
   - `_derive_region_constraints()`: Generate symbolic constraints for each spike pattern
   - For spike: `U >= threshold`, for no-spike: `U < threshold`
-- [x] 21.6 Implement SymPy to linear constraint conversion
+- [x] 22.6 Implement SymPy to linear constraint conversion
   - `_sympy_to_linear_constraint()`: Convert SymPy inequality to matrix form `C·α ≤ d`
   - Example: `1.5 + 0.6*alpha_0 >= 1.0` → `[-0.6] @ [alpha_0] <= 0.5`
-- [x] 21.7 Create spike Star for each region with piecewise structure
+- [x] 22.7 Create spike Star for each region with piecewise structure
   - `_create_spike_star_for_region()`: Create Star with spike values (constant in region)
   - V[:, 0] = spike values, V[:, 1:] = 0 (no variation with α)
-- [x] 21.8 Update TemporalZono to support multiple case Stars per timestep
+- [x] 22.8 Update TemporalZono to support multiple case Stars per timestep
   - Added `temporal_star_cases`, `use_case_splitting` attributes
   - Added `add_case_at_time()`, `get_cases_at_time()`, `num_cases_at_time()`, `total_cases()` methods
-- [x] 21.9 Integrate complete LIF symbolic propagation pipeline
+- [x] 22.9 Integrate complete LIF symbolic propagation pipeline
   - Rewrote `_propagate_lif_symbolic()` with 4-phase pipeline:
     1. Compute symbolic membrane train
     2. Identify spike pattern regions (via sampling)
     3. Create spike Star for each region
     4. Store multiple case Stars
-- [x] 21.10 Update Linear layer to handle multiple cases (effective synapses)
+- [x] 22.10 Update Linear layer to handle multiple cases (effective synapses)
   - Modified `_propagate_linear()`: Detects cases and delegates
   - Added `_propagate_linear_with_effective_synapses()`: Computes cumulative synapses
   - For first-to-fire: `effective_total = sum_t (W @ spike[t] + b)`
 
 ### Testing Tasks
-- [x] 21.11 Write tests for single neuron, single timestep case
+- [x] 22.11 Write tests for single neuron, single timestep case
   - Test: 1 neuron, 1 timestep → 2 cases (spike/no-spike)
   - Verified spike values {0, 1}
-- [x] 21.12 Write tests for two neurons, single timestep
+- [x] 22.12 Write tests for two neurons, single timestep
   - Test: 2 neurons, 1 timestep → up to 4 cases
   - Verified unique spike patterns
-- [x] 21.13 Write tests for effective synapses computation
+- [x] 22.13 Write tests for effective synapses computation
   - Test: Input → LIF → Linear pipeline
   - Verified cumulative synaptic values
-- [x] 21.14 Write tests for first-to-fire encoding
+- [x] 22.14 Write tests for first-to-fire encoding
   - Test: High current over multiple timesteps
   - Verified each neuron spikes at most once
-- [x] 21.15 Run full pipeline integration tests
+- [x] 22.15 Run full pipeline integration tests
   - All 4 tests passing in 2.87s
   - File: `tests/test_symbolic_lif_complete.py`
 
 ### Documentation Tasks
-- [x] 21.16 Create implementation summary document
+- [x] 22.16 Create implementation summary document
   - File: `docs/SYMBOLIC_LIF_IMPLEMENTATION.md`
   - Describes pipeline, design decisions, theoretical guarantees
   - Includes usage examples and test results
-- [x] 21.17 Format code with Black
+- [x] 22.17 Format code with Black
   - Formatted `src/snn_decomp/sets/vertex_enum.py`
   - Formatted `src/snn_decomp/sets/temporal_zono.py`
 

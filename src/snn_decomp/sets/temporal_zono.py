@@ -296,14 +296,41 @@ class TemporalZono(Zono):
             layer_type="linear",
         )
 
-        # Check if input has multiple cases (from LIF)
-        if self.use_case_splitting and self.total_cases() > 0:
-            # Mode 2: Compute cumulative effective synapses for each case
+        # Mode: Check if we should use effective synapses or per-timestep propagation
+        #
+        # Key insight: Linear layers behave differently depending on what follows them:
+        #   - fc1 → LIF1: per-timestep propagation (LIF1 needs temporal current input)
+        #   - fc2 → LIF2: per-timestep propagation (LIF2 needs temporal current input)
+        #   - fc3 → output: effective synapses (accumulate spikes across time)
+        #
+        # Check is_final_linear flag (passed from DecompositionEngine):
+        #   - If True: This is the final Linear layer, use effective synapses
+        #   - If False: Intermediate Linear layer, use per-timestep propagation
+        is_final_linear = layer_info.get("is_final_linear", False)
+
+        if (
+            self.use_case_splitting
+            and self.total_cases() > 0
+            and self.layer_type == "lif"
+            and is_final_linear
+        ):
+            # Final Linear layer consuming LIF spikes - use effective synapses
             return self._propagate_linear_with_effective_synapses(
                 weights, bias, output_tzono, symbolic
             )
+        elif self.use_case_splitting and self.total_cases() > 0:
+            # Input has cases but not from LIF - use per-timestep propagation
+            for t in range(self.num_timesteps):
+                cases_t = self.get_cases_at_time(t)
+
+                for case_star in cases_t:
+                    # Apply affine map: W @ x + b
+                    output_star = case_star.affine_map(weights, bias)
+                    output_tzono.add_case_at_time(t, output_star)
+
+            return output_tzono
         else:
-            # Mode 1: Standard affine map per timestep
+            # Standard mode: single Star per timestep
             for t in range(self.num_timesteps):
                 input_star = self.get_star_at_time(t)
 
@@ -376,6 +403,9 @@ class TemporalZono(Zono):
 
         print(f"Computing effective synapses for {num_cases} spike pattern cases...")
 
+        # Debug: Track total spikes per case
+        case_spike_counts = []
+
         # For each case, accumulate effective synapses over time
         for case_idx in range(num_cases):
             # Get spike Stars for this case across all timesteps
@@ -401,13 +431,38 @@ class TemporalZono(Zono):
                 # Extract spike values: V[:, 0]
                 spikes_t = spike_star.V[:, 0]
 
-                # Compute synaptic input: W @ spike[t] + b
+                # Compute synaptic input: W @ spike[t]
                 synaptic_input = weights @ spikes_t
+
+                # Only add bias if there are actual spikes at this timestep
+                # (non-spiking timesteps should contribute 0, not the bias term)
                 if bias is not None:
-                    synaptic_input = synaptic_input + bias
+                    # Check if any neuron spikes
+                    if symbolic:
+                        # In symbolic mode, check if spikes_t contains non-zero expressions
+                        import sympy as sp
+
+                        has_spikes = any(
+                            (
+                                isinstance(s, (int, float, np.integer, np.floating))
+                                and s != 0
+                            )
+                            or (isinstance(s, sp.Basic) and not s.is_zero)
+                            for s in spikes_t
+                        )
+                    else:
+                        # In numeric mode, check if any spike value is nonzero
+                        has_spikes = np.any(spikes_t != 0)
+
+                    if has_spikes:
+                        synaptic_input = synaptic_input + bias
 
                 # Accumulate
                 cumulative_effective = cumulative_effective + synaptic_input
+
+            # Debug: Track spike count for this case
+            total_spikes = sum(np.sum(spike_star.V[:, 0]) for spike_star in case_spike_stars)
+            case_spike_counts.append((case_idx, total_spikes, cumulative_effective[0] if len(cumulative_effective) > 0 else None))
 
             # Create output Star for this case
             # V[:, 0] = cumulative_effective (constant for this region)
@@ -443,6 +498,12 @@ class TemporalZono(Zono):
         print(
             f"Effective synapses computed. Output has {output_tzono.num_cases_at_time(0)} cases."
         )
+
+        # Debug: Show spike counts and effective synapses
+        if len(case_spike_counts) > 0 and len(case_spike_counts) <= 10:
+            print(f"  Effective synapse computation results:")
+            for case_idx, spikes, eff_syn in case_spike_counts:
+                print(f"    Case {case_idx}: {spikes:.0f} total spikes -> effective_synapse[0] = {eff_syn}")
 
         return output_tzono
 
@@ -578,31 +639,67 @@ class TemporalZono(Zono):
                 f"Consider limiting neurons or timesteps."
             )
 
-        # Phase 1: Compute symbolic membrane potential train
-        print(
-            f"Computing symbolic membrane train (beta={beta}, threshold={threshold})..."
-        )
-        membrane_train = self._compute_symbolic_membrane_train(
-            beta, threshold, encoding
-        )
+        # Check if we have multiple input cases (from previous LIF/Linear layer)
+        num_input_cases = self.num_cases_at_time(0) if self.num_timesteps > 0 else 0
 
-        # Phase 2: Identify spike pattern regions
-        # Use first timestep's Star as reference for predicate space
-        input_star_base = self.get_star_at_time(0)
-        if input_star_base is None:
-            print("Warning: No input Star at t=0. Returning empty output.")
+        if num_input_cases == 0:
+            print("Warning: No input cases at t=0. Returning empty output.")
             return output_tzono
 
-        print(f"Identifying spike pattern regions (encoding={encoding})...")
-        regions = self._identify_spike_regions(
-            membrane_train, input_star_base, threshold, encoding, max_vertices=1000
+        # Process each input case separately
+        all_regions = []
+
+        for case_idx in range(num_input_cases):
+            if num_input_cases > 1:
+                print(f"\n  Processing input case {case_idx + 1}/{num_input_cases}...")
+
+            # Get this case's Star at t=0 for predicate space reference
+            cases_at_0 = self.get_cases_at_time(0)
+            input_star_base = cases_at_0[case_idx]
+
+            # Phase 1: Compute symbolic membrane potential train for this case
+            # We need to create a temporary TemporalZono with only this case
+            temp_tzono = TemporalZono(
+                num_neurons=self.num_neurons,
+                num_timesteps=self.num_timesteps,
+                is_symbolic=self.is_symbolic,
+            )
+            temp_tzono.use_case_splitting = True
+
+            # Copy only this case's Stars to temp_tzono
+            for t in range(self.num_timesteps):
+                cases_t = self.get_cases_at_time(t)
+                if case_idx < len(cases_t):
+                    temp_tzono.add_case_at_time(t, cases_t[case_idx])
+
+            membrane_train = temp_tzono._compute_symbolic_membrane_train(
+                beta, threshold, encoding
+            )
+
+            # Phase 2: Identify spike pattern regions for this case
+            regions = temp_tzono._identify_spike_regions(
+                membrane_train,
+                input_star_base,
+                threshold,
+                encoding,
+                max_vertices=1000,
+                beta=beta,
+            )
+
+            all_regions.extend(regions)
+
+        print(
+            f"Found {len(all_regions)} unique spike pattern regions across {num_input_cases} input cases."
         )
 
-        print(f"Found {len(regions)} unique spike pattern regions.")
-
         # Phase 3: For each region, create spike Star
-        for region_idx, (spike_pattern_train, region_constraints) in enumerate(regions):
-            print(f"Creating Star for region {region_idx + 1}/{len(regions)}...")
+        # Use the first input case's Star as reference for creating output Stars
+        first_input_star = self.get_cases_at_time(0)[0]
+
+        for region_idx, (spike_pattern_train, region_constraints) in enumerate(
+            all_regions
+        ):
+            print(f"Creating Star for region {region_idx + 1}/{len(all_regions)}...")
 
             # Create Stars for each timestep in this region
             # Note: spike_pattern_train is [timestep][neuron] -> {0, 1}
@@ -611,7 +708,7 @@ class TemporalZono(Zono):
 
                 # Create Star representing spike outputs at timestep t
                 # Spikes are CONSTANT in this region (determined by constraints)
-                n_pred = input_star_base.V.shape[1] - 1
+                n_pred = first_input_star.V.shape[1] - 1
                 V_spike = np.zeros(
                     (self.num_neurons, n_pred + 1),
                     dtype=object if self.is_symbolic else np.float64,
@@ -621,7 +718,7 @@ class TemporalZono(Zono):
 
                 # Convert region constraints to matrix form and add to input constraints
                 C_new, d_new = self._add_region_constraints_to_star(
-                    input_star_base, region_constraints
+                    first_input_star, region_constraints
                 )
 
                 # Create spike Star for this region and timestep
@@ -629,8 +726,8 @@ class TemporalZono(Zono):
                     V=V_spike,
                     C=C_new,
                     d=d_new,
-                    pred_lb=input_star_base.pred_lb,
-                    pred_ub=input_star_base.pred_ub,
+                    pred_lb=first_input_star.pred_lb,
+                    pred_ub=first_input_star.pred_ub,
                 )
 
                 # Add to output as a case
@@ -819,17 +916,36 @@ class TemporalZono(Zono):
         For each timestep t and neuron i:
             U[i][t] is a SymPy expression in terms of predicate variables α
 
-        LIF dynamics: U[t] = beta * U[t-1] + I[t]
+        LIF dynamics with reset:
+            U_temp[t] = beta * U[t-1] + I[t]
+            S[t] = 1 if U_temp[t] >= threshold else 0
+            U[t] = U_temp[t] - threshold * S[t]
+
+        For first-to-fire encoding:
+            Each neuron spikes at most once, so we track which have fired
+            and don't let them spike again.
 
         Args:
             beta: LIF leak parameter
-            threshold: Spike threshold (for reference, not used in computation)
+            threshold: Spike threshold
             encoding: Encoding scheme (for future use)
 
         Returns:
             List of lists: membrane_train[timestep][neuron] -> SymPy expression
         """
         membrane_train = []
+
+        # For first-to-fire, track which neurons have already spiked
+        # We can't do this symbolically for arbitrary case splitting,
+        # so we'll compute membrane WITHOUT reset and let spike pattern
+        # computation handle first-to-fire logic
+        #
+        # NOTE: This is a known limitation - the membrane potential
+        # will grow unbounded, but spike detection uses first-to-fire
+        # semantics (spike only once) which partially mitigates this.
+        #
+        # TODO: For proper symbolic LIF with reset, we need to track
+        # spike regions and apply piecewise expressions
 
         for t in range(self.num_timesteps):
             input_star_t = self.get_star_at_time(t)
@@ -851,6 +967,7 @@ class TemporalZono(Zono):
             I_symbolic = self._extract_symbolic_current(input_star_t)
 
             # LIF dynamics: U[t] = beta * U[t-1] + I[t]
+            # NOTE: Reset is NOT applied here - see note above
             if t == 0:
                 U_t = I_symbolic
             else:
@@ -869,15 +986,26 @@ class TemporalZono(Zono):
         alpha_vertex: np.ndarray,
         threshold: float,
         encoding: str = "first-to-fire",
+        beta: float = 0.95,
     ) -> list:
         """
-        Evaluate membrane at specific α and compute spike pattern train.
+        Evaluate membrane at specific α and compute spike pattern train WITH RESET.
+
+        The membrane_train contains symbolic expressions computed WITHOUT reset
+        (U[t] = beta * U[t-1] + I[t]). This method evaluates those expressions
+        at a specific α, then applies LIF dynamics WITH RESET to get correct spikes.
+
+        NOTE: For LIF layers, neurons ALWAYS allow multiple spikes (standard LIF behavior).
+        The "encoding" parameter is only relevant for determining which spike constraints
+        to use symbolically, but when evaluating at concrete vertices, we use standard
+        LIF dynamics that allow multiple spikes.
 
         Args:
-            membrane_train: List[List[sp.Expr]] - symbolic membrane potentials
+            membrane_train: List[List[sp.Expr]] - symbolic membrane WITHOUT reset
             alpha_vertex: Specific predicate values to evaluate at
             threshold: Spike threshold
-            encoding: "first-to-fire" or "rate-coding"
+            encoding: Currently ignored - LIF layers always allow multiple spikes
+            beta: LIF leak parameter
 
         Returns:
             List of numpy arrays: spike_train[timestep] -> array of {0, 1}
@@ -891,18 +1019,33 @@ class TemporalZono(Zono):
         subs_dict = {alpha_syms[i]: float(alpha_vertex[i]) for i in range(n_pred)}
 
         spike_train = []
-        has_fired = np.zeros(self.num_neurons, dtype=bool)
 
-        for t, U_t in enumerate(membrane_train):
-            # Evaluate membrane at this vertex
-            U_values = np.array([float(expr.subs(subs_dict)) for expr in U_t])
+        # Actual membrane with reset
+        U_actual = np.zeros(self.num_neurons)
 
-            if encoding == "first-to-fire":
-                # Spike only if U >= threshold AND not has_fired
-                spikes = ((U_values >= threshold) & (~has_fired)).astype(int)
-                has_fired |= spikes == 1
-            else:  # rate-coding
-                spikes = (U_values >= threshold).astype(int)
+        for t, U_without_reset_t in enumerate(membrane_train):
+            # Evaluate the symbolic input current at this timestep
+            # The membrane_train was computed as: U_no_reset[t] = beta * U_no_reset[t-1] + I[t]
+            # We can extract I[t] by evaluating U_no_reset[t] and subtracting beta * U_no_reset[t-1]
+
+            U_no_reset = np.array(
+                [float(expr.subs(subs_dict)) for expr in U_without_reset_t]
+            )
+
+            if t == 0:
+                # At t=0, U[0] = I[0] (no previous membrane)
+                I_t = U_no_reset
+            else:
+                # I[t] = U_no_reset[t] - beta * U_no_reset[t-1]
+                U_no_reset_prev = np.array(
+                    [float(expr.subs(subs_dict)) for expr in membrane_train[t - 1]]
+                )
+                I_t = U_no_reset - beta * U_no_reset_prev
+
+            # Apply LIF dynamics WITH reset (allows multiple spikes per neuron)
+            U_actual = beta * U_actual + I_t  # Integrate
+            spikes = (U_actual >= threshold).astype(int)  # Spike when U >= threshold
+            U_actual = U_actual - threshold * spikes  # Reset after spiking
 
             spike_train.append(spikes)
 
@@ -922,13 +1065,16 @@ class TemporalZono(Zono):
         - If spike[t][i] == 1: add constraint U[i][t] >= threshold
         - If spike[t][i] == 0: add constraint U[i][t] < threshold
 
-        For first-to-fire: also add constraints ensuring no earlier spike.
+        NOTE: For LIF layers, neurons can spike multiple times. The membrane_train
+        expressions are computed WITHOUT reset, so they don't accurately capture
+        the constraints for multiple spikes. We derive constraints based on the
+        membrane WITHOUT reset, which gives us approximate regions.
 
         Args:
-            membrane_train: Symbolic membrane potentials
+            membrane_train: Symbolic membrane potentials (computed WITHOUT reset)
             spike_pattern_train: Spike patterns for this region
             threshold: Spike threshold
-            encoding: Encoding scheme
+            encoding: Encoding scheme (currently always allows multiple spikes)
 
         Returns:
             List of SymPy inequality expressions
@@ -937,21 +1083,15 @@ class TemporalZono(Zono):
             raise ImportError("SymPy required for constraint derivation")
 
         constraints = []
-        has_fired = np.zeros(self.num_neurons, dtype=bool)
 
         for t in range(len(spike_pattern_train)):
             spikes_t = spike_pattern_train[t]
             U_t = membrane_train[t]
 
             for i in range(self.num_neurons):
-                if encoding == "first-to-fire" and has_fired[i]:
-                    # Already fired, must not spike again: U < threshold
-                    constraints.append(U_t[i] < threshold)
-                elif spikes_t[i] == 1:
+                if spikes_t[i] == 1:
                     # Spiking: U >= threshold
                     constraints.append(U_t[i] >= threshold)
-                    if encoding == "first-to-fire":
-                        has_fired[i] = True
                 else:
                     # Not spiking: U < threshold
                     constraints.append(U_t[i] < threshold)
@@ -1036,6 +1176,7 @@ class TemporalZono(Zono):
         threshold: float,
         encoding: str = "first-to-fire",
         max_vertices: int = 1000,
+        beta: float = 0.95,
     ) -> list:
         """
         Identify regions in predicate space with different spike patterns.
@@ -1072,11 +1213,17 @@ class TemporalZono(Zono):
 
             pred_vertices = sample_predicate_space(input_star, n_samples=100)
 
+        print(f"  Sampling {len(pred_vertices)} predicate vertices to identify spike regions...")
+        # Debug: show first few vertices
+        if len(pred_vertices) <= 10:
+            for i, v in enumerate(pred_vertices):
+                print(f"    Vertex {i}: α={v}")
+
         # Step 2: For each vertex, compute spike pattern
         vertex_to_pattern = {}
         for vertex_alpha in pred_vertices:
             pattern_train = self._compute_spike_pattern_train(
-                membrane_train, vertex_alpha, threshold, encoding
+                membrane_train, vertex_alpha, threshold, encoding, beta
             )
             # Convert to hashable key
             pattern_key = tuple(tuple(p.tolist()) for p in pattern_train)
@@ -1095,6 +1242,18 @@ class TemporalZono(Zono):
             )
 
             regions.append((spike_pattern_train, constraints))
+
+        # Debug: Show spike pattern diversity
+        total_spikes_per_region = [sum(sum(p) for p in region[0]) for region in regions]
+        print(f"Found {len(regions)} unique spike pattern regions across {len(pred_vertices)} vertices.")
+        if len(regions) > 0:
+            print(f"  Spike counts per region: {total_spikes_per_region}")
+            # Show first timestep spike pattern for each region
+            if len(regions) <= 10:  # Only show if not too many regions
+                for i, (pattern_train, _) in enumerate(regions):
+                    first_spikes = pattern_train[0] if len(pattern_train) > 0 else []
+                    total_pattern = tuple(tuple(p) for p in pattern_train)
+                    print(f"    Region {i}: {np.sum(first_spikes)} neurons spike at t=0, full pattern hash: {hash(total_pattern)}")
 
         return regions
 
@@ -1157,9 +1316,7 @@ class TemporalZono(Zono):
         for constraint in region_constraints:
             if n_pred > 0:
                 try:
-                    result = self._sympy_to_linear_constraint(
-                        constraint, alpha_syms
-                    )
+                    result = self._sympy_to_linear_constraint(constraint, alpha_syms)
                     if result is None:
                         # Trivially True constraint - skip it
                         continue
@@ -1256,20 +1413,66 @@ class TemporalZono(Zono):
 
                 return accumulated_star
             else:
-                # This is from Linear layer with effective synapses - return cases at t=0
-                # (which already have cumulative values from effective synapses computation)
+                # This is from Linear layer - need to accumulate across timesteps
+                # For final Linear layer, we compute effective synapses by summing outputs across time
+                print(f"Accumulating Linear layer outputs across {self.num_timesteps} timesteps...")
+
+                # Get all unique cases (identified by their constraints)
+                # Since Linear propagates each input case separately, we need to group
+                # outputs by input case and accumulate each separately
+
+                # Collect all cases at t=0 to identify unique input cases
                 cases_t0 = self.get_cases_at_time(0)
                 if len(cases_t0) == 1:
                     # Single case - return it directly
                     return cases_t0[0]
                 elif len(cases_t0) > 1:
-                    # Multiple cases - compute union (convex hull as over-approximation)
-                    # For now, just return the first case with bounds covering all
-                    # TODO: Implement proper union/convex hull
-                    print(
-                        f"Warning: Multiple cases ({len(cases_t0)}) - returning first case only"
+                    # Multiple cases - compute bounds covering all cases
+                    # Since each case has V[:, 1:] = 0 (constant), we just need
+                    # to find min/max of V[:, 0] across all cases
+
+                    # Get center values from all cases
+                    centers = [case.V[:, 0] for case in cases_t0]
+
+                    # Debug: Show effective synapse values for each case
+                    print(f"  Debug: {len(cases_t0)} cases with effective synapses:")
+                    for i, center in enumerate(centers):
+                        print(f"    Case {i}: {center}")
+
+                    # Compute element-wise min and max
+                    mins = np.min(centers, axis=0)
+                    maxs = np.max(centers, axis=0)
+
+                    # Create a Star representing the bounding box
+                    # V[:, 0] = center of bbox, V[:, 1:] = generators for box
+                    dim = cases_t0[0].V.shape[0]
+                    center = (mins + maxs) / 2
+                    half_widths = (maxs - mins) / 2
+
+                    # Create generators: one per dimension (axis-aligned box)
+                    V_bbox = np.zeros((dim, dim + 1), dtype=np.float64)
+                    V_bbox[:, 0] = center
+                    for i in range(dim):
+                        V_bbox[i, i + 1] = half_widths[i]
+
+                    # Predicate constraints: -1 <= alpha_i <= 1 for each generator
+                    C_bbox = np.vstack([np.eye(dim), -np.eye(dim)])
+                    d_bbox = np.ones(2 * dim)
+
+                    bbox_star = Star(
+                        V=V_bbox,
+                        C=C_bbox,
+                        d=d_bbox,
+                        pred_lb=-np.ones(dim),
+                        pred_ub=np.ones(dim),
                     )
-                    return cases_t0[0]
+
+                    print(
+                        f"  Combined {len(cases_t0)} cases into bounding box: "
+                        f"bounds [{mins.min():.4f}, {maxs.max():.4f}]"
+                    )
+
+                    return bbox_star
 
         # Standard mode: accumulate from temporal_stars
         valid_stars = [s for s in self.temporal_stars if s is not None]

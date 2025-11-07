@@ -790,12 +790,19 @@ class DecompositionEngine:
         current_tzono = input_tzono
         layer_temporal_sets = {}  # Store intermediate temporal sets for visualization
 
-        for layer_idx in sorted(self.decomposed_layers.keys()):
+        layer_indices = sorted(self.decomposed_layers.keys())
+        for i, layer_idx in enumerate(layer_indices):
             layer = self.decomposed_layers[layer_idx]
+
+            # Check if next layer is LIF (to determine propagation mode for Linear layers)
+            is_final_linear = (i == len(layer_indices) - 1) or (
+                i < len(layer_indices) - 1
+                and not self.decomposed_layers[layer_indices[i + 1]].is_spiking
+            )
 
             # Propagate through this layer
             output_tzono = layer.propagate_temporal_zono(
-                current_tzono, symbolic=symbolic
+                current_tzono, symbolic=symbolic, is_final_linear=is_final_linear
             )
 
             # Store for visualization

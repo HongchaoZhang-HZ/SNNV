@@ -100,6 +100,7 @@ def symbolic_reachability_analysis(
     Returns:
         output_star: Output Star (or accumulated from cases)
         engine: DecompositionEngine (for inspection)
+        layer_outputs: Dict mapping layer_idx -> output (for debugging)
     """
     if verbose:
         print("=" * 70)
@@ -123,29 +124,253 @@ def symbolic_reachability_analysis(
         for idx, layer in engine.decomposed_layers.items():
             print(f"  Layer {idx}: {layer.layer_name} ({layer.layer_type})")
 
-    # Propagate symbolically
+    # Manual layer-by-layer propagation with debugging
+    layer_outputs = {}
+
     if verbose:
-        print(f"\nPropagating symbolically through {num_timesteps} timesteps...")
+        print(f"\n{'='*70}")
+        print("STEP-BY-STEP LAYER PROPAGATION")
+        print(f"{'='*70}\n")
 
     try:
-        output_star = engine.propagate_symbolic_temporal(input_star, symbolic=True)
+        from src.snn_decomp.sets.temporal_zono import TemporalZono
+        from src.snn_decomp.sets.star import Star
+
+        # Step 1: Encode input to first-to-fire spike times
+        if verbose:
+            print(f"STEP 1: Input Encoding (First-to-Fire)")
+            print(f"-" * 70)
+
+        from snn_regressor_sin import encode_first_to_fire
+
+        # Sample input vertices to get spike time ranges
+        input_vertices = []
+        for i in range(2 ** input_star.dim):
+            alpha = np.array([(i >> j) & 1 for j in range(input_star.dim)]) * 2 - 1
+            x = input_star.V[:, 0].copy()
+            for j in range(len(alpha)):
+                x += input_star.V[:, j + 1] * alpha[j]
+            input_vertices.append(x)
+
+        input_vertices = np.array(input_vertices)
 
         if verbose:
-            print(f"\nSymbolic propagation complete!")
-            print(f"  Output Star dimension: {output_star.dim}")
-            if output_star.state_lb is not None:
-                print(
-                    f"  Output bounds: [{output_star.state_lb}, {output_star.state_ub}]"
+            print(f"  Input vertices: {len(input_vertices)}")
+            print(f"    Range: [{input_vertices.min(axis=0)}, {input_vertices.max(axis=0)}]")
+
+        # Encode each vertex and find spike time bounds
+        all_spike_times = []
+        for x in input_vertices:
+            x_tensor = torch.from_numpy(x).float().unsqueeze(0)
+            encoded = encode_first_to_fire(x_tensor, num_steps=num_timesteps)
+            spike_times = []
+            for neuron_idx in range(encoded.shape[1]):
+                spike_idx = torch.where(encoded[0, neuron_idx, :] > 0)[0]
+                if len(spike_idx) > 0:
+                    spike_times.append(spike_idx[0].item())
+                else:
+                    spike_times.append(num_timesteps)
+            all_spike_times.append(spike_times)
+
+        all_spike_times = np.array(all_spike_times)
+        spike_time_min = all_spike_times.min(axis=0)
+        spike_time_max = all_spike_times.max(axis=0)
+
+        if verbose:
+            print(f"  Spike time ranges per neuron:")
+            for i in range(len(spike_time_min)):
+                print(f"    Neuron {i}: [{spike_time_min[i]}, {spike_time_max[i]}]")
+
+        # Create simple temporal zonotope (box encoding for now)
+        num_neurons = input_star.dim
+        temporal_input = TemporalZono(num_neurons=num_neurons, num_timesteps=num_timesteps)
+
+        # For each timestep, create Stars representing possible spikes
+        for t in range(num_timesteps):
+            # Check which neurons spike at this time (deterministically)
+            spikes_at_t = []
+            for i in range(num_neurons):
+                # Only if spike time is exactly t (no uncertainty)
+                if spike_time_min[i] == t and spike_time_max[i] == t:
+                    spikes_at_t.append(i)
+
+            if len(spikes_at_t) > 0:
+                # Create CONSTANT Star (no predicate variables since no uncertainty)
+                dim = num_neurons
+                V = np.zeros((dim, 1))  # Only center column, no generators
+                for neuron_idx in spikes_at_t:
+                    V[neuron_idx, 0] = 1.0  # Deterministic spike
+
+                # No predicate variables needed
+                star_t = Star(
+                    V=V,
+                    C=np.array([]).reshape(0, 0),  # No predicates, no constraints
+                    d=np.array([]),
+                    pred_lb=np.array([]),
+                    pred_ub=np.array([])
+                )
+                temporal_input.set_star_at_time(t, star_t)
+
+        if verbose:
+            print(f"  ✅ Input encoding complete")
+            print(f"    Created {num_timesteps} temporal Stars\n")
+
+        layer_outputs['input'] = temporal_input
+        current_output = temporal_input
+
+        # Step 2-6: Propagate through each layer
+        for layer_idx in sorted(engine.decomposed_layers.keys()):
+            layer = engine.decomposed_layers[layer_idx]
+            layer_name = layer.layer_name
+            layer_type = layer.layer_type
+
+            if verbose:
+                print(f"STEP {layer_idx + 2}: Layer {layer_idx} - {layer_name} ({layer_type})")
+                print(f"-" * 70)
+                print(f"  Input: ", end="")
+                if hasattr(current_output, 'total_cases'):
+                    print(f"{current_output.total_cases()} total cases across {num_timesteps} timesteps")
+                else:
+                    print(f"TemporalZono with {num_timesteps} timesteps")
+
+            try:
+                # Get layer info - extract weights and parameters correctly
+                layer_info = {
+                    'type': layer_type.lower(),  # Convert to lowercase for compatibility
+                    'name': layer_name
+                }
+
+                # Add type-specific parameters
+                if layer_type == "Linear":
+                    layer_info['weights'] = layer.parameters.get('weight')
+                    layer_info['bias'] = layer.parameters.get('bias')
+                elif layer_type == "Leaky":  # LIF layer
+                    layer_info['type'] = 'lif'  # Override to expected name
+                    layer_info['beta'] = layer.parameters.get('beta', 0.9)
+                    layer_info['threshold'] = layer.parameters.get('threshold', 1.0)
+                elif layer_type == "Conv2d":
+                    layer_info['weights'] = layer.parameters.get('weight')
+                    layer_info['bias'] = layer.parameters.get('bias')
+                    layer_info['kernel_size'] = layer.parameters.get('kernel_size')
+                    layer_info['stride'] = layer.parameters.get('stride', 1)
+                    layer_info['padding'] = layer.parameters.get('padding', 0)
+
+                # Include all parameters for reference
+                layer_info['parameters'] = layer.parameters
+
+                # Propagate through this layer
+                layer_output = current_output.propagate_through_layer(
+                    layer_info, symbolic=True
                 )
 
-        return output_star, engine
+                if verbose:
+                    print(f"  Output: ", end="")
+                    if hasattr(layer_output, 'total_cases'):
+                        cases = layer_output.total_cases()
+                        print(f"{cases} total cases")
+                        if cases > 0 and cases <= 10:
+                            # Show case details for small numbers
+                            for t in range(min(3, num_timesteps)):
+                                n_cases_t = layer_output.num_cases_at_time(t) if hasattr(layer_output, 'num_cases_at_time') else 0
+                                if n_cases_t > 0:
+                                    print(f"    t={t}: {n_cases_t} cases")
+                    else:
+                        print(f"TemporalZono")
+                    print(f"  ✅ Layer {layer_idx} propagation complete\n")
+
+                layer_outputs[layer_idx] = layer_output
+                current_output = layer_output
+
+            except Exception as e:
+                if verbose:
+                    print(f"  ❌ Layer {layer_idx} propagation FAILED: {e}")
+                    import traceback
+                    traceback.print_exc()
+                    print()
+                raise
+
+        # Final: Extract output bounds
+        if verbose:
+            print(f"FINAL: Extracting output bounds")
+            print(f"-" * 70)
+
+        # The output should be a TemporalZono with cases
+        # For a regressor, we need to average fc3 outputs over all timesteps (like decode_output does)
+        if hasattr(current_output, 'temporal_star_cases') and current_output.temporal_star_cases:
+            # Collect all Stars from all timesteps
+            all_stars = []
+            for t in range(num_timesteps):
+                cases_t = current_output.get_cases_at_time(t) if hasattr(current_output, 'get_cases_at_time') else []
+                for star in cases_t:
+                    if star is not None and star.V is not None:
+                        all_stars.append(star)
+
+            if len(all_stars) > 0:
+                # Debug: print fc3 values at each timestep
+                if verbose:
+                    print(f"  fc3 outputs at each timestep:")
+                    for i, star in enumerate(all_stars):
+                        center_val = star.V[0, 0]  # Scalar output
+                        print(f"    t={i}: {center_val:.6f}")
+
+                # Average all Stars (equivalent to torch.mean(out_rec, dim=0))
+                # Start with the first Star
+                avg_V = all_stars[0].V.copy()
+                avg_C = all_stars[0].C.copy()
+                avg_d = all_stars[0].d.copy()
+                avg_pred_lb = all_stars[0].pred_lb.copy()
+                avg_pred_ub = all_stars[0].pred_ub.copy()
+
+                # Sum all other Stars
+                for star in all_stars[1:]:
+                    # Add centers and generators (assuming same constraint structure)
+                    avg_V = avg_V + star.V
+
+                # Divide by number of Stars to get average
+                avg_V = avg_V / len(all_stars)
+
+                # Create averaged Star
+                output_star = Star(
+                    V=avg_V,
+                    C=avg_C,
+                    d=avg_d,
+                    pred_lb=avg_pred_lb,
+                    pred_ub=avg_pred_ub
+                )
+
+                if verbose:
+                    print(f"  Averaged {len(all_stars)} Stars")
+                    print(f"  Average fc3 output: {avg_V[0, 0]:.6f}")
+                    print(f"  Output Star shape: {output_star.V.shape}")
+                    print(f"  ✅ Output extraction complete\n")
+            else:
+                if verbose:
+                    print(f"  ⚠️  No Stars extracted from cases")
+                output_star = None
+        else:
+            # Fallback: try to extract bounds directly and average
+            if hasattr(current_output, 'get_bounds_over_time'):
+                lb_matrix, ub_matrix = current_output.get_bounds_over_time()
+                # Average over time dimension (like decode_output)
+                lb = lb_matrix.mean(axis=0, keepdims=True)[0]
+                ub = ub_matrix.mean(axis=0, keepdims=True)[0]
+                output_star = Star.from_bounds(lb, ub)
+                if verbose:
+                    print(f"  Averaged bounds over {lb_matrix.shape[0]} timesteps")
+                    print(f"  ✅ Output extraction complete\n")
+            else:
+                if verbose:
+                    print(f"  ⚠️  Cannot extract bounds")
+                output_star = None
+
+        return output_star, engine, layer_outputs
 
     except Exception as e:
-        print(f"\n❌ Symbolic propagation failed: {e}")
-        import traceback
-
-        traceback.print_exc()
-        return None, engine
+        if verbose:
+            print(f"\n❌ Symbolic propagation failed: {e}")
+            import traceback
+            traceback.print_exc()
+        return None, engine, layer_outputs
 
 
 def explicit_vertex_enumeration(
@@ -306,7 +531,8 @@ def verify_symbolic_equivalence(
                 x = x_eval
             else:
                 # Numeric evaluation
-                for j in range(len(alpha)):
+                n_pred = symbolic_output_star.V.shape[1] - 1
+                for j in range(min(n_pred, len(alpha))):
                     x += symbolic_output_star.V[:, j + 1] * alpha[j]
 
             # For scalar output (regressor), take first element
@@ -422,7 +648,7 @@ def main():
         model, checkpoint, container = load_model_with_container(args.checkpoint)
         num_timesteps = checkpoint.get("config", {}).get("num_steps", 25)
         print(f"   ✓ Model loaded (num_steps={num_timesteps})")
-        print(f"   ✓ Network: {len(container.layers)} layers")
+        print(f"   ✓ Network: {len(container)} layers")
     except Exception as e:
         print(f"   ❌ Failed to load model: {e}")
         return False
@@ -436,12 +662,18 @@ def main():
 
     # Symbolic reachability
     print("\n3. Computing reachability symbolically (case splitting)...")
-    symbolic_output_star, engine = symbolic_reachability_analysis(
+    symbolic_output_star, engine, layer_outputs = symbolic_reachability_analysis(
         container, input_star, num_timesteps, verbose=True
     )
 
     if symbolic_output_star is None:
         print("\n⚠️  Symbolic propagation failed. Skipping verification.")
+        print(f"\nLayer-by-layer results:")
+        for key, val in layer_outputs.items():
+            if val is not None:
+                print(f"  ✅ {key}: Success")
+            else:
+                print(f"  ❌ {key}: Failed")
         return False
 
     # Explicit enumeration

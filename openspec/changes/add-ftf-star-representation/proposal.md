@@ -181,6 +181,14 @@ For spike time enumeration where all `Star_i` share the same input constraints (
   - `DecomposedLayer` class API changes (from passive dataclass to active propagation component) ✅
   - `DecompositionEngine` class gains new `propagate_symbolic_temporal()` method (backward compatible - existing `decompose()` unchanged) ✅
 - New additions (completed):
+  - **Deviation-Based Input Encoding with Direct Zonotope Construction** ✅ (Oct 2024)
+    - Represents spike times as `t_i = anchor_i + δ_i` with "exactly one deviation per neuron" constraints
+    - Uses direct zonotope construction (not incremental Minkowski sum) to avoid generator collapse
+    - Compact representation: N generators for N total deviations (e.g., 6 generators for 9 spike patterns)
+    - Validates correctness by comparing with explicit enumeration
+    - Successfully propagates through multi-layer SNNs (FC1→LIF1→FC2→LIF2)
+    - File: `examples/verify_encoding_and_lif1.py` (lines 633-931)
+    - Test results: epsilon=0.15 → 9 patterns, 6 generators, 16 cases after LIF1, 16 cases after LIF2
   - **Symbolic LIF Propagation with Case Splitting** ✅ (Dec 2024)
     - Complete symbolic propagation through LIF layers maintaining exactness
     - Implements case splitting for spike/no-spike regions

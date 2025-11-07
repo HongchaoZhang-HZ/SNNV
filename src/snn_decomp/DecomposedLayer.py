@@ -488,7 +488,9 @@ class DecomposedLayer:
 
         return operations
 
-    def propagate_temporal_zono(self, input_tzono, symbolic: bool = False):
+    def propagate_temporal_zono(
+        self, input_tzono, symbolic: bool = False, is_final_linear: bool = False
+    ):
         """
         Propagate temporal zonotope through this layer.
 
@@ -517,7 +519,7 @@ class DecomposedLayer:
 
         # Dispatch to layer-specific method
         if self.layer_type in ["Linear", "linear"]:
-            output_tzono = self._propagate_linear(input_tzono, symbolic)
+            output_tzono = self._propagate_linear(input_tzono, symbolic, is_final_linear)
         elif self.layer_type in ["Conv2d", "conv2d"]:
             output_tzono = self._propagate_conv2d(input_tzono, symbolic)
         elif self.layer_type in ["Leaky", "leaky", "LIF", "lif"]:
@@ -536,7 +538,9 @@ class DecomposedLayer:
 
         return output_tzono
 
-    def _propagate_linear(self, input_tzono, symbolic: bool = False):
+    def _propagate_linear(
+        self, input_tzono, symbolic: bool = False, is_final_linear: bool = False
+    ):
         """
         Propagate through Linear layer.
 
@@ -552,6 +556,7 @@ class DecomposedLayer:
             "type": "linear",
             "weights": self.parameters.get("weight"),
             "bias": self.parameters.get("bias"),
+            "is_final_linear": is_final_linear,
         }
 
         # Delegate to TemporalZono's propagation method

@@ -199,6 +199,49 @@ class EffectiveSynapses:
             else 0.0,
         }
 
+    def compute_cumulative_effective_synapse(
+        self, input_pattern: Optional[torch.Tensor] = None
+    ) -> torch.Tensor:
+        """
+        Compute cumulative effective synapse over all timesteps.
+
+        This computes: sum_t (W @ spike[t] + b)
+
+        Args:
+            input_pattern: Optional (T, N_pre) spike pattern tensor.
+                          If None, uses self.presynaptic_pattern
+
+        Returns:
+            Cumulative effective synapse (output_dim,) tensor
+        """
+        if self.layer_type != "linear":
+            raise NotImplementedError(
+                "Cumulative effective synapse only supported for linear layers"
+            )
+
+        cumulative = torch.zeros(
+            self.weights.shape[0], dtype=self.weights.dtype, device=self.weights.device
+        )
+
+        for t in range(self.T):
+            if input_pattern is not None:
+                # Use provided spike pattern
+                spikes_t = input_pattern[t, :]
+            else:
+                # Use stored spiking pattern
+                spikes_t = self.presynaptic_pattern.get_spikes(t).float()
+
+            # Compute synaptic current at timestep t
+            current_t = torch.matmul(self.weights, spikes_t)
+
+            # Only add bias if there are actual spikes at this timestep
+            if self.bias is not None and spikes_t.sum() > 0:
+                current_t = current_t + self.bias
+
+            cumulative += current_t
+
+        return cumulative
+
     def __repr__(self) -> str:
         """String representation."""
         return (

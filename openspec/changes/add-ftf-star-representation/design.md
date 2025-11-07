@@ -472,7 +472,96 @@ class DecompositionEngine:
    - Use case: Reuse computation when perturbing input star slightly
    - Decision: No - premature optimization, propagation is fast enough (<1s for typical cases)
 
-### Decision 9: Symbolic LIF Propagation with Case Splitting for Completeness
+### Decision 9: Deviation-Based Input Encoding with Direct Zonotope Construction
+
+**Choice:** Represent spike time inputs as `t_i = anchor_i + δ_i` where δ_i is a deviation variable, and use **direct zonotope construction** with "exactly one deviation per neuron" constraints instead of incremental Minkowski sum.
+
+**Context:** When encoding inputs as first-to-fire spike times with bounded uncertainty, we need to represent all possible spike time combinations symbolically without explicit enumeration.
+
+**Approach:**
+1. **Find spike time bounds:** For each neuron i, compute min/max spike times over input Star
+2. **Choose anchor:** Use CENTER of spike time range: `anchor_i = (t_min + t_max) // 2`
+3. **Compute deviation range:** For each neuron i: `δ_i ∈ {t_min - anchor_i, ..., t_max - anchor_i}`
+4. **Direct zonotope construction:** Create Star with exactly N generators (one per deviation):
+   ```
+   V = [center | gen_1 | gen_2 | ... | gen_N]
+   where center = anchor spike pattern
+         gen_j = deviation vector for deviation δ_j
+   ```
+5. **Add constraints:** Ensure exactly one deviation per neuron:
+   ```
+   For neuron i: sum(α_j for deviations of neuron i) = 1
+   Implemented as: sum(α) ≤ 1 AND -sum(α) ≤ -1 (equality via two inequalities)
+   ```
+
+**Rationale:**
+- **Exact representation:** Preserves all spike time combinations without enumeration
+- **Compact generators:** Exactly N generators where N = total number of deviations across all neurons
+- **Correct constraint structure:** "One deviation per neuron" ensures each neuron picks exactly one spike time
+- **Avoids collapse:** Direct construction prevents Minkowski sum from collapsing generators (which happens when all deviation Stars have identical constraints)
+- **Scalable:** Works efficiently for small perturbations (e.g., epsilon=0.15 → 9 patterns with 6 generators)
+
+**Mathematical Formulation:**
+- Anchor spike pattern: `S_anchor[t, i] = 1` if `t == anchor_i`, else 0
+- Deviation vector j: `δ_j[t, i] = 1 if t == anchor_i + dev, else 0` (minus anchor contribution)
+- Combined Star: `V[:, 0] = flatten(S_anchor)`, `V[:, j+1] = flatten(δ_j)` for j in deviations
+- Constraints: For neuron i with k_i deviations, indices [start_i, ..., start_i+k_i-1]:
+  ```
+  C[i, start_i:start_i+k_i] = [1, 1, ..., 1]  # sum = 1
+  d[i] = 1
+  C[n_neurons+i, start_i:start_i+k_i] = [-1, -1, ..., -1]  # -sum = -1
+  d[n_neurons+i] = -1
+  ```
+
+**Example (epsilon=0.15, anchor=[0.8, -0.8]):**
+- Neuron 0: anchor=11, deviations={-1, 0, +1} → spike times {10, 11, 12}
+- Neuron 1: anchor=18, deviations={-1, 0, +1} → spike times {17, 18, 19}
+- Total: 9 spike time combinations (3×3) represented by 6 generators (3+3)
+- Constraints ensure each neuron picks exactly one deviation
+
+**Alternatives considered:**
+
+1. **Incremental Minkowski sum (initially attempted):**
+   - Create 26 deviation Stars (13 per neuron), compute Star_1 ⊕ Star_2 ⊕ ... ⊕ Star_26
+   - Pro: Compositional, follows mathematical formalism
+   - Con: All deviation Stars have identical constraints → collapse to 1 generator
+   - Attempted fix 1: Add dummy constraints → still collapsed
+   - Attempted fix 2: Add increasing dummy predicates → 351 generators (too many)
+   - Rejected: Incremental approach doesn't preserve generators efficiently
+
+2. **Bounds-based encoding (original approach):**
+   - Use min/max spike times as bounds, no anchor
+   - Pro: Simpler conceptually
+   - Con: Doesn't capture center structure, less intuitive constraints
+   - Rejected: Anchor-based is more natural for deviation encoding
+
+3. **Explicit enumeration:**
+   - Generate all 9 spike patterns explicitly
+   - Pro: Guaranteed correct
+   - Con: Combinatorial explosion for larger problems
+   - Rejected: Symbolic approach is more scalable
+
+**Implementation:**
+- File: `examples/verify_encoding_and_lif1.py` (lines 633-714)
+- Method: `verify_input_encoding_minkowski_sum()` with direct zonotope construction
+- Test results:
+  - 9 explicit patterns enumerated
+  - 6 symbolic generators created
+  - Successfully propagated through FC1 → LIF1 → FC2 → LIF2
+  - 16 symbolic cases after LIF1, 16 cases after LIF2
+
+**Performance comparison:**
+- Explicit enumeration (input only): 0.01s
+- Symbolic propagation (full pipeline): ~335s
+- Trade-off: Symbolic is slower for small inputs but scales better for large input sets
+
+**Constraints vs Minkowski sum insight:**
+- When all Stars have **identical constraints**, Minkowski sum uses optimized path (element-wise addition)
+- This is CORRECT for general Stars but NOT what we want for deviation encoding
+- We need **different constraints per neuron** to force generator stacking
+- Solution: Direct construction bypasses Minkowski sum's optimization entirely
+
+### Decision 10: Symbolic LIF Propagation with Case Splitting for Completeness
 
 **Choice:** Implement complete symbolic LIF propagation using case splitting to maintain exact equivalence to explicit vertex enumeration (completeness), while preserving symbolic structure.
 

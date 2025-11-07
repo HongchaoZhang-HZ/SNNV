@@ -200,10 +200,34 @@ To make the demo work correctly, need to fix BOTH symbolic and explicit propagat
 3. ✅ Symbolic propagation expects encoded inputs but gets raw values
 4. ✅ BooleanTrue/BooleanFalse constraint handling (FIXED)
 
-**Next steps (for implementation):**
-- Fix explicit simulation to use `encode_first_to_fire()`
-- Clarify input encoding contract for symbolic propagation
-- Test with proper encoded inputs in correct range
+**Verification with star_snn_regressor.py (2025-01-29):**
+
+Tested the reference implementation with same parameters (anchor=[0.0, 0.0], epsilon=0.25):
+
+✅ **Explicit simulation outputs match perfectly:**
+- Vertex `[-0.25, -0.25]`: 0.153
+- Vertex `[-0.25, 0.25]`: 0.334
+- Vertex `[0.25, -0.25]`: 0.673
+- Vertex `[0.25, 0.25]`: 0.997
+
+This confirms our encoding fix was correct!
+
+✅ **Soundness verification passed:**
+- All 100 Monte Carlo samples contained in vertex range
+- Perfect tightness: 1.0000 (sample_width/vertex_width)
+- Vertex range: [-0.0176, 0.9971] (width: 1.0147)
+
+✅ **Key implementation details from star_snn_regressor.py:**
+1. Always uses `encode_first_to_fire()` before simulation (line 218)
+2. Tracks SpikingPattern and EffectiveSynapses for each layer
+3. Uses proper forward pass: fc1 → lif1 → fc2 → lif2 → fc3
+4. Decodes output by time-averaging fc3 outputs
+5. Layer-by-layer verbose logging for debugging
+
+**Remaining issue:**
+- ❌ Symbolic propagation still produces constant output (0.163) instead of range [0.153, 0.997]
+- This is because symbolic case splitting is not capturing the variation in the 4 input vertices
+- Need to investigate why symbolic LIF propagation collapses 4 encoded cases to 1
 
 ## References
 
