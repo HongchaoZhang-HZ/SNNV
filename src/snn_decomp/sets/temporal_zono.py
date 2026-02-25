@@ -989,11 +989,15 @@ class TemporalZono(Zono):
         beta: float = 0.95,
     ) -> list:
         """
-        Evaluate membrane at specific α and compute spike pattern train WITH RESET.
+        Compute spike pattern train WITH RESET by directly evaluating input currents.
 
-        The membrane_train contains symbolic expressions computed WITHOUT reset
-        (U[t] = beta * U[t-1] + I[t]). This method evaluates those expressions
-        at a specific α, then applies LIF dynamics WITH RESET to get correct spikes.
+        This method evaluates the input currents from the temporal zono Stars at each
+        timestep, then applies LIF dynamics WITH RESET to get correct spikes. This
+        implementation matches the correct approach in verify_encoding_and_lif1.py.
+
+        LIF dynamics: U[t] = beta * U[t-1] + I[t]
+                      spike[t] = (U[t] >= threshold)
+                      U[t] = U[t] - threshold * spike[t]  # Subtract reset
 
         NOTE: For LIF layers, neurons ALWAYS allow multiple spikes (standard LIF behavior).
         The "encoding" parameter is only relevant for determining which spike constraints
@@ -1001,7 +1005,7 @@ class TemporalZono(Zono):
         LIF dynamics that allow multiple spikes.
 
         Args:
-            membrane_train: List[List[sp.Expr]] - symbolic membrane WITHOUT reset
+            membrane_train: List[List[sp.Expr]] - symbolic membrane WITHOUT reset (unused, kept for compatibility)
             alpha_vertex: Specific predicate values to evaluate at
             threshold: Spike threshold
             encoding: Currently ignored - LIF layers always allow multiple spikes
@@ -1023,29 +1027,55 @@ class TemporalZono(Zono):
         # Actual membrane with reset
         U_actual = np.zeros(self.num_neurons)
 
-        for t, U_without_reset_t in enumerate(membrane_train):
-            # Evaluate the symbolic input current at this timestep
-            # The membrane_train was computed as: U_no_reset[t] = beta * U_no_reset[t-1] + I[t]
-            # We can extract I[t] by evaluating U_no_reset[t] and subtracting beta * U_no_reset[t-1]
+        for t in range(self.num_timesteps):
+            # Get input current directly from temporal zono at this timestep
+            # This matches the correct implementation in verify_encoding_and_lif1.py
+            input_star_t = self.get_star_at_time(t)
 
-            U_no_reset = np.array(
-                [float(expr.subs(subs_dict)) for expr in U_without_reset_t]
-            )
-
-            if t == 0:
-                # At t=0, U[0] = I[0] (no previous membrane)
-                I_t = U_no_reset
+            if input_star_t is None:
+                # No input at this timestep
+                I_t = np.zeros(self.num_neurons)
             else:
-                # I[t] = U_no_reset[t] - beta * U_no_reset[t-1]
-                U_no_reset_prev = np.array(
-                    [float(expr.subs(subs_dict)) for expr in membrane_train[t - 1]]
-                )
-                I_t = U_no_reset - beta * U_no_reset_prev
+                # Evaluate current: I_i = V[i, 0] + sum_j(V[i, j+1] * alpha[j])
+                center = input_star_t.V[:, 0]
 
-            # Apply LIF dynamics WITH reset (allows multiple spikes per neuron)
+                # Evaluate center if symbolic
+                if isinstance(center[0], sp.Basic):
+                    if n_pred > 0:
+                        # Substitute predicate values
+                        I_t = np.array([
+                            float(c.subs(subs_dict)) if isinstance(c, sp.Basic) else float(c)
+                            for c in center
+                        ])
+                    else:
+                        # No predicate variables - expressions should be constant
+                        I_t = np.array([
+                            float(c) if isinstance(c, sp.Basic) else float(c)
+                            for c in center
+                        ])
+                else:
+                    I_t = center.copy()
+
+                # Handle symbolic or numeric generators
+                n_gen = input_star_t.V.shape[1] - 1
+                if n_gen > 0 and n_pred > 0:
+                    for j in range(min(n_pred, n_gen)):
+                        gen = input_star_t.V[:, j + 1]
+                        if isinstance(gen[0], sp.Basic):
+                            # Symbolic: evaluate each element
+                            gen_eval = np.array([
+                                float(g.subs(subs_dict)) if isinstance(g, sp.Basic) else float(g)
+                                for g in gen
+                            ])
+                            I_t = I_t + gen_eval * alpha_vertex[j]
+                        else:
+                            # Numeric: direct multiplication
+                            I_t = I_t + gen * alpha_vertex[j]
+
+            # Apply LIF dynamics WITH reset (matches verify_encoding_and_lif1.py lines 350-352)
             U_actual = beta * U_actual + I_t  # Integrate
             spikes = (U_actual >= threshold).astype(int)  # Spike when U >= threshold
-            U_actual = U_actual - threshold * spikes  # Reset after spiking
+            U_actual = U_actual - threshold * spikes  # SUBTRACT threshold after spiking (correct!)
 
             spike_train.append(spikes)
 

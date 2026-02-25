@@ -477,6 +477,13 @@ class Star:
         if i < 0 or i >= self.dim:
             raise ValueError(f"Dimension {i} out of range [0, {self.dim})")
 
+        # Special case: constant Star (no predicate variables)
+        # V shape is (dim, 1), so no generators
+        if self.V.shape[1] == 1:
+            # Constant value, min = max = center
+            val = self.V[i, 0]
+            return (val, val)
+
         # x_i = V[i, 0] + V[i, 1:] · α
         # Objective: V[i, 1:] (generators for dimension i)
         f = self.V[i, 1:]

@@ -1,275 +1,159 @@
 # SNNV - Spiking Neural Network Verification
 
-A research project focused on adversarial robustness analysis of spiking neural networks using visualization techniques like Grad-CAM and saliency maps.
+Formal verification and reachability analysis for spiking neural networks (SNNs). SNNV decomposes trained SNN models into layers, tracks spike patterns through time, and propagates geometric sets (stars, zonotopes) to compute provable output bounds.
 
-## Overview
+## Key Capabilities
 
-Successfully implemented a complete SNN decomposition framework with 67 passing tests.
+- **Layer-wise decomposition** of trained SNNs into analyzable components
+- **Star and zonotope set propagation** through LIF neuron dynamics
+- **First-to-fire reachability** via spike time enumeration (33-71x faster than naive vertex simulation)
+- **Symbolic temporal analysis** using SymPy for exact propagation
+- **Adversarial robustness** verification for MNIST convolutional SNNs
 
-## Implemented Components
+## Installation
 
-### 1. **SNNContainer** (22 tests ✅)
-- Architecture extraction and layer indexing
-- LIF layer identification
-- Model loading from .pt/.pth files
-- Layer normalization and parameter extraction
+Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
 
-### 2. **SpikingPattern** (21 tests ✅)
-- Adaptive sparse/dense storage based on spike rate
-- Temporal operators (==, !=, -, negate, first_spike_only)
-- Serialization (.pt, .npz, .json)
-- Raster plots and analysis methods
-
-### 3. **EffectiveSynapses** (14 tests ✅)
-- Callable on-demand W×P[t] computation
-- Linear and Conv2d layer support
-- `propagate()` method for LIF current
-- Synapse utilization analysis
-
-### 4. **DecompositionEngine** (10 tests ✅)
-- Single and batch input decomposition
-- Layer-wise spiking pattern capture
-- First-to-fire and rate-coding encoding
-- Effective synapses tracking
-
-### 5. **DecomposedLayer** (included in engine tests)
-- Dataclass for layer representation
-- Serialization to/from dict
-- Parameters + SpikingPattern storage
-
-## File Structure
-
-```
-src/snn_decomp/
-├── __init__.py                 # Package exports
-├── SNNContainter.py            # Model container
-├── SpikingPattern.py           # Spike storage
-├── EffectiveSynapses.py        # W×P computation
-├── DecomposedLayer.py          # Layer dataclass
-├── DecompositionEngine.py      # Main engine
-├── fcnhandler.py               # Function handlers
-│   ├── encode_input()          # Input encoding
-│   ├── propagate_through_lif() # LIF dynamics
-│   ├── handle_conv2d()         # Conv2d ops
-│   ├── handle_linear()         # Linear ops
-│   └── handle_pooling()        # Pooling ops
-└── solver_interfaces/          # Placeholder
-    ├── __init__.py
-    └── base_interface.py       # Base class
-
-tests/
-├── test_SNNContainer.py        # 22 tests
-├── test_SpikingPattern.py      # 21 tests
-├── test_EffectiveSynapses.py   # 14 tests
-└── test_DecompositionEngine.py # 10 tests
-
-docs/
-└── classes/
-    ├── snn_container_design.md
-    ├── spiking_pattern_design.md
-    ├── effective_synapses_design.md
-    └── decomposition_engine_design.md
-```
-
-## 🚀 Quick Start
-
-### Environment Setup
 ```bash
-# Clone the repository
 git clone <repository-url>
 cd SNNV
-
-# Install dependencies with uv
 uv sync
-
-# Activate the environment (optional, uv run handles this automatically)
-source .venv/bin/activate
 ```
 
-### Training the Model
-Run the training pipeline using the Jupyter notebook:
+## Quick Start
+
+### Train a small SNN regressor
 
 ```bash
-# Launch Jupyter and open main.ipynb
-uv run jupyter lab main.ipynb
-
-# Or run cells programmatically
-uv run jupyter execute main.ipynb
+uv run python examples/train_sinx_smlp.py
 ```
 
-The training process will:
-1. **Load MNIST dataset** from `data/` directory
-2. **Train ConvSNN** for 5 epochs with Adam optimizer
-3. **Generate training plots** showing loss and accuracy curves
-4. **Save trained model** to `checkpoints/conv_snn.pth`
-5. **Create spike visualizations** using raster plots
-
-### Expected Training Results
-After 5 epochs of training, you should see:
-- **Training Loss**: Decreasing from ~2.3 to ~0.8
-- **Training Accuracy**: Improving from ~20% to ~85-90%
-- **Test Accuracy**: ~80-85% on MNIST test set
-
-The training curves will show:
-- Steady loss reduction over epochs
-- Consistent accuracy improvement
-- Converged learning after ~3-4 epochs
-
-## 🧪 Testing
-
-Run the comprehensive test suite:
-
-```bash
-# Run all tests
-uv run pytest tests/ -v
-
-# Run only fast tests (exclude slow convergence tests)
-uv run pytest tests/ -v -m "not slow"
-
-# Run specific test categories
-uv run pytest tests/ -v -m "unit"        # Unit tests only
-uv run pytest tests/ -v -m "integration" # Integration tests only
-```
-
-### Test Coverage
-- **Unit Tests**: Model initialization, forward pass, architecture validation
-- **Integration Tests**: Training step execution, parameter updates, spike accumulation
-- **Convergence Tests**: Learning verification on simple patterns
-
-## 📁 Project Structure
-
-```
-SNNV/
-├── src/snn_pack/           # Core SNN implementation
-│   ├── ConvSNN.py         # Main ConvSNN model class
-│   ├── SNNGradCAM.py      # Grad-CAM for SNNs
-│   └── utils.py           # Utility functions
-├── tests/                 # Test suite
-│   └── test_ConvSNN.py    # ConvSNN model tests
-├── data/                  # MNIST dataset
-├── checkpoints/           # Trained model weights
-├── main.ipynb            # Training and visualization notebook
-└── pyproject.toml        # Dependencies and configuration
-```
-
-## 🔬 Research Applications
-
-### Adversarial Robustness Analysis
-- **PGD attacks** implementation for SNN robustness testing
-- **Gradient-based visualization** methods adapted for spiking networks
-- **Temporal dynamics analysis** of adversarial examples in SNNs
-
-### Visualization Techniques
-- **Spike raster plots** showing temporal neuron activity
-- **Grad-CAM for SNNs** highlighting important spatial regions
-- **Saliency maps** revealing input sensitivity over time
-
-## 📊 Model Performance
-
-### Training Configuration
-- **Optimizer**: Adam (lr=0.001)
-- **Batch Size**: 128
-- **Time Steps**: 25 per forward pass
-- **LIF Decay**: β = 0.5
-- **Loss Function**: Cross-entropy on spike rates
-
-### Hardware Requirements
-- **GPU**: CUDA or MPS (Apple Silicon) recommended
-- **Memory**: ~2GB VRAM for training
-- **CPU**: Multi-core preferred for data loading
-
-## 📚 Dependencies
-
-- **Core**: PyTorch ≥2.8.0, SNNTorch ≥0.9.4
-- **Data**: TorchVision ≥0.23.0 for MNIST
-- **Visualization**: Matplotlib ≥3.10.6
-- **Testing**: Pytest ≥8.4.2
-- **Environment**: Python ≥3.13, uv for dependency management
-
-## 🆕 New: Temporal Symbolic Propagation (Sections 15-17)
-
-We've implemented a complete symbolic temporal propagation pipeline for SNN reachability analysis:
-
-### Architecture Enhancements
-
-#### 1. **TemporalStar & TemporalZono** (Inherit from Star & Zono)
-- `TemporalStar(Star)`: Star sets extended over time horizon T × N
-- `TemporalZono(Zono)`: Zonotope sets with temporal dimension
-- Backward compatible: `SpikeStarSet` → `TemporalStar` alias maintained
-
-#### 2. **DecomposedLayer.propagate_temporal_zono()** (6 tests ✅)
-- Layer-wise temporal propagation through SNN layers
-- Support for Linear, Conv2d, LIF, and MaxPool2d layers
-- Stores intermediate temporal sets for visualization
-- Both symbolic (SymPy) and numeric modes
-
-#### 3. **DecompositionEngine.propagate_symbolic_temporal()** (9 tests ✅)
-- End-to-end pipeline: Input Star → TemporalZono → Output Star
-- Automatic encoding scheme handling (first-to-fire, rate-coding)
-- Layer-by-layer temporal propagation and collection
-- Built-in visualization with `visualize_layer_by_layer()`
-
-#### 4. **FTFStarRep Simplification**
-- Removed 225 lines of manual spike simulation code
-- Now delegates to `DecompositionEngine.propagate_symbolic_temporal()`
-- Cleaner API with same backward-compatible interface
-
-### Usage Example
+### Compute reachability bounds
 
 ```python
-from snn_decomp import SNNContainer, DecompositionEngine
-from snn_decomp.sets import Star
+from src.snn_decomp.SNNContainter import SNNContainer
+from src.snn_decomp.sets import Star, FTFStarRep
 import numpy as np
 
-# Create SNN container
+# Wrap a trained snntorch model
 container = SNNContainer(model, encoding_scheme="first-to-fire", time_steps=25)
 
-# Decompose network
-engine = DecompositionEngine(container)
-engine.decompose(sample_input)
+# Define input region as a star set
+anchor = np.array([1.0, -0.5])
+epsilon = 0.2
+input_star = Star.from_bounds(anchor - epsilon, anchor + epsilon)
 
-# Define input perturbation region
-input_star = Star.from_bounds(
-    lb=np.array([0.0, 0.0]),
-    ub=np.array([1.0, 1.0])
-)
+# Propagate through the network
+ftf = FTFStarRep(container, input_star, verbose=True)
+output_star = ftf.compute_reachability()
 
-# Propagate through network (symbolic mode)
-output_star = engine.propagate_symbolic_temporal(input_star, symbolic=False)
-
-# Visualize layer-by-layer temporal evolution
-engine.visualize_layer_by_layer(save_path="propagation.png")
-
-print(f"Output bounds: {output_star.state_lb} to {output_star.state_ub}")
+print(f"Output bounds: [{output_star.state_lb[0]:.4f}, {output_star.state_ub[0]:.4f}]")
 ```
 
-### Migration Guide
+### Run the demo scripts
 
-**Old API (SpikeStarSet):**
-```python
-from snn_decomp.sets import SpikeStarSet
-spike_star = SpikeStarSet(num_timesteps=10, num_neurons=4)
+```bash
+# Star reachability on a 2-input regressor
+uv run python examples/ftf_star_rep_demo.py --epsilon 0.2 --show
+
+# Symbolic temporal propagation
+uv run python examples/ftf_star_rep_symb_demo.py --epsilon 0.1 --show
+
+# Train and test MNIST ConvSNN
+uv run python examples/MNIST_examples/snn_classifier_mnist_ftf.py
+uv run python examples/MNIST_examples/ftf_scnn_star_rep.py
 ```
 
-**New API (TemporalStar):**
-```python
-from snn_decomp.sets import TemporalStar
-temporal_star = TemporalStar(num_timesteps=10, num_neurons=4)
-# Or use the backward-compatible alias:
-from snn_decomp.sets import SpikeStarSet  # Still works!
+## Project Structure
+
+```
+src/
+  snn_decomp/                  # Decomposition & verification framework
+    SNNContainter.py           #   Model wrapper: extracts layers, LIF params, connectivity
+    DecompositionEngine.py     #   Runs inference, captures spike patterns per layer
+    DecomposedLayer.py         #   Dataclass: layer weights + spiking pattern + LIF dynamics
+    SpikingPattern.py          #   Adaptive sparse/dense spike train storage (T x N)
+    EffectiveSynapses.py       #   On-demand W * P[t] computation (no large matrices stored)
+    fcnhandler.py              #   Layer-type dispatch (Linear, Conv2d, LIF, Pool)
+    sets/
+      star.py                  #     Star sets: x = V*[1; a], C*a <= d
+      zono.py                  #     Zonotopes: x = c + V*a, a in [-1,1]
+      temporal_star.py         #     Star sets over time horizon (T x N)
+      temporal_zono.py         #     Zonotopes over time horizon (T x N)
+      ftf_star_rep.py          #     First-to-fire reachability for MLPs
+      ftf_star_rep_cnn.py      #     First-to-fire reachability for CNNs
+      image_star.py            #     Star sets with image shape metadata
+      image_zono.py            #     Zonotopes with image shape metadata
+      vertex_enum.py           #     Vertex enumeration utilities
+
+  snn_pack/                    # SNN models & training
+    ConvSNN.py                 #   Convolutional SNN (MNIST, first-to-fire encoding)
+    config.py                  #   Hyperparameters
+    utils.py                   #   Data loading, PGD attacks
+
+examples/
+  ftf_star_rep_demo.py         # Star reachability demo (MLP)
+  ftf_star_rep_symb_demo.py    # Symbolic temporal propagation demo
+  ftf_star_rep_symb_regressor.py  # Symbolic FTF on trained regressor (WIP)
+  star_snn_regressor.py        # Original procedural reachability
+  snn_regressor_sin.py         # SNNRegressor model definition
+  train_sinx_smlp.py           # Train MLP for sin(x) regression
+  SNNDecomp.py                 # Layer decomposition CLI
+  MNIST_examples/
+    snn_classifier_mnist_ftf.py     # Train ConvSNN on MNIST
+    ftf_scnn_star_rep.py            # Numeric reachability for ConvSNN
+    ftf_scnn_star_rep_symbolic.py   # Symbolic reachability for ConvSNN
+
+tests/                         # 242 passing tests (pytest)
 ```
 
-### Test Coverage
+## Core Abstractions
 
-- **236 passing tests** (98% pass rate)
-- **6 new tests** for DecomposedLayer temporal propagation
-- **9 new tests** for DecompositionEngine symbolic propagation
-- **7 new tests** for end-to-end integration
-- **All existing tests** maintained for backward compatibility
+| Class | Purpose |
+|-------|---------|
+| **SNNContainer** | Wraps a trained `snntorch` model; extracts layers, LIF parameters, and connectivity |
+| **DecompositionEngine** | Runs forward pass, records per-layer spike patterns, produces `DecomposedLayer` list |
+| **SpikingPattern** | Stores T x N spike trains; auto-switches between sparse (COO) and dense (uint8) at 30% spike rate |
+| **EffectiveSynapses** | Computes W * P[t] on demand without materializing large matrices |
+| **Star / Zono** | Convex polytope and zonotope representations for set-based reachability |
+| **TemporalStar / TemporalZono** | Temporal extensions carrying sets across T timesteps and N neurons |
+| **FTFStarRep** | Enumerates first-to-fire spike time combinations, propagates star sets through MLP layers |
+| **FTFStarRepCNN** | Same approach extended to convolutional architectures |
 
-## 🤝 Contributing
+## How Verification Works
 
-1. **Install dev dependencies**: `uv sync --group dev`
-2. **Run tests**: `uv run pytest tests/ -v`
-3. **Check code**: Ensure all tests pass before submitting
-4. **Follow conventions**: Use existing code style and patterns
+1. **Decompose** the trained SNN into layers via `DecompositionEngine`
+2. **Define** an input region as a `Star` set (e.g., L-infinity ball around a sample)
+3. **Enumerate** spike timing patterns within the input region
+4. **Propagate** the star set through each layer, applying LIF dynamics per pattern
+5. **Union** the per-pattern output sets to get provable output bounds
+
+For first-to-fire networks, `FTFStarRep` automates steps 2-5 and achieves 33-71x speedups over naive vertex enumeration.
+
+## Testing
+
+```bash
+# Full suite
+uv run pytest tests/ -v
+
+# Fast (skip slow tests)
+uv run pytest tests/ -v -m "not slow"
+
+# Single module
+uv run pytest tests/test_star.py -v
+```
+
+## Dependencies
+
+| Package | Role |
+|---------|------|
+| snntorch | LIF neurons, surrogate gradients |
+| torch / torchvision | Model training, MNIST data |
+| numpy / scipy | Numerical operations, linear programming |
+| sympy | Symbolic spike time expressions |
+| z3-solver | SMT-based formal verification |
+| matplotlib | Visualization |
+
+## License
+
+Research code. See repository for license details.

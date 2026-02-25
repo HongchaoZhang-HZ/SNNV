@@ -13,8 +13,6 @@ Classes:
     TemporalZono: Temporal zonotope for spike-based reachability over time horizon - inherits from Zono
     FTFStarRep: First-to-fire star representation for SNN reachability analysis (MLP)
     FTFStarRepCNN: First-to-fire star representation for CNN SNNs
-    SpikeStarSet: (Legacy) Alias for TemporalStar
-
 Type Aliases:
     Box: Tuple of (lower_bounds, upper_bounds) as numpy arrays
 """
@@ -32,9 +30,6 @@ from .temporal_zono import TemporalZono
 from .ftf_star_rep import FTFStarRep
 from .ftf_star_rep_cnn import FTFStarRepCNN
 
-# Legacy import for backward compatibility
-from .temporal_star import TemporalStar as SpikeStarSet
-
 # Type alias for bounding boxes
 Box = Tuple[np.ndarray, np.ndarray]
 
@@ -48,5 +43,4 @@ __all__ = [
     "FTFStarRep",
     "FTFStarRepCNN",
     "Box",
-    "SpikeStarSet",  # Legacy alias
 ]
