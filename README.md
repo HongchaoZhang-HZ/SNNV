@@ -20,6 +20,10 @@ cd SNNV
 uv sync
 ```
 
+## MNIST Verification Examples
+
+See **[examples/MNIST_examples/MNIST_VERIFICATION.md](examples/MNIST_examples/MNIST_VERIFICATION.md)** for a full guide to training and verifying MNIST classifiers with both first-to-fire and rate-coding encoding schemes. Covers numeric reachability (CNN) and symbolic verification (MLP), with layer-by-layer reachable set visualizations and formal robustness proofs.
+
 ## Quick Start
 
 ### Train a small SNN regressor
@@ -100,9 +104,13 @@ examples/
   train_sinx_smlp.py           # Train MLP for sin(x) regression
   SNNDecomp.py                 # Layer decomposition CLI
   MNIST_examples/
-    snn_classifier_mnist_ftf.py     # Train ConvSNN on MNIST
-    ftf_scnn_star_rep.py            # Numeric reachability for ConvSNN
-    ftf_scnn_star_rep_symbolic.py   # Symbolic reachability for ConvSNN
+    MNIST_VERIFICATION.md               # Guide to MNIST verification examples
+    snn_classifier_mnist_ftf.py         # Train ConvSNN (first-to-fire)
+    ftf_scnn_star_rep.py                # Numeric reachability (FTF CNN)
+    ftf_scnn_star_rep_symbolic.py       # Symbolic reachability (FTF CNN, WIP)
+    snn_classifier_mnist_rate.py        # Train ConvSNN (rate-coding)
+    rate_scnn_star_rep.py               # Numeric reachability (rate CNN)
+    rate_mlp_symbolic_verification.py   # Symbolic verification (rate MLP)
 
 tests/                         # 242 passing tests (pytest)
 ```

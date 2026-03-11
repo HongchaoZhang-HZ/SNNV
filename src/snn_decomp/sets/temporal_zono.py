@@ -49,6 +49,7 @@ class TemporalZono(Zono):
         num_neurons: int,
         is_symbolic: bool = False,
         layer_type: str = "linear",
+        encoding_scheme: str = "first-to-fire",
     ):
         """
         Initialize a Temporal Zonotope.
@@ -58,6 +59,7 @@ class TemporalZono(Zono):
             num_neurons: Number of neurons N (or features for spatial layers)
             is_symbolic: Whether to use symbolic expressions
             layer_type: Type of layer this represents
+            encoding_scheme: Encoding scheme ("first-to-fire" or "rate-coding")
 
         Raises:
             ValueError: If dimensions are invalid
@@ -83,6 +85,7 @@ class TemporalZono(Zono):
         self.num_neurons = num_neurons
         self.is_symbolic = is_symbolic
         self.layer_type = layer_type
+        self.encoding_scheme = encoding_scheme
 
         # Import Star here to avoid circular dependency
         from .star import Star
@@ -294,6 +297,7 @@ class TemporalZono(Zono):
             num_neurons=output_neurons,
             is_symbolic=symbolic,
             layer_type="linear",
+            encoding_scheme=self.encoding_scheme,
         )
 
         # Mode: Check if we should use effective synapses or per-timestep propagation
@@ -434,28 +438,34 @@ class TemporalZono(Zono):
                 # Compute synaptic input: W @ spike[t]
                 synaptic_input = weights @ spikes_t
 
-                # Only add bias if there are actual spikes at this timestep
-                # (non-spiking timesteps should contribute 0, not the bias term)
+                # Add bias based on encoding scheme:
+                # - rate-coding: bias added unconditionally at every timestep
+                #   (matches nn.Linear behavior: y = Wx + b even when x = 0)
+                # - first-to-fire: bias only added when there are actual spikes
+                #   (non-spiking timesteps should contribute 0, not the bias term)
                 if bias is not None:
-                    # Check if any neuron spikes
-                    if symbolic:
-                        # In symbolic mode, check if spikes_t contains non-zero expressions
-                        import sympy as sp
-
-                        has_spikes = any(
-                            (
-                                isinstance(s, (int, float, np.integer, np.floating))
-                                and s != 0
-                            )
-                            or (isinstance(s, sp.Basic) and not s.is_zero)
-                            for s in spikes_t
-                        )
-                    else:
-                        # In numeric mode, check if any spike value is nonzero
-                        has_spikes = np.any(spikes_t != 0)
-
-                    if has_spikes:
+                    if self.encoding_scheme == "rate-coding":
+                        # Rate-coding: constant current injection means bias is
+                        # always present (input is fed every timestep)
                         synaptic_input = synaptic_input + bias
+                    else:
+                        # First-to-fire: only add bias when spikes are present
+                        if symbolic:
+                            import sympy as sp
+
+                            has_spikes = any(
+                                (
+                                    isinstance(s, (int, float, np.integer, np.floating))
+                                    and s != 0
+                                )
+                                or (isinstance(s, sp.Basic) and not s.is_zero)
+                                for s in spikes_t
+                            )
+                        else:
+                            has_spikes = np.any(spikes_t != 0)
+
+                        if has_spikes:
+                            synaptic_input = synaptic_input + bias
 
                 # Accumulate
                 cumulative_effective = cumulative_effective + synaptic_input
@@ -581,6 +591,7 @@ class TemporalZono(Zono):
             num_neurons=self.num_neurons,
             is_symbolic=symbolic,
             layer_type="lif",
+            encoding_scheme=self.encoding_scheme,
         )
 
         if symbolic:
@@ -663,6 +674,7 @@ class TemporalZono(Zono):
                 num_neurons=self.num_neurons,
                 num_timesteps=self.num_timesteps,
                 is_symbolic=self.is_symbolic,
+                encoding_scheme=self.encoding_scheme,
             )
             temp_tzono.use_case_splitting = True
 
@@ -842,10 +854,17 @@ class TemporalZono(Zono):
         threshold: float,
     ) -> "TemporalZono":
         """
-        Numeric LIF propagation by simulating vertices.
+        Numeric LIF propagation by enumerating vertices and simulating LIF dynamics.
 
-        For numeric mode, we enumerate vertices of input Star sets and simulate
-        LIF dynamics for each vertex, then construct output Star from results.
+        Pipeline:
+        1. Get input stars at each timestep (fc1 output currents)
+        2. Enumerate vertices of the predicate hypercube
+        3. For each vertex, evaluate concrete currents and simulate LIF with reset
+        4. Group vertices by unique spike patterns
+        5. Create case Stars for each pattern (constant spike values per region)
+
+        The output is a case-split TemporalZono where each case represents a
+        different spike pattern. The next Linear layer handles effective synapses.
 
         Args:
             layer_info: Layer information
@@ -854,16 +873,114 @@ class TemporalZono(Zono):
             threshold: Spike threshold
 
         Returns:
-            Output TemporalZono with numeric spike stars
+            Output TemporalZono with case-split numeric spike stars
         """
-        # This requires vertex enumeration from input stars
-        # Will be implemented in DecomposedLayer with full simulation context
+        from .star import Star
 
-        # Placeholder: Pass through input for now
+        encoding = layer_info.get("encoding_scheme", self.encoding_scheme)
+
+        # Get a representative input star for predicate space info
+        input_star_ref = None
         for t in range(self.num_timesteps):
-            input_star_t = self.get_star_at_time(t)
-            if input_star_t is not None:
-                output_tzono.set_star_at_time(t, input_star_t)
+            input_star_ref = self.get_star_at_time(t)
+            if input_star_ref is not None:
+                break
+
+        if input_star_ref is None:
+            return output_tzono
+
+        n_pred = input_star_ref.V.shape[1] - 1
+
+        # Enumerate vertices of predicate hypercube
+        if n_pred == 0:
+            # No variation - single point (center only)
+            vertices = [np.array([])]
+        else:
+            pred_lb = input_star_ref.pred_lb
+            pred_ub = input_star_ref.pred_ub
+
+            n_vertices = 2 ** n_pred
+            if n_vertices > 10000:
+                warnings.warn(
+                    f"Too many vertices ({n_vertices}) for numeric LIF. "
+                    f"Consider using symbolic mode or reducing perturbation dims."
+                )
+                # Fall back to random sampling
+                n_vertices = 1000
+                vertices = []
+                for _ in range(n_vertices):
+                    v = pred_lb + np.random.rand(n_pred) * (pred_ub - pred_lb)
+                    vertices.append(v)
+                # Also include corners of the box
+                for dim_idx in range(n_pred):
+                    v_lo = pred_lb.copy()
+                    v_hi = pred_lb.copy()
+                    v_hi[dim_idx] = pred_ub[dim_idx]
+                    vertices.extend([v_lo, v_hi])
+            else:
+                vertices = []
+                for v_idx in range(n_vertices):
+                    vertex = np.zeros(n_pred)
+                    for dim_idx in range(n_pred):
+                        if (v_idx >> dim_idx) & 1:
+                            vertex[dim_idx] = pred_ub[dim_idx]
+                        else:
+                            vertex[dim_idx] = pred_lb[dim_idx]
+                    vertices.append(vertex)
+
+        # For each vertex, simulate LIF dynamics and collect spike patterns
+        spike_patterns = {}  # pattern_key -> (spike_train, vertex_indices)
+
+        for v_idx, alpha in enumerate(vertices):
+            membrane = np.zeros(self.num_neurons)
+            spike_train = []
+
+            for t in range(self.num_timesteps):
+                star_t = self.get_star_at_time(t)
+                if star_t is None:
+                    current = np.zeros(self.num_neurons)
+                else:
+                    # Evaluate concrete current: x = V[:, 0] + V[:, 1:] @ alpha
+                    star_n_pred = star_t.V.shape[1] - 1
+                    if star_n_pred == n_pred and n_pred > 0:
+                        current = star_t.V[:, 0].astype(np.float64) + \
+                                  star_t.V[:, 1:].astype(np.float64) @ alpha
+                    else:
+                        # Constant star (e.g., bias-only at t>0 for FTF)
+                        current = star_t.V[:, 0].astype(np.float64)
+
+                # LIF dynamics: membrane update, spike, reset
+                membrane = beta * membrane + current
+                spikes = (membrane >= threshold).astype(np.float64)
+                membrane = membrane - spikes * threshold  # subtract reset
+
+                spike_train.append(spikes.copy())
+
+            # Hash the spike pattern for grouping
+            pattern_key = tuple(tuple(s) for s in spike_train)
+            if pattern_key not in spike_patterns:
+                spike_patterns[pattern_key] = []
+            spike_patterns[pattern_key].append(v_idx)
+
+        # Create case stars for each unique spike pattern
+        for pattern_key in spike_patterns:
+            for t in range(self.num_timesteps):
+                spikes_t = np.array(pattern_key[t])
+
+                # Create spike Star: constant spike values, no variation with alpha
+                V_spike = np.zeros((self.num_neurons, n_pred + 1), dtype=np.float64)
+                V_spike[:, 0] = spikes_t  # Center = spike values
+                # Generators = 0 (spikes are constant within this region)
+
+                spike_star = Star(
+                    V=V_spike,
+                    C=input_star_ref.C.copy(),
+                    d=input_star_ref.d.copy(),
+                    pred_lb=input_star_ref.pred_lb.copy() if input_star_ref.pred_lb is not None else np.array([]),
+                    pred_ub=input_star_ref.pred_ub.copy() if input_star_ref.pred_ub is not None else np.array([]),
+                )
+
+                output_tzono.add_case_at_time(t, spike_star)
 
         return output_tzono
 
@@ -935,17 +1052,21 @@ class TemporalZono(Zono):
         """
         membrane_train = []
 
-        # For first-to-fire, track which neurons have already spiked
-        # We can't do this symbolically for arbitrary case splitting,
-        # so we'll compute membrane WITHOUT reset and let spike pattern
-        # computation handle first-to-fire logic
+        # We compute membrane WITHOUT reset (no-reset over-approximation).
+        # This is sound for BOTH encoding schemes:
         #
-        # NOTE: This is a known limitation - the membrane potential
-        # will grow unbounded, but spike detection uses first-to-fire
-        # semantics (spike only once) which partially mitigates this.
+        # First-to-fire: Each neuron spikes at most once, so we track
+        # which have fired and don't let them spike again. The no-reset
+        # membrane over-approximates the actual membrane (U_no_reset >= U_actual).
         #
-        # TODO: For proper symbolic LIF with reset, we need to track
-        # spike regions and apply piecewise expressions
+        # Rate-coding: Neurons can fire multiple times with membrane reset.
+        # The no-reset membrane is a conservative over-approximation since
+        # U_no_reset >= U_actual always holds (reset only decreases membrane).
+        # Concrete vertex evaluation (in _compute_spike_pattern_train) applies
+        # proper LIF reset and allows multi-spike, providing tighter bounds.
+        #
+        # For proper symbolic LIF with reset, we would need to track
+        # spike regions and apply piecewise expressions.
 
         for t in range(self.num_timesteps):
             input_star_t = self.get_star_at_time(t)
@@ -1441,6 +1562,12 @@ class TemporalZono(Zono):
                 for case_star in all_cases[1:]:
                     accumulated_star = accumulated_star.minkowski_sum(case_star)
 
+                # Rate-coding normalization: spike_count / T
+                if self.encoding_scheme == "rate-coding":
+                    dim = accumulated_star.dim
+                    scale_matrix = np.eye(dim) / self.num_timesteps
+                    accumulated_star = accumulated_star.affine_map(scale_matrix)
+
                 return accumulated_star
             else:
                 # This is from Linear layer - need to accumulate across timesteps
@@ -1455,7 +1582,12 @@ class TemporalZono(Zono):
                 cases_t0 = self.get_cases_at_time(0)
                 if len(cases_t0) == 1:
                     # Single case - return it directly
-                    return cases_t0[0]
+                    result = cases_t0[0]
+                    if self.encoding_scheme == "rate-coding":
+                        dim = result.dim
+                        scale_matrix = np.eye(dim) / self.num_timesteps
+                        result = result.affine_map(scale_matrix)
+                    return result
                 elif len(cases_t0) > 1:
                     # Multiple cases - compute bounds covering all cases
                     # Since each case has V[:, 1:] = 0 (constant), we just need
@@ -1497,6 +1629,11 @@ class TemporalZono(Zono):
                         pred_ub=np.ones(dim),
                     )
 
+                    # Rate-coding normalization: spike_count / T
+                    if self.encoding_scheme == "rate-coding":
+                        scale_matrix = np.eye(dim) / self.num_timesteps
+                        bbox_star = bbox_star.affine_map(scale_matrix)
+
                     print(
                         f"  Combined {len(cases_t0)} cases into bounding box: "
                         f"bounds [{mins.min():.4f}, {maxs.max():.4f}]"
@@ -1516,6 +1653,13 @@ class TemporalZono(Zono):
         # Accumulate via Minkowski sum
         for star in valid_stars[1:]:
             accumulated_star = accumulated_star.minkowski_sum(star)
+
+        # For rate-coding: normalize spike count by number of timesteps
+        # Output = spike_count / T, matching the standard rate-coding readout
+        if self.encoding_scheme == "rate-coding":
+            dim = accumulated_star.dim
+            scale_matrix = np.eye(dim) / self.num_timesteps
+            accumulated_star = accumulated_star.affine_map(scale_matrix)
 
         return accumulated_star
 

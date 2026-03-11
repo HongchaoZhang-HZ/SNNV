@@ -647,13 +647,16 @@ class DecompositionEngine:
             "Time dimension must be consistent across all layers",
             f"Encoding scheme: {self.encoding_scheme}",
             f"Time steps: {self.time_steps}",
-            "First-to-fire constraint: each neuron can spike at most once"
-            if self.encoding_scheme == "first-to-fire"
-            else None,
         ]
-        computation_graph["constraints"] = [
-            c for c in computation_graph["constraints"] if c is not None
-        ]
+        if self.encoding_scheme == "first-to-fire":
+            computation_graph["constraints"].append(
+                "First-to-fire constraint: each neuron can spike at most once"
+            )
+        elif self.encoding_scheme == "rate-coding":
+            computation_graph["constraints"].extend([
+                "Rate-coding: neurons can fire multiple times (membrane resets after spike)",
+                f"Output = spike_count / {self.time_steps} (rate normalization)",
+            ])
 
         return computation_graph
 
@@ -882,6 +885,7 @@ class DecompositionEngine:
             num_neurons=input_dim,
             is_symbolic=input_star.is_symbolic,
             layer_type="input",
+            encoding_scheme=encoding_scheme,
         )
 
         if encoding_scheme == "first-to-fire":
