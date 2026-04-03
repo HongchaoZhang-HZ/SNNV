@@ -96,6 +96,10 @@ uv run python examples/MNIST_examples/rate_scnn_star_rep.py
 
 # Symbolic verification for rate-coding MLP
 uv run python examples/MNIST_examples/rate_mlp_symbolic_verification.py
+
+# Triangle relaxation validation (MLP and CNN)
+uv run python examples/MNIST_examples/relaxation_mlp_validation.py
+uv run python examples/MNIST_examples/relaxation_cnn_validation.py
 ```
 
 ## Project Structure
@@ -141,6 +145,21 @@ examples/
     snn_classifier_mnist_rate.py        # Train ConvSNN (rate-coding)
     rate_scnn_star_rep.py               # Numeric reachability (rate CNN)
     rate_mlp_symbolic_verification.py   # Symbolic verification (rate MLP)
+    relaxation_mlp_validation.py        # Triangle relaxation validation (MLP)
+    relaxation_cnn_validation.py        # Triangle relaxation validation (CNN)
+
+experiments/                   # Symbolic approximation validation suite
+  run_all.py                   #   Driver: uv run python experiments/run_all.py --exp 2
+  utils_experiment.py          #   Shared utilities and triangle LP builder
+  exp1_baseline_characterization.py
+  exp2_triangle_relaxation.py  #   Core validation: soundness + tightness
+  exp3_at_most_once.py
+  exp4_gap_decomposition.py
+  exp5_scalability.py
+
+docs/
+  symbolic_approximation_design.md  # Full design: primal-dual LIF relaxation
+  algorithms.md                     # Verification algorithm reference
 
 tests/                         # 242 passing tests (pytest)
 ```
@@ -157,6 +176,40 @@ tests/                         # 242 passing tests (pytest)
 | **TemporalStar / TemporalZono** | Temporal extensions carrying sets across T timesteps and N neurons |
 | **FTFStarRep** | Enumerates first-to-fire spike time combinations, propagates star sets through MLP layers |
 | **FTFStarRepCNN** | Same approach extended to convolutional architectures |
+
+## Triangle Relaxation (Symbolic Approximation)
+
+SNNV includes a polynomial-time sound over-approximation based on convex relaxation of the LIF spike function. Instead of enumerating all spike patterns (exponential), it replaces binary spike decisions `s in {0,1}` with continuous variables `sigma in [0,1]` subject to triangle (convex hull) constraints, then solves an LP for certified output bounds.
+
+See **[docs/symbolic_approximation_design.md](docs/symbolic_approximation_design.md)** for the full design.
+
+### Validation results on MNIST
+
+**Rate MLP (784->64 LIF->10, T=10):**
+
+| eps | Patterns | Ambiguous | Exact Width | Dual Width | Ratio | Sound | Certified |
+|-----|----------|-----------|-------------|------------|-------|-------|-----------|
+| 0.05 | 7 | 59 | 0.053 | 0.57 | 10.7x | YES | YES |
+| 0.20 | 14 | 60 | 0.050 | 0.62 | 12.4x | YES | YES |
+| 0.50 | 26 | 60 | 0.124 | 0.70 | 5.7x | YES | YES |
+| 1.00 | 32 | 91 | 0.272 | 1.32 | 4.8x | YES | YES |
+
+**Rate CNN (Conv(1->4,5x5,s=2)->LIF(576)->FC->10, T=10):**
+
+| eps | Patterns | Ambiguous | Exact Width | Dual Width | Ratio | Sound |
+|-----|----------|-----------|-------------|------------|-------|-------|
+| 0.05 | 21 | 4589 | 0.038 | 37.4 | 980x | YES |
+| 0.20 | 32 | 4599 | 0.139 | 37.4 | 269x | YES |
+| 0.50 | 32 | 4642 | 0.263 | 37.7 | 144x | YES |
+| 1.00 | 32 | 4687 | 0.558 | 38.1 | 68x | YES |
+
+The relaxation is **sound at all perturbation magnitudes** on both architectures. MLP bounds are 5-12x loose (usable for certification). CNN bounds are 68-980x loose due to high ambiguity (79% of neurons); this motivates the hybrid case-split approach (split top-K ambiguous neurons, relax the rest).
+
+```bash
+# Run the validation experiments
+uv run python examples/MNIST_examples/relaxation_mlp_validation.py
+uv run python examples/MNIST_examples/relaxation_cnn_validation.py
+```
 
 ## How Verification Works
 
