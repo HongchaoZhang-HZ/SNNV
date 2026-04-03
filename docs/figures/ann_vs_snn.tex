@@ -1,0 +1,558 @@
+% ANN vs SNN: Operational Differences — TikZ Figure
+% Layout: ANN explanations on top, NNs head-to-head in center, SNN explanations below.
+% Compile with: pdflatex ann_vs_snn.tex
+\documentclass[border=5pt]{standalone}
+\usepackage{lmodern}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta, calc, decorations.pathreplacing,
+  positioning, shapes.geometric, backgrounds, fit
+}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+% ── Colors ──────────────────────────────────────────────────────────────────
+\definecolor{annblue}{HTML}{4682B4}
+\definecolor{annfill}{HTML}{B0C4DE}
+\definecolor{anndeep}{HTML}{4169E1}
+\definecolor{annbg}{HTML}{F0F4FA}
+\definecolor{snnorg}{HTML}{CC5500}
+\definecolor{snnfill}{HTML}{FFE0A0}
+\definecolor{snnamber}{HTML}{FFBF00}
+\definecolor{snnbg}{HTML}{FFF8F0}
+\definecolor{thresh}{HTML}{E04000}
+\definecolor{connline}{HTML}{CCCCCC}
+\definecolor{dimgray}{HTML}{E8E8E8}
+\definecolor{midgray}{HTML}{999999}
+\definecolor{dg}{HTML}{333333}
+\definecolor{diffbg}{HTML}{FFFDE8}
+
+% ── Styles ──────────────────────────────────────────────────────────────────
+\tikzset{
+  annnode/.style={circle, draw=annblue, fill=annfill, line width=0.6pt,
+    minimum size=12pt, inner sep=0pt, font=\sffamily\fontsize{5}{5}\selectfont},
+  anndim/.style={circle, draw=connline, fill=dimgray, line width=0.6pt,
+    minimum size=12pt, inner sep=0pt,
+    font=\sffamily\fontsize{5}{5}\selectfont\color{midgray}},
+  annwin/.style={circle, draw=anndeep, fill=anndeep!25, line width=1pt,
+    minimum size=12pt, inner sep=0pt, font=\sffamily\fontsize{5}{5}\selectfont},
+  snnnode/.style={circle, draw=snnorg, fill=snnfill, line width=0.6pt,
+    minimum size=12pt, inner sep=0pt, font=\sffamily\fontsize{5}{5}\selectfont},
+  snndim/.style={circle, draw=snnorg!40, fill=snnfill!40, line width=0.6pt,
+    minimum size=12pt, inner sep=0pt,
+    font=\sffamily\fontsize{5}{5}\selectfont\color{midgray}},
+  snnwin/.style={circle, draw=snnorg, fill=snnorg!30, line width=1pt,
+    minimum size=12pt, inner sep=0pt, font=\sffamily\fontsize{5}{5}\selectfont},
+  panel/.style={draw=snnorg, fill=snnbg, rounded corners=2pt, line width=0.6pt},
+  apanel/.style={draw=annblue, fill=annbg, rounded corners=2pt, line width=0.6pt},
+  conn/.style={-{Stealth[length=3pt]}, line width=0.6pt, dg},
+  dashconn/.style={-{Stealth[length=2.5pt]}, dashed, line width=0.45pt, midgray},
+  wlabel/.style={fill=white, draw=midgray, rounded corners=1.5pt, line width=0.4pt,
+    inner sep=1.5pt, font=\sffamily\bfseries\fontsize{5}{5}\selectfont},
+  sl/.style={font=\sffamily\fontsize{5.5}{5.5}\selectfont},
+  tl/.style={font=\sffamily\fontsize{4.5}{4.5}\selectfont},
+  diffbox/.style={draw=midgray, fill=diffbg, rounded corners=2pt,
+    line width=0.4pt, inner sep=2.5pt,
+    font=\sffamily\fontsize{5.5}{6}\selectfont, align=center},
+}
+
+% Shared horizontal positions
+\newcommand{\Xinput}{0.85}
+\newcommand{\Xilayer}{2.8}
+\newcommand{\Xwone}{4.2}
+\newcommand{\Xhlayer}{5.6}
+\newcommand{\Xwtwo}{7.0}
+\newcommand{\Xolayer}{8.4}
+\newcommand{\Xbar}{10.0}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+% ════════════════════════════════════════════════════════════════════════════
+%  TITLE
+% ════════════════════════════════════════════════════════════════════════════
+\node[font=\sffamily\bfseries\fontsize{10}{10}\selectfont]
+  at (5.5, 14.2) {ANN vs.\ SNN: Operational Differences};
+
+
+% ════════════════════════════════════════════════════════════════════════════
+%  ANN EXPLANATION PANELS (compact, just above network)
+% ════════════════════════════════════════════════════════════════════════════
+\node[font=\sffamily\bfseries\fontsize{7}{7}\selectfont, annblue,
+      anchor=west] at (0, 13.8) {Artificial Neural Network (ANN)};
+
+% ── ReLU panel ───────────────────────────────────────────────────────
+\draw[apanel] (\Xhlayer-1.0, 12.5) rectangle (\Xhlayer+1.0, 13.55);
+\node[sl, annblue, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont]
+  at (\Xhlayer, 13.4) {Activation: ReLU};
+% ReLU plot
+\draw[-{Stealth[length=1.5pt]}, line width=0.3pt, midgray]
+  (\Xhlayer-0.7, 12.95) -- (\Xhlayer+0.8, 12.95);
+\draw[-{Stealth[length=1.5pt]}, line width=0.3pt, midgray]
+  (\Xhlayer, 12.65) -- (\Xhlayer, 13.3);
+\draw[annblue, line width=1pt]
+  (\Xhlayer-0.6, 12.95) -- (\Xhlayer, 12.95) -- (\Xhlayer+0.65, 13.25);
+\node[tl, annblue, anchor=north] at (\Xhlayer, 12.48) {%
+  $y = \max(0, x)$};
+
+% ── Softmax panel ────────────────────────────────────────────────────
+\draw[apanel] (\Xolayer-0.7, 12.5) rectangle (\Xbar+0.3, 13.55);
+\node[sl, annblue, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont]
+  at (9.1, 13.4) {Output: Softmax};
+\node[sl, annblue, anchor=north, text width=2cm, align=center] at (9.1, 13.25) {%
+  $\hat{y}_c = \frac{e^{z_c}}{\sum_{j} e^{z_j}}$};
+
+% Dashed arrows from panels to network
+\draw[dashconn, annblue!50] (\Xhlayer, 12.5) -- (\Xhlayer, 12.15);
+\draw[dashconn, annblue!50] (9.1, 12.5) -- (\Xbar, 12.0);
+
+
+% ════════════════════════════════════════════════════════════════════════════
+%  ANN ROW  (y center ≈ 11.0)
+% ════════════════════════════════════════════════════════════════════════════
+
+% ── Input image (real MNIST digit 7) ─────────────────────────────────
+\node[inner sep=0pt] at (\Xinput, 11.05)
+  {\includegraphics[width=1.1cm]{mnist7.png}};
+\node[sl, below] at (\Xinput, 10.42) {Input $\mathbf{x}$};
+
+% ── Flatten arrow ────────────────────────────────────────────────────
+\draw[conn] (1.5, 11.05) -- (2.15, 11.05);
+\node[tl, above, midgray] at (1.82, 11.1) {\textit{flatten}};
+
+% ── Input layer (5 nodes) ───────────────────────────────────────────
+\foreach \i/\v/\yy in {1/.73/12.0, 2/.12/11.5, 4/.91/10.5, 5/.44/10.0} {
+  \node[annnode] (ai\i) at (\Xilayer, \yy) {\textbf{\v}};
+}
+\node[midgray, font=\bfseries\fontsize{6}{6}\selectfont]
+  at (\Xilayer, 11.05) {$\vdots$};
+
+% ── Hidden layer (5 nodes) ──────────────────────────────────────────
+\node[annnode]  (ah1) at (\Xhlayer, 12.0)  {\textbf{1.24}};
+\node[anndim]   (ah2) at (\Xhlayer, 11.5)  {\textbf{0.00}};
+\node[midgray, font=\bfseries\fontsize{6}{6}\selectfont]
+  at (\Xhlayer, 11.05) {$\vdots$};
+\node[annnode]  (ah4) at (\Xhlayer, 10.5)  {\textbf{0.87}};
+\node[anndim]   (ah5) at (\Xhlayer, 10.0)  {\textbf{0.00}};
+
+% Connections 1
+\foreach \i in {1,2,4,5} {
+  \foreach \j in {1,2,4,5} {
+    \draw[connline, line width=0.25pt] (ai\i) -- (ah\j);
+  }
+}
+\node[wlabel] at (\Xwone, 11.05) {$\mathbf{W}_1, \mathbf{b}_1$};
+
+% ReLU mini-badge
+\node[tl, annblue, font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont,
+      fill=annbg, draw=annblue!40, rounded corners=1pt, inner sep=1.5pt]
+  at (\Xhlayer+0.55, 9.85) {ReLU};
+
+% ── Output layer ────────────────────────────────────────────────────
+\node[annnode] (ao1) at (\Xolayer, 11.7) {\textbf{.03}};
+\node[annwin]  (ao2) at (\Xolayer, 11.05) {\textbf{.91}};
+\node[annnode] (ao3) at (\Xolayer, 10.4) {\textbf{.06}};
+
+\foreach \i in {1,2,4,5} {
+  \foreach \j in {1,2,3} {
+    \draw[connline, line width=0.25pt] (ah\i) -- (ao\j);
+  }
+}
+\node[wlabel] at (\Xwtwo, 11.05) {$\mathbf{W}_2, \mathbf{b}_2$};
+
+% ── Output bar chart ────────────────────────────────────────────────
+\draw[conn] (8.98, 11.05) -- (9.35, 11.05);
+\fill[annfill]  (9.4, 11.64) rectangle (9.48, 11.76);
+\fill[anndeep]  (9.4, 10.99) rectangle (10.8, 11.11);
+\fill[annfill]  (9.4, 10.34) rectangle (9.52, 10.46);
+\draw[midgray, line width=0.3pt] (9.4, 11.64) rectangle (9.48, 11.76);
+\draw[anndeep, line width=0.3pt] (9.4, 10.99) rectangle (10.8, 11.11);
+\draw[midgray, line width=0.3pt] (9.4, 10.34) rectangle (9.52, 10.46);
+\node[tl, right] at (9.05, 11.7) {$c_0$};
+\node[tl, right] at (9.05, 11.05) {$c_7$};
+\node[tl, right] at (9.05, 10.4) {$c_9$};
+\node[tl, anndeep, font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont,
+      right] at (10.85, 11.05) {\textbf{0.91}};
+
+
+% ════════════════════════════════════════════════════════════════════════════
+%  DIFFERENCE CALLOUTS (between rows, larger font)
+% ════════════════════════════════════════════════════════════════════════════
+\draw[dashed, midgray, line width=0.5pt] (0, 9.0) -- (11.3, 9.0);
+
+\node[diffbox] at (\Xinput, 9.0) {%
+  \color{annblue}Static input\\[-1pt]
+  \color{midgray}vs\\[-1pt]
+  \color{snnorg}Spike encoding};
+
+\node[diffbox] at (\Xilayer, 9.0) {%
+  \color{annblue}Continuous $\in\mathbb{R}$\\[-1pt]
+  \color{midgray}vs\\[-1pt]
+  \color{snnorg}Binary $\in\{0,1\}^T$};
+
+\node[diffbox] at (\Xhlayer, 9.0) {%
+  \color{annblue}ReLU\\[-1pt]
+  \color{midgray}vs\\[-1pt]
+  \color{snnorg}LIF neuron};
+
+\node[diffbox] at (\Xolayer+0.8, 9.0) {%
+  \color{annblue}Softmax\\[-1pt]
+  \color{midgray}vs\\[-1pt]
+  \color{snnorg}Spike decoding};
+
+
+% ════════════════════════════════════════════════════════════════════════════
+%  SNN ROW  (y center ≈ 6.5)
+% ════════════════════════════════════════════════════════════════════════════
+\node[font=\sffamily\bfseries\fontsize{7}{7}\selectfont, snnorg,
+      anchor=west] at (0, 8.3) {Spiking Neural Network (SNN)};
+
+% ── Input image (same MNIST digit 7) ────────────────────────────────
+\node[inner sep=0pt] at (\Xinput, 6.5)
+  {\includegraphics[width=1.1cm]{mnist7.png}};
+\node[sl, below] at (\Xinput, 5.87) {Input $\mathbf{x}$};
+
+% ── Encode arrow ────────────────────────────────────────────────────
+\draw[conn, snnorg] (1.5, 6.5) -- (2.15, 6.5);
+\node[tl, above, snnorg] at (1.82, 6.55) {\textit{encode}};
+
+% ── Input layer (5 nodes, clean — no spike ticks) ───────────────────
+\foreach \i/\yy in {1/7.45, 2/6.95, 4/5.95, 5/5.45} {
+  \node[snnnode] (si\i) at (\Xilayer, \yy) {};
+}
+\node[snnorg, font=\bfseries\fontsize{6}{6}\selectfont]
+  at (\Xilayer, 6.5) {$\vdots$};
+
+% ── Hidden layer (5 nodes) ──────────────────────────────────────────
+\node[snnnode] (sh1) at (\Xhlayer, 7.45)  {};
+\node[snndim]  (sh2) at (\Xhlayer, 6.95)  {};
+\node[snnorg, font=\bfseries\fontsize{6}{6}\selectfont]
+  at (\Xhlayer, 6.5) {$\vdots$};
+\node[snnnode] (sh4) at (\Xhlayer, 5.95)  {};
+\node[snndim]  (sh5) at (\Xhlayer, 5.45)  {};
+
+% Connections 1
+\foreach \i in {1,2,4,5} {
+  \foreach \j in {1,2,4,5} {
+    \draw[connline, line width=0.25pt] (si\i) -- (sh\j);
+  }
+}
+\node[wlabel, text=snnorg] at (\Xwone, 6.5) {$\mathbf{W}_1, \mathbf{b}_1$};
+
+% LIF mini-badge (at ReLU's position)
+\node[tl, snnorg, font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont,
+      fill=snnbg, draw=snnorg!40, rounded corners=1pt, inner sep=1.5pt]
+  at (\Xhlayer+0.55, 5.3) {LIF};
+
+% ── Output layer ────────────────────────────────────────────────────
+\node[snnnode] (so1) at (\Xolayer, 7.15) {};
+\node[snnwin]  (so2) at (\Xolayer, 6.5) {};
+\node[snnnode] (so3) at (\Xolayer, 5.85) {};
+
+\foreach \i in {1,2,4,5} {
+  \foreach \j in {1,2,3} {
+    \draw[connline, line width=0.25pt] (sh\i) -- (so\j);
+  }
+}
+\node[wlabel, text=snnorg] at (\Xwtwo, 6.5) {$\mathbf{W}_2, \mathbf{b}_2$};
+
+% ── Output bar + decode label (arrow before class labels) ──────────
+\draw[conn, snnorg] (8.55, 6.5) -- (8.82, 6.5);
+\node[tl, snnorg, above] at (8.68, 6.55) {\textit{decode}};
+
+\fill[snnamber!40] (9.3, 7.09) rectangle (9.38, 7.21);
+\fill[snnorg]      (9.3, 6.44) rectangle (10.55, 6.56);
+\fill[snnamber!40] (9.3, 5.79) rectangle (9.43, 5.91);
+\draw[snnorg!50, line width=0.3pt] (9.3, 7.09) rectangle (9.38, 7.21);
+\draw[snnorg, line width=0.3pt]    (9.3, 6.44) rectangle (10.55, 6.56);
+\draw[snnorg!50, line width=0.3pt] (9.3, 5.79) rectangle (9.43, 5.91);
+\node[tl, right] at (9.12, 7.15) {$c_0$};
+\node[tl, right] at (9.12, 6.5) {$c_7$};
+\node[tl, right] at (9.12, 5.85) {$c_9$};
+\node[tl, snnorg, font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont,
+      right] at (10.6, 6.5) {\textbf{0.89}};
+% Decode annotation (compact)
+\node[tl, snnorg!80, anchor=north, text width=1.8cm, align=center]
+  at (9.9, 5.65) {%
+  FTF: $\arg\!\min_c t_c$\\
+  Rate: $\frac{1}{T}\!\sum_t s_c[t]$};
+
+
+% ════════════════════════════════════════════════════════════════════════════
+%  SNN EXPLANATION PANELS (below SNN row)
+%  Flow: [Encoding (FTF / Rate)] → [LIF Dynamics] → [Output Spikes + W^eff]
+% ════════════════════════════════════════════════════════════════════════════
+
+% ── Panel 1: Encoding (FTF top, Rate bottom, horizontal) ────────────
+\draw[panel] (0.1, 0.5) rectangle (4.2, 4.7);
+\node[sl, snnorg, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont]
+  at (2.15, 4.5) {Encoding};
+
+% Horizontal divider
+\draw[midgray, dashed, line width=0.3pt] (0.2, 2.55) -- (4.1, 2.55);
+
+% ══ Top half: First-to-Fire ══════════════════════════════════════════
+\node[sl, snnorg, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont,
+      anchor=west] at (0.2, 4.2) {First-to-Fire};
+
+% Left: value vector (4 cells, shifted down to clear FTF label)
+\foreach \i/\v/\shade in {0/.9/90, 1/.7/70, 2/.3/30, 3/.1/10} {
+  \pgfmathsetmacro{\yc}{3.75 - \i*0.32}
+  \fill[snnorg!\shade!white, draw=snnorg!60, line width=0.2pt]
+    (0.3, \yc) rectangle ++(0.5, 0.27);
+  \node[tl, font=\sffamily\fontsize{4}{4}\selectfont] at (0.55, {\yc+0.135}) {\v};
+}
+\node[tl, midgray, anchor=north] at (0.55, 2.6) {$\mathbf{x}$};
+
+% Arrow
+\draw[conn, snnorg!60, line width=0.4pt] (0.9, 3.2) -- (1.15, 3.2);
+
+% Right: horizontal firing raster
+\draw[-{Stealth[length=1.2pt]}, line width=0.25pt, dg] (1.2, 2.7) -- (4.0, 2.7);
+\node[tl, midgray] at (1.15, 2.62) {$t$};
+% Neuron rows
+\foreach \yc in {3.9, 3.55, 3.15, 2.85} {
+  \draw[connline, line width=0.15pt] (1.2, \yc) -- (3.9, \yc);
+}
+% Time ticks
+\foreach \t/\tx in {1/1.4, 2/1.85, 3/2.3, 4/2.75, 5/3.2, 6/3.65} {
+  \node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, midgray] at (\tx, 2.62) {\t};
+}
+% Spike dots: larger → earlier (one per neuron)
+\fill[snnorg] (1.4, 3.9) circle (1.8pt);   % n1 x=.9 → t=1
+\fill[snnorg] (1.85, 3.55) circle (1.8pt);  % n2 x=.7 → t=2
+\fill[snnorg] (3.2, 3.15) circle (1.8pt);   % n3 x=.3 → t=5
+\fill[snnorg] (3.65, 2.85) circle (1.8pt);  % n4 x=.1 → t=6
+% X for forbidden second spike
+\draw[midgray!50, line width=0.4pt]
+  (2.3, 3.9) +(-0.05,-0.05) -- +(0.05,0.05)
+  (2.3, 3.9) +(-0.05,0.05) -- +(0.05,-0.05);
+
+\node[tl, midgray, anchor=west] at (1.2, 4.1) {larger $x$ $\Rightarrow$ earlier spike};
+
+% ══ Bottom half: Rate-Based ══════════════════════════════════════════
+\node[sl, snnorg, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont,
+      anchor=west] at (0.2, 2.35) {Rate-Based};
+
+% Left: value vector (shifted down to clear Rate-Based label)
+\foreach \i/\v/\shade in {0/.9/90, 1/.7/70, 2/.3/30, 3/.1/10} {
+  \pgfmathsetmacro{\yc}{1.9 - \i*0.32}
+  \fill[snnorg!\shade!white, draw=snnorg!60, line width=0.2pt]
+    (0.3, \yc) rectangle ++(0.5, 0.27);
+  \node[tl, font=\sffamily\fontsize{4}{4}\selectfont] at (0.55, {\yc+0.135}) {\v};
+}
+\node[tl, midgray, anchor=north] at (0.55, 0.72) {$\mathbf{x}$};
+
+% Arrow
+\draw[conn, snnorg!60, line width=0.4pt] (0.9, 1.35) -- (1.15, 1.35);
+
+% Right: horizontal multi-spike raster
+\draw[-{Stealth[length=1.2pt]}, line width=0.25pt, dg] (1.2, 0.82) -- (4.0, 0.82);
+\node[tl, midgray] at (1.15, 0.75) {$t$};
+\foreach \yc in {2.05, 1.7, 1.3, 1.0} {
+  \draw[connline, line width=0.15pt] (1.2, \yc) -- (3.9, \yc);
+}
+\foreach \t/\tx in {1/1.4, 2/1.85, 3/2.3, 4/2.75, 5/3.2, 6/3.65} {
+  \node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, midgray] at (\tx, 0.75) {\t};
+}
+% n1 (x=.9): t=1,2,3,5
+\fill[snnorg] (1.4, 2.05) circle (1.8pt);
+\fill[snnorg] (1.85, 2.05) circle (1.8pt);
+\fill[snnorg] (2.3, 2.05) circle (1.8pt);
+\fill[snnorg] (3.2, 2.05) circle (1.8pt);
+% n2 (x=.7): t=1,3,5
+\fill[snnorg] (1.4, 1.7) circle (1.8pt);
+\fill[snnorg] (2.3, 1.7) circle (1.8pt);
+\fill[snnorg] (3.2, 1.7) circle (1.8pt);
+% n3 (x=.3): t=3
+\fill[snnorg] (2.3, 1.3) circle (1.8pt);
+% n4 (x=.1): no spikes
+
+\node[tl, midgray, anchor=west] at (1.2, 2.25) {larger $x$ $\Rightarrow$ more spikes};
+
+% Dashed arrow to SNN encode
+\draw[dashconn, snnorg!60] (2.15, 4.75) -- (\Xinput, 5.82);
+
+% ── Flow arrow: Encoding → LIF ──────────────────────────────────────
+\draw[conn, snnorg!70] (4.3, 2.6) -- (4.6, 2.6);
+
+
+% ── Panel 2: LIF Neuron Dynamics ─────────────────────────────────────
+\draw[panel, line width=0.8pt] (4.7, 0.5) rectangle (8.2, 4.7);
+\node[sl, snnorg, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont,
+      anchor=north west] at (4.8, 4.6) {LIF Neuron Dynamics};
+
+% Axes
+\draw[-{Stealth[length=2pt]}, line width=0.4pt, dg]
+  (4.95, 0.85) -- (7.95, 0.85);
+\draw[-{Stealth[length=2pt]}, line width=0.4pt, dg]
+  (4.95, 0.85) -- (4.95, 4.35);
+\node[tl, below] at (5.05, 0.75) {$t$};
+\node[tl, left]  at (4.85, 4.25) {$V$};
+
+% Threshold line
+\draw[thresh, dashed, line width=0.6pt] (4.95, 3.5) -- (7.95, 3.5);
+\node[tl, thresh, anchor=west,
+      font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont]
+  at (8.0, 3.5) {$V_{\mathrm{th}}$};
+
+% Phase 1: Integration rise
+\draw[snnorg, line width=1pt]
+  (5.05, 0.9)
+  .. controls (5.25, 1.0) and (5.45, 1.2) ..
+  (5.6, 1.5)
+  .. controls (5.75, 1.8) and (5.9, 2.15) ..
+  (6.0, 2.5)
+  .. controls (6.08, 2.75) and (6.14, 3.1) ..
+  (6.18, 3.5);
+
+% Spike 1 marker
+\fill[snnorg] (6.18, 3.5) -- (6.11, 3.63) -- (6.25, 3.63) -- cycle;
+\draw[snnorg, line width=0.7pt] (6.18, 3.5) -- (6.18, 4.0);
+
+% Subtract reset
+\draw[snnorg, line width=1pt] (6.18, 3.5) -- (6.18, 1.55);
+\fill[snnorg] (6.18, 1.55) circle (1pt);
+
+% Reset annotation
+\draw[{Stealth[length=1.5pt]}-{Stealth[length=1.5pt]}, thresh, line width=0.4pt]
+  (5.98, 3.5) -- (5.98, 1.55);
+\node[tl, thresh, rotate=90, anchor=south] at (5.86, 2.52) {%
+  $\Delta V{=}V_{\mathrm{th}}$};
+
+% Residual label
+\draw[{Stealth[length=1.2pt]}-, midgray, line width=0.2pt]
+  (6.18, 1.55) -- (6.42, 1.28);
+\node[tl, midgray, anchor=west] at (6.44, 1.25) {residual};
+
+% Phase 2: Second integration + spike
+\draw[snnorg, line width=1pt]
+  (6.18, 1.55)
+  .. controls (6.35, 1.7) and (6.55, 1.95) ..
+  (6.7, 2.25)
+  .. controls (6.85, 2.55) and (6.95, 2.85) ..
+  (7.02, 3.1)
+  .. controls (7.06, 3.3) and (7.08, 3.42) ..
+  (7.1, 3.5);
+
+% Spike 2
+\fill[snnorg] (7.1, 3.5) -- (7.03, 3.63) -- (7.17, 3.63) -- cycle;
+\draw[snnorg, line width=0.7pt] (7.1, 3.5) -- (7.1, 4.0);
+\draw[snnorg, line width=1pt] (7.1, 3.5) -- (7.1, 1.6);
+\fill[snnorg] (7.1, 1.6) circle (1pt);
+
+% Phase 3: Sub-threshold decay
+\draw[snnorg, line width=1pt]
+  (7.1, 1.6)
+  .. controls (7.25, 1.75) and (7.4, 1.9) ..
+  (7.55, 2.05)
+  .. controls (7.65, 2.15) and (7.75, 2.2) ..
+  (7.85, 2.25);
+
+% Beta-decay label
+\draw[{Stealth[length=1.2pt]}-, midgray, line width=0.2pt]
+  (5.4, 1.28) -- (5.45, 1.55);
+\node[tl, midgray, anchor=east] at (5.35, 1.22) {$\beta$-decay};
+
+% Heaviside inset (top-right)
+\draw[midgray, line width=0.3pt, fill=white, rounded corners=1pt]
+  (7.15, 3.85) rectangle (8.05, 4.45);
+\draw[thresh, line width=0.7pt]
+  (7.25, 4.0) -- (7.55, 4.0) -- (7.55, 4.28) -- (7.9, 4.28);
+\draw[thresh, fill=white, line width=0.3pt] (7.55, 4.0) circle (0.8pt);
+\fill[thresh] (7.55, 4.28) circle (0.8pt);
+\node[tl, thresh, anchor=north] at (7.6, 3.85) {Heaviside};
+
+% Dashed arrow linking to SNN hidden layer
+\draw[dashconn, snnorg!60] (6.45, 4.75) -- (\Xhlayer, 5.4);
+
+% ── Flow arrow: LIF → Output Spikes ─────────────────────────────────
+\draw[conn, snnorg!70] (8.3, 2.6) -- (8.55, 2.6);
+
+
+% ── Panel 3: Output Spikes + Effective Weights ──────────────────────
+\draw[panel] (8.65, 0.5) rectangle (11.3, 4.7);
+\node[sl, snnorg, font=\sffamily\bfseries\fontsize{5.5}{5.5}\selectfont]
+  at (9.975, 4.5) {Output Spikes};
+
+% Horizontal spike raster: neurons (rows) × time (cols)
+\draw[-{Stealth[length=1.2pt]}, line width=0.25pt, dg]
+  (8.9, 2.7) -- (11.1, 2.7);
+\node[tl, midgray] at (8.85, 2.62) {$t$};
+
+% Neuron row labels
+\node[tl, midgray, anchor=east] at (8.88, 4.1) {$n_1$};
+\node[tl, midgray, anchor=east] at (8.88, 3.7) {$n_2$};
+\node[tl, midgray, anchor=east] at (8.88, 3.3) {$n_3$};
+\node[tl, midgray, anchor=east] at (8.88, 2.9) {$n_4$};
+
+% Neuron row lines
+\foreach \yc in {4.1, 3.7, 3.3, 2.9} {
+  \draw[connline, line width=0.15pt] (8.9, \yc) -- (11.0, \yc);
+}
+% Time ticks
+\foreach \t/\tx in {1/9.15, 2/9.5, 3/9.85, 4/10.2, 5/10.55, 6/10.9} {
+  \node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, midgray] at (\tx, 2.62) {\t};
+}
+
+% Spike dots
+\fill[snnorg] (9.5, 4.1) circle (1.8pt);    % n1 t=2
+\fill[snnorg] (10.55, 4.1) circle (1.8pt);   % n1 t=5
+\fill[snnorg] (9.15, 3.7) circle (1.8pt);    % n2 t=1
+\fill[snnorg] (9.85, 3.7) circle (1.8pt);    % n2 t=3
+\fill[snnorg] (10.55, 3.7) circle (1.8pt);   % n2 t=5
+\fill[snnorg] (10.2, 3.3) circle (1.8pt);    % n3 t=4
+% n4: silent
+
+% ── Effective weight hint below raster ──────────────────────────────
+\node[tl, snnorg, font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont,
+      anchor=west] at (8.75, 2.4) {Effective Weights};
+
+% Weight grid: 3 output rows × 4 input columns
+\foreach \r in {0,1,2} {
+  \foreach \c in {0,...,3} {
+    \pgfmathsetmacro{\cx}{9.1 + \c*0.45}
+    \pgfmathsetmacro{\cy}{2.0 - \r*0.35}
+    \ifnum\c<3
+      \fill[snnamber!60, draw=snnorg!50, line width=0.2pt]
+        (\cx, \cy) rectangle ++(0.38, 0.28);
+    \else
+      \fill[dimgray, draw=connline, line width=0.2pt]
+        (\cx, \cy) rectangle ++(0.38, 0.28);
+      \draw[midgray!60, line width=0.2pt]
+        (\cx, \cy) -- ++(0.38, 0.28);
+    \fi
+  }
+}
+% Column labels
+\node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, snnamber!80!black]
+  at ({9.1+0.19}, 2.35) {$n_1$};
+\node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, snnamber!80!black]
+  at ({9.1+0.45+0.19}, 2.35) {$n_2$};
+\node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, snnamber!80!black]
+  at ({9.1+0.9+0.19}, 2.35) {$n_3$};
+\node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, midgray]
+  at ({9.1+1.35+0.19}, 2.35) {$n_4$};
+
+% Legend
+\node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, snnamber!80!black,
+      anchor=west] at (8.8, 0.88) {active};
+\fill[snnamber!60, draw=snnorg!50, line width=0.2pt]
+  (9.3, 0.81) rectangle ++(0.22, 0.14);
+\node[font=\sffamily\fontsize{3.5}{3.5}\selectfont, midgray,
+      anchor=west] at (9.7, 0.88) {masked};
+\fill[dimgray, draw=connline, line width=0.2pt]
+  (10.2, 0.81) rectangle ++(0.22, 0.14);
+\draw[midgray!60, line width=0.15pt] (10.2, 0.81) -- ++(0.22, 0.14);
+
+% W^eff = W ⊙ s(t) — single combined equation
+\node[tl, snnorg!80, anchor=north] at (9.975, 0.7) {%
+  $\mathbf{W}^{\mathrm{eff}}\![t] = \mathbf{W} \odot \mathbf{s}(t)$};
+
+% Dashed arrow to SNN output
+\draw[dashconn, snnorg!60] (9.975, 4.75) -- (\Xolayer, 5.8);
+
+
+\end{tikzpicture}
+\end{document}

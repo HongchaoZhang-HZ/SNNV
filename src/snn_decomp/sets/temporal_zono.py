@@ -594,7 +594,15 @@ class TemporalZono(Zono):
             encoding_scheme=self.encoding_scheme,
         )
 
-        if symbolic:
+        # Check for relaxed mode
+        relaxed = layer_info.get("relaxed", False)
+
+        if relaxed:
+            # Triangle-relaxed LIF propagation (polynomial time)
+            return self._propagate_lif_relaxed(
+                layer_info, output_tzono, beta, threshold
+            )
+        elif symbolic:
             # Symbolic LIF propagation
             return self._propagate_lif_symbolic(
                 layer_info, output_tzono, beta, threshold
@@ -843,6 +851,216 @@ class TemporalZono(Zono):
             # Over-approximate: spike ∈ [0, 1] instead of spike ∈ {0, 1}
             # This loses precision but maintains soundness
             output_tzono.set_star_at_time(t, input_star_t)
+
+        return output_tzono
+
+    def _propagate_lif_relaxed(
+        self,
+        layer_info: dict,
+        output_tzono: "TemporalZono",
+        beta: float,
+        threshold: float,
+    ) -> "TemporalZono":
+        """
+        Triangle-relaxed LIF propagation via convex hull of Heaviside.
+
+        Replaces binary spike decisions with continuous sigma in [0,1]
+        subject to linear triangle constraints. Provides sound but potentially
+        loose over-approximation in polynomial time.
+
+        The convex hull of the Heaviside graph on [lb, ub] has 4 vertices:
+          (lb, 0), (theta, 0), (theta, 1), (ub, 1)
+        Upper facet: sigma <= (U_temp - lb) / (theta - lb)
+        Lower facet: sigma >= (U_temp - theta) / (ub - theta)
+
+        See docs/symbolic_approximation_design.md for full derivation.
+        """
+        from .star import Star
+        from scipy.optimize import linprog
+
+        encoding = layer_info.get("encoding_scheme", self.encoding_scheme)
+        N = self.num_neurons
+        T = self.num_timesteps
+
+        # Get representative input star for predicate space info
+        input_star_ref = None
+        for t in range(T):
+            input_star_ref = self.get_star_at_time(t)
+            if input_star_ref is not None:
+                break
+        if input_star_ref is None:
+            return output_tzono
+
+        n_pred = input_star_ref.V.shape[1] - 1
+        if n_pred == 0:
+            # No variation — fall through to numeric
+            return self._propagate_lif_numeric(
+                layer_info, output_tzono, beta, threshold
+            )
+
+        # Extract numeric center and generators for each neuron at each timestep
+        # For rate-coding: same current at every timestep, so U_nr[i,t] = I[i] * geom[t]
+        # For general case: use the Star at each timestep
+        c_I = np.zeros((N, T))  # center of input current per neuron per timestep
+        g_I = np.zeros((N, T, n_pred))  # generators
+
+        for t in range(T):
+            star_t = self.get_star_at_time(t)
+            if star_t is not None:
+                V = star_t.V
+                if hasattr(V[0, 0], 'subs'):
+                    # SymPy expressions — evaluate at center
+                    print("Warning: relaxed mode requires numeric Stars, falling back to numeric")
+                    return self._propagate_lif_numeric(
+                        layer_info, output_tzono, beta, threshold
+                    )
+                c_I[:, t] = V[:, 0].astype(float)
+                for j in range(min(n_pred, V.shape[1] - 1)):
+                    g_I[:, t, j] = V[:, j + 1].astype(float)
+
+        # Compute no-reset membrane via recurrence: U_nr[t] = beta * U_nr[t-1] + I[t]
+        c_U = np.zeros((N, T))
+        g_U = np.zeros((N, T, n_pred))
+        for t in range(T):
+            if t == 0:
+                c_U[:, t] = c_I[:, t]
+                g_U[:, t, :] = g_I[:, t, :]
+            else:
+                c_U[:, t] = beta * c_U[:, t - 1] + c_I[:, t]
+                g_U[:, t, :] = beta * g_U[:, t - 1, :] + g_I[:, t, :]
+
+        # Compute interval bounds on U_nr
+        abs_g = np.sum(np.abs(g_U), axis=2)  # (N, T)
+        lb_U = c_U - abs_g
+        ub_U = c_U + abs_g
+
+        # Conservative classification with max-reset correction
+        max_reset = np.zeros(T)
+        for t in range(1, T):
+            max_reset[t] = threshold * beta * (1 - beta**t) / (1 - beta)
+        lb_conservative = lb_U - max_reset[np.newaxis, :]
+
+        definitely_off = ub_U < threshold
+        definitely_on = lb_conservative >= threshold
+        ambiguous = ~definitely_off & ~definitely_on
+
+        n_off = int(definitely_off.sum())
+        n_on = int(definitely_on.sum())
+        n_amb = int(ambiguous.sum())
+
+        print(f"  Relaxed LIF: {n_off} off, {n_on} on, {n_amb} ambiguous "
+              f"({100*n_amb/(N*T):.1f}% ambiguous)")
+
+        # Build ambiguous index map
+        amb_list = []
+        amb_index = {}
+        for i in range(N):
+            for t in range(T):
+                if ambiguous[i, t]:
+                    amb_index[(i, t)] = len(amb_list)
+                    amb_list.append((i, t))
+
+        n_vars = n_pred + n_amb
+
+        # Build triangle relaxation constraints with temporal coupling
+        A_rows = []
+        b_vals = []
+
+        for j, (i, t) in enumerate(amb_list):
+            c_nr = float(c_U[i, t])
+            g_nr = g_U[i, t, :].copy()
+
+            # Account for definite-on resets (constant shift)
+            reset_sigma_coeffs = {}
+            for tau in range(t):
+                if (i, tau) in amb_index:
+                    reset_sigma_coeffs[amb_index[(i, tau)]] = threshold * beta**(t - tau)
+                elif definitely_on[i, tau]:
+                    c_nr -= threshold * beta**(t - tau)
+
+            alpha_range = np.sum(np.abs(g_nr))
+            sigma_range = sum(abs(c) for c in reset_sigma_coeffs.values())
+            lb_temp = c_nr - alpha_range - sigma_range
+            ub_temp = c_nr + alpha_range
+
+            # Upper facet: sigma <= (U_temp - lb) / (theta - lb)
+            upper_denom = threshold - lb_temp
+            if upper_denom > 1e-12:
+                row = np.zeros(n_vars)
+                row[:n_pred] = -g_nr
+                row[n_pred + j] = upper_denom
+                for sig_idx, coeff in reset_sigma_coeffs.items():
+                    row[n_pred + sig_idx] += coeff
+                A_rows.append(row)
+                b_vals.append(c_nr - lb_temp)
+
+            # Lower facet: sigma >= (U_temp - theta) / (ub - theta)
+            lower_denom = ub_temp - threshold
+            if lower_denom > 1e-12:
+                row = np.zeros(n_vars)
+                row[:n_pred] = g_nr
+                row[n_pred + j] = -lower_denom
+                for sig_idx, coeff in reset_sigma_coeffs.items():
+                    row[n_pred + sig_idx] -= coeff
+                A_rows.append(row)
+                b_vals.append(threshold - c_nr)
+
+        # At-most-once constraint for FTF encoding
+        if encoding == "first-to-fire":
+            for neuron_i in range(N):
+                sigma_indices = [j for j, (i, t) in enumerate(amb_list) if i == neuron_i]
+                if len(sigma_indices) > 1:
+                    row = np.zeros(n_vars)
+                    for idx in sigma_indices:
+                        row[n_pred + idx] = 1.0
+                    A_rows.append(row)
+                    b_vals.append(1.0)
+
+        A_ub = np.array(A_rows) if A_rows else np.zeros((0, n_vars))
+        b_ub = np.array(b_vals) if b_vals else np.zeros(0)
+        bounds = [tuple(input_star_ref.pred_lb[j:j+1].tolist()[0] if j < n_pred else 0.0
+                        for _ in [0])  # placeholder
+                  for j in range(n_vars)]
+        # Proper bounds
+        bounds = []
+        for j in range(n_pred):
+            bounds.append((float(input_star_ref.pred_lb[j]),
+                          float(input_star_ref.pred_ub[j])))
+        for j in range(n_amb):
+            bounds.append((0.0, 1.0))
+
+        # Create spike stars for output
+        # For each timestep, create a Star where the spike output depends on sigma
+        for t in range(T):
+            V_spike = np.zeros((N, n_vars + 1))
+
+            for i in range(N):
+                if definitely_off[i, t]:
+                    V_spike[i, 0] = 0.0  # constant 0
+                elif definitely_on[i, t]:
+                    V_spike[i, 0] = 1.0  # constant 1
+                elif (i, t) in amb_index:
+                    # Spike = sigma_{i,t}
+                    j = amb_index[(i, t)]
+                    V_spike[i, n_pred + j + 1] = 1.0
+
+            # Build constraint matrix for the Star
+            C_star = A_ub.copy() if A_ub.size > 0 else np.zeros((0, n_vars))
+            d_star = b_ub.copy() if b_ub.size > 0 else np.zeros(0)
+            pred_lb = np.array([b[0] for b in bounds])
+            pred_ub = np.array([b[1] for b in bounds])
+
+            spike_star = Star(
+                V=V_spike,
+                C=C_star,
+                d=d_star,
+                pred_lb=pred_lb,
+                pred_ub=pred_ub,
+            )
+            output_tzono.add_case_at_time(t, spike_star)
+
+        print(f"  Relaxed LIF complete: {n_vars} predicates, "
+              f"{len(A_rows)} constraints")
 
         return output_tzono
 

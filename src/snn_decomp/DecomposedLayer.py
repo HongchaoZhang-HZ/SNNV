@@ -610,6 +610,7 @@ class DecomposedLayer:
             "beta": self.lif_dynamics.get("beta", 0.9),
             "threshold": self.lif_dynamics.get("threshold", 1.0),
             "encoding_scheme": self.lif_dynamics.get("encoding_scheme", "rate-coding"),
+            "relaxed": self.lif_dynamics.get("relaxed", False),
         }
 
         return input_tzono.propagate_through_layer(layer_info, symbolic=symbolic)
