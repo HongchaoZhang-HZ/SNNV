@@ -201,3 +201,7 @@ plots/
 examples/MNIST_examples/outputs/
 examples/MNIST_examples/checkpoints/
 examples/trained_models/
+
+# Large files and experiment outputs
+*.json
+experiments/outputs/
