@@ -934,11 +934,9 @@ class TemporalZono(Zono):
         lb_U = c_U - abs_g
         ub_U = c_U + abs_g
 
-        # Conservative classification with max-reset correction
-        max_reset = np.zeros(T)
-        for t in range(1, T):
-            max_reset[t] = threshold * beta * (1 - beta**t) / (1 - beta)
-        lb_conservative = lb_U - max_reset[np.newaxis, :]
+        # AMO-aware reset: F2F fires at most once, so max reset = threshold * beta
+        max_reset_f2f = threshold * beta
+        lb_conservative = lb_U - max_reset_f2f
 
         definitely_off = ub_U < threshold
         definitely_on = lb_conservative >= threshold

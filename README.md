@@ -1,265 +1,377 @@
-# SNNV - Spiking Neural Network Verification
+# SNNV
 
-Formal verification and reachability analysis for spiking neural networks (SNNs). SNNV decomposes trained SNN models into layers, tracks spike patterns through time, and propagates geometric sets (stars, zonotopes) to compute provable output bounds.
+SNNV is the experiment code for first-to-fire (F2F) Leaky Integrate-and-Fire
+(LIF) spiking neural network verification. The current paper experiments use
+flattened F2F MLP classifiers, symbolic linear-programming relaxations of spike
+decisions, latency-cell splitting, and adapted SMT/DCS baselines.
 
-## Key Capabilities
+This README is written for reproducing the paper results. Older rate-coding and
+demo scripts are still present, but they are not the source of the current paper
+tables.
 
-- **Layer-wise decomposition** of trained SNNs into analyzable components
-- **Star and zonotope set propagation** through LIF neuron dynamics
-- **First-to-fire reachability** via spike time enumeration (33-71x faster than naive vertex simulation)
-- **Rate-coding reachability** via spike pattern enumeration with LIF membrane reset dynamics
-- **Symbolic temporal analysis** using SymPy for exact propagation
-- **Adversarial robustness** verification for MNIST convolutional SNNs
+## Environment
 
-## Installation
+Requirements:
 
-Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
+- Python 3.13 or newer
+- `uv`
+- macOS or Linux
+- network access for the first dataset download
+
+Install dependencies from the repository root:
 
 ```bash
-git clone <repository-url>
-cd SNNV
 uv sync
 ```
 
-## MNIST Verification Examples
+The experiments use PyTorch/TorchVision datasets and write all generated files
+under `data/` and `experiments/outputs/`.
 
-See **[examples/MNIST_examples/MNIST_VERIFICATION.md](examples/MNIST_examples/MNIST_VERIFICATION.md)** for a full guide to training and verifying MNIST classifiers with both first-to-fire and rate-coding encoding schemes. Covers numeric reachability (CNN) and symbolic verification (MLP), with layer-by-layer reachable set visualizations and formal robustness proofs.
-
-## Quick Start
-
-### Train a small SNN regressor
+For more stable LP timing, pin BLAS and HiGHS threading:
 
 ```bash
-uv run python examples/train_sinx_smlp.py
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export SNNV_HIGHS_THREADS=1
 ```
 
-### Compute reachability bounds (first-to-fire)
-
-```python
-from src.snn_decomp.SNNContainter import SNNContainer
-from src.snn_decomp.sets import Star, FTFStarRep
-import numpy as np
-
-# Wrap a trained snntorch model
-container = SNNContainer(model, encoding_scheme="first-to-fire", time_steps=25)
-
-# Define input region as a star set
-anchor = np.array([1.0, -0.5])
-epsilon = 0.2
-input_star = Star.from_bounds(anchor - epsilon, anchor + epsilon)
-
-# Propagate through the network
-ftf = FTFStarRep(container, input_star, verbose=True)
-output_star = ftf.compute_reachability()
-
-print(f"Output bounds: [{output_star.state_lb[0]:.4f}, {output_star.state_ub[0]:.4f}]")
-```
-
-### Compute reachability bounds (rate-coding)
-
-```python
-from src.snn_decomp.SNNContainter import SNNContainer
-from src.snn_decomp.DecompositionEngine import DecompositionEngine
-from src.snn_decomp.sets import Star
-import torch, numpy as np
-
-# Wrap a trained rate-coding snntorch model
-container = SNNContainer(model, encoding_scheme="rate-coding", time_steps=10)
-engine = DecompositionEngine(container)
-
-# Decompose with a sample input to extract layer structure
-engine.decompose(torch.randn(784))
-
-# Define input region and propagate
-input_star = Star.from_bounds(image - epsilon, image + epsilon)
-output_star = engine.propagate_symbolic_temporal(input_star, symbolic=False)
-
-print(f"Output bounds: [{output_star.state_lb}, {output_star.state_ub}]")
-```
-
-### Run the demo scripts
+The code supports SciPy HiGHS by default. To use the persistent `highspy`
+backend in the symbolic LP loops:
 
 ```bash
-# Star reachability on a 2-input regressor
-uv run python examples/ftf_star_rep_demo.py --epsilon 0.2 --show
-
-# Symbolic temporal propagation
-uv run python examples/ftf_star_rep_symb_demo.py --epsilon 0.1 --show
-
-# Train and test MNIST ConvSNN (first-to-fire)
-uv run python examples/MNIST_examples/snn_classifier_mnist_ftf.py
-uv run python examples/MNIST_examples/ftf_scnn_star_rep.py
-
-# Train and test MNIST ConvSNN (rate-coding)
-uv run python examples/MNIST_examples/snn_classifier_mnist_rate.py
-uv run python examples/MNIST_examples/rate_scnn_star_rep.py
-
-# Symbolic verification for rate-coding MLP
-uv run python examples/MNIST_examples/rate_mlp_symbolic_verification.py
-
-# Triangle relaxation validation (MLP and CNN)
-uv run python examples/MNIST_examples/relaxation_mlp_validation.py
-uv run python examples/MNIST_examples/relaxation_cnn_validation.py
+export SNNV_LP_BACKEND=highspy
 ```
 
-## Project Structure
+## Quick Checks
 
-```
-src/
-  snn_decomp/                  # Decomposition & verification framework
-    SNNContainter.py           #   Model wrapper: extracts layers, LIF params, connectivity
-    DecompositionEngine.py     #   Runs inference, captures spike patterns per layer
-    DecomposedLayer.py         #   Dataclass: layer weights + spiking pattern + LIF dynamics
-    SpikingPattern.py          #   Adaptive sparse/dense spike train storage (T x N)
-    EffectiveSynapses.py       #   On-demand W * P[t] computation (no large matrices stored)
-    fcnhandler.py              #   Layer-type dispatch (Linear, Conv2d, LIF, Pool)
-    sets/
-      star.py                  #     Star sets: x = V*[1; a], C*a <= d
-      zono.py                  #     Zonotopes: x = c + V*a, a in [-1,1]
-      temporal_star.py         #     Star sets over time horizon (T x N)
-      temporal_zono.py         #     Zonotopes over time horizon (T x N)
-      ftf_star_rep.py          #     First-to-fire reachability for MLPs
-      ftf_star_rep_cnn.py      #     First-to-fire reachability for CNNs
-      image_star.py            #     Star sets with image shape metadata
-      image_zono.py            #     Zonotopes with image shape metadata
-      vertex_enum.py           #     Vertex enumeration utilities
-
-  snn_pack/                    # SNN models & training
-    ConvSNN.py                 #   Convolutional SNN (MNIST, first-to-fire encoding)
-    config.py                  #   Hyperparameters
-    utils.py                   #   Data loading, PGD attacks
-
-examples/
-  ftf_star_rep_demo.py         # Star reachability demo (MLP)
-  ftf_star_rep_symb_demo.py    # Symbolic temporal propagation demo
-  ftf_star_rep_symb_regressor.py  # Symbolic FTF on trained regressor (WIP)
-  star_snn_regressor.py        # Original procedural reachability
-  snn_regressor_sin.py         # SNNRegressor model definition
-  train_sinx_smlp.py           # Train MLP for sin(x) regression
-  SNNDecomp.py                 # Layer decomposition CLI
-  MNIST_examples/
-    MNIST_VERIFICATION.md               # Guide to MNIST verification examples
-    snn_classifier_mnist_ftf.py         # Train ConvSNN (first-to-fire)
-    ftf_scnn_star_rep.py                # Numeric reachability (FTF CNN)
-    ftf_scnn_star_rep_symbolic.py       # Symbolic reachability (FTF CNN, WIP)
-    snn_classifier_mnist_rate.py        # Train ConvSNN (rate-coding)
-    rate_scnn_star_rep.py               # Numeric reachability (rate CNN)
-    rate_mlp_symbolic_verification.py   # Symbolic verification (rate MLP)
-    relaxation_mlp_validation.py        # Triangle relaxation validation (MLP)
-    relaxation_cnn_validation.py        # Triangle relaxation validation (CNN)
-
-experiments/                   # Symbolic approximation validation suite
-  run_all.py                   #   Driver: uv run python experiments/run_all.py --exp 2
-  utils_experiment.py          #   Shared utilities and triangle LP builder
-  exp1_baseline_characterization.py
-  exp2_triangle_relaxation.py  #   Core validation: soundness + tightness
-  exp3_at_most_once.py
-  exp4_gap_decomposition.py
-  exp5_scalability.py
-
-docs/
-  symbolic_approximation_design.md  # Full design: primal-dual LIF relaxation
-  algorithms.md                     # Verification algorithm reference
-
-tests/                         # 242 passing tests (pytest)
-```
-
-## Core Abstractions
-
-| Class | Purpose |
-|-------|---------|
-| **SNNContainer** | Wraps a trained `snntorch` model; extracts layers, LIF parameters, and connectivity |
-| **DecompositionEngine** | Runs forward pass, records per-layer spike patterns, produces `DecomposedLayer` list |
-| **SpikingPattern** | Stores T x N spike trains; auto-switches between sparse (COO) and dense (uint8) at 30% spike rate |
-| **EffectiveSynapses** | Computes W * P[t] on demand without materializing large matrices |
-| **Star / Zono** | Convex polytope and zonotope representations for set-based reachability |
-| **TemporalStar / TemporalZono** | Temporal extensions carrying sets across T timesteps and N neurons |
-| **FTFStarRep** | Enumerates first-to-fire spike time combinations, propagates star sets through MLP layers |
-| **FTFStarRepCNN** | Same approach extended to convolutional architectures |
-
-## Triangle Relaxation (Symbolic Approximation)
-
-SNNV includes a polynomial-time sound over-approximation based on convex relaxation of the LIF spike function. Instead of enumerating all spike patterns (exponential), it replaces binary spike decisions `s in {0,1}` with continuous variables `sigma in [0,1]` subject to triangle (convex hull) constraints, then solves an LP for certified output bounds.
-
-See **[docs/symbolic_approximation_design.md](docs/symbolic_approximation_design.md)** for the full design.
-
-### Validation results on MNIST
-
-**Rate MLP (784->64 LIF->10, T=10):**
-
-| eps | Patterns | Ambiguous | Exact Width | Dual Width | Ratio | Sound | Certified |
-|-----|----------|-----------|-------------|------------|-------|-------|-----------|
-| 0.05 | 7 | 59 | 0.053 | 0.57 | 10.7x | YES | YES |
-| 0.20 | 14 | 60 | 0.050 | 0.62 | 12.4x | YES | YES |
-| 0.50 | 26 | 60 | 0.124 | 0.70 | 5.7x | YES | YES |
-| 1.00 | 32 | 91 | 0.272 | 1.32 | 4.8x | YES | YES |
-
-**Rate CNN (Conv(1->4,5x5,s=2)->LIF(576)->FC->10, T=10):**
-
-| eps | Patterns | Ambiguous | Exact Width | Dual Width | Ratio | Sound |
-|-----|----------|-----------|-------------|------------|-------|-------|
-| 0.05 | 21 | 4589 | 0.038 | 37.4 | 980x | YES |
-| 0.20 | 32 | 4599 | 0.139 | 37.4 | 269x | YES |
-| 0.50 | 32 | 4642 | 0.263 | 37.7 | 144x | YES |
-| 1.00 | 32 | 4687 | 0.558 | 38.1 | 68x | YES |
-
-The relaxation is **sound at all perturbation magnitudes** on both architectures. MLP bounds are 5-12x loose (usable for certification). CNN bounds are 68-980x loose due to high ambiguity (79% of neurons); this motivates the hybrid case-split approach (split top-K ambiguous neurons, relax the rest).
+Run the fast test subset:
 
 ```bash
-# Run the validation experiments
-uv run python examples/MNIST_examples/relaxation_mlp_validation.py
-uv run python examples/MNIST_examples/relaxation_cnn_validation.py
-```
-
-## How Verification Works
-
-### First-to-Fire
-
-1. **Decompose** the trained SNN into layers via `DecompositionEngine`
-2. **Define** an input region as a `Star` set (e.g., L-infinity ball around a sample)
-3. **Enumerate** spike timing patterns within the input region
-4. **Propagate** the star set through each layer, applying LIF dynamics per pattern
-5. **Union** the per-pattern output sets to get provable output bounds
-
-`FTFStarRep` automates steps 2-5 and achieves 33-71x speedups over naive vertex enumeration.
-
-### Rate-Coding
-
-1. **Decompose** the trained SNN via `DecompositionEngine`
-2. **Define** an input region as a `Star` set
-3. **Propagate** layer-by-layer through `propagate_symbolic_temporal`:
-   - **Linear layers**: affine map applied to the star at every timestep (rate-coding feeds the same input each step)
-   - **LIF layers**: enumerate vertices of the predicate hypercube, simulate LIF dynamics with membrane reset, group by unique spike patterns to produce case-split output stars
-   - **Final linear layer**: compute cumulative effective synapses `sum_t(W @ spike[t] + b)` per spike pattern
-4. **Accumulate** over time: take bounding box across all cases, then apply 1/T rate normalization
-5. **Verify**: if the true class lower bound exceeds all other classes' upper bounds, the classification is formally robust
-
-The pipeline correctly handles LIF membrane reset and discovers all spike patterns reachable within the perturbation region. For example, a 5-pixel perturbation (eps=0.2) on a 64-neuron LIF layer with T=10 discovers ~74 unique spike patterns and proves robustness with a gap of 6.04 between the true class and the nearest competitor.
-
-## Testing
-
-```bash
-# Full suite
-uv run pytest tests/ -v
-
-# Fast (skip slow tests)
 uv run pytest tests/ -v -m "not slow"
-
-# Single module
-uv run pytest tests/test_star.py -v
 ```
 
-## Dependencies
+Run the full test suite:
 
-| Package | Role |
-|---------|------|
-| snntorch | LIF neurons, surrogate gradients |
-| torch / torchvision | Model training, MNIST data |
-| numpy / scipy | Numerical operations, linear programming |
-| sympy | Symbolic spike time expressions |
-| z3-solver | SMT-based formal verification |
-| matplotlib | Visualization |
+```bash
+uv run pytest tests/ -v
+```
 
-## License
+Print the command-line options for the main experiment scripts:
 
-Research code. See repository for license details.
+```bash
+uv run python experiments/ftf_mlp_benchmark.py --help
+uv run python experiments/run_smt_baselines.py --help
+uv run python experiments/adaptive_deep_cert_search.py --help
+```
+
+## Paper Result Artifacts
+
+The exact paper numbers are stored in these output artifacts:
+
+| Paper item | Source artifact |
+|---|---|
+| Table 1, our verifier rows | `experiments/outputs/table1_uniform_k5_eps005_full_depth.json` |
+| Table 1, MNIST SMT smoke | `experiments/outputs/baselines/table1_uniform_k5_eps005/smt_smoke/smt_baseline_summary.json` |
+| Table 1, Fashion-MNIST SMT smoke | `experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/smt_smoke/smt_baseline_summary.json` |
+| Table 2, top-k adaptive rows | `experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex` |
+| Table 2, uniform rows | `experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json` |
+| Table 2, full-depth and DCS follow-up rows | `experiments/outputs/ftf_mlp/table2_followup_full_depth_dcs.json` |
+| Table 2, 19D+1L smoke test | `experiments/outputs/baselines/dark19_light1/comparison_report.md` |
+
+Audit the Table 1 verifier rows:
+
+```bash
+jq -r '
+  .datasets[]
+  | [.dataset, .arch, .summary.median_gap, .summary.median_time_s, .summary.conclusion]
+  | @tsv
+' experiments/outputs/table1_uniform_k5_eps005_full_depth.json
+```
+
+Audit the Table 1 SMT smoke rows:
+
+```bash
+jq '.summary' \
+  experiments/outputs/baselines/table1_uniform_k5_eps005/smt_smoke/smt_baseline_summary.json
+
+jq '.summary' \
+  experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/smt_smoke/smt_baseline_summary.json
+```
+
+Audit the Table 2 uniform rows:
+
+```bash
+jq -r '
+  .settings[]
+  | .summary
+  | [.epsilon, .k, .seed, .certified_pct, .median_gap, .median_time_s, .median_depth]
+  | @tsv
+' experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json
+```
+
+Read the 19D+1L smoke-test report:
+
+```bash
+sed -n '1,120p' experiments/outputs/baselines/dark19_light1/comparison_report.md
+```
+
+## Reproduce Main F2F MLP Runs
+
+The main benchmark script trains or loads a checkpoint, selects correctly
+classified test samples, verifies F2F perturbation sets, and writes JSON and
+LaTeX row files.
+
+MNIST top-k/adaptive sweep:
+
+```bash
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --num-steps 10 \
+  --hidden-size 64 \
+  --beta 0.9 \
+  --threshold 1.0 \
+  --epochs 3 \
+  --train-limit 12000 \
+  --scan-limit 2000 \
+  --verify-samples 20 \
+  --batch-size 256 \
+  --lr 1e-3 \
+  --epsilons 0.05 0.10 0.20 \
+  --ks 1 3 5 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 5 \
+  --symbolic-all-settings
+```
+
+This writes:
+
+- `experiments/outputs/ftf_mlp/results.json`
+- `experiments/outputs/ftf_mlp/table_rq1_rows.tex`
+- `experiments/outputs/ftf_mlp/table_rq2_rows.tex`
+- `experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex`
+- `experiments/outputs/ftf_mlp/table_symbolic_comparison_rows.tex`
+
+Dataset-specific checkpoint runs used by the Table 1 aggregate:
+
+```bash
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/fashion_mnist_ftf_mlp_dedicated \
+  --dataset fashion-mnist \
+  --hidden-size 128 \
+  --epochs 10 \
+  --train-limit 60000 \
+  --scan-limit 5000 \
+  --verify-samples 20 \
+  --epsilons 0.20 \
+  --ks 1 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 1 \
+  --symbolic-epsilon 0.20 \
+  --symbolic-k 1 \
+  --mc-samples 100 \
+  --retrain
+
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/cifar10_ftf_mlp_dedicated \
+  --dataset cifar10 \
+  --hidden-size 256 \
+  --epochs 20 \
+  --train-limit 50000 \
+  --scan-limit 5000 \
+  --verify-samples 20 \
+  --epsilons 0.20 \
+  --ks 1 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 1 \
+  --symbolic-epsilon 0.20 \
+  --symbolic-k 1 \
+  --mc-samples 100 \
+  --retrain
+
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/gtsrb_ftf_mlp_dedicated \
+  --dataset gtsrb \
+  --hidden-size 256 \
+  --epochs 20 \
+  --train-limit 50000 \
+  --scan-limit 5000 \
+  --verify-samples 20 \
+  --epsilons 0.20 \
+  --ks 1 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 1 \
+  --symbolic-epsilon 0.20 \
+  --symbolic-k 1 \
+  --mc-samples 100 \
+  --retrain
+```
+
+Do not pass `--retrain` when you want to reuse an existing checkpoint. Passing
+`--retrain` regenerates model weights and may change exact margins and runtimes.
+
+## Reproduce SMT/DCS Baseline Runs
+
+The baseline runner consumes exported F2F instances and model weights, then runs
+adapted Banerjee SMT, Seong SMT, and Seong DCS queries.
+
+The default baseline root is:
+
+```text
+../SAIV-SNN-draft/external/baselines
+```
+
+Override it with `--baseline-root` if the baseline repositories live elsewhere.
+
+Run the Table 1 MNIST SMT smoke:
+
+```bash
+uv run python experiments/run_smt_baselines.py \
+  --instances experiments/outputs/baselines/table1_uniform_k5_eps005/mnist_uniform_k5_eps005_instances.json \
+  --output-dir experiments/outputs/baselines/table1_uniform_k5_eps005/smt_smoke \
+  --timeout-s 60 \
+  --methods banerjee_smt seong_smt \
+  --method-limit banerjee_smt=1 seong_smt=1
+```
+
+Run the Table 1 Fashion-MNIST SMT smoke:
+
+```bash
+uv run python experiments/run_smt_baselines.py \
+  --instances experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/fashion_uniform_k5_eps005_instances.json \
+  --output-dir experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/smt_smoke \
+  --timeout-s 60 \
+  --methods banerjee_smt seong_smt \
+  --method-limit banerjee_smt=1 seong_smt=1
+```
+
+Run the generic MNIST baseline export and baseline comparison:
+
+```bash
+uv run python experiments/export_baseline_instances.py \
+  --output-dir experiments/outputs/baselines \
+  --model-output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --epsilon 0.20 \
+  --k 1 \
+  --verify-samples 20
+
+uv run python experiments/run_smt_baselines.py \
+  --instances experiments/outputs/baselines/mnist_ftf_mlp_k1_instances.json \
+  --output-dir experiments/outputs/baselines \
+  --timeout-s 60 \
+  --method-limit banerjee_smt=1 seong_smt=1 seong_dcs=20
+```
+
+The baseline runner writes:
+
+- `smt_baseline_results.jsonl`
+- `smt_baseline_summary.json`
+- `baseline_comparison_report.md`
+- `table_smt_baseline_rows.tex`
+
+## Reproduce Deep Latency-Splitting Runs
+
+Use `adaptive_deep_cert_search.py` for large latency-cell studies. It evaluates
+one sample at a time and writes progress after each depth, so interrupted runs
+can resume.
+
+Example:
+
+```bash
+uv run python experiments/adaptive_deep_cert_search.py \
+  --output experiments/outputs/baselines/adaptive_deep_cert_search_eps02_k20_sample0.json \
+  --model-output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --epsilon 0.20 \
+  --k 20 \
+  --sample-rank 0 \
+  --workers 10 \
+  --split-strategy choice-influence \
+  --pixel-sampling top
+```
+
+Resume the same run:
+
+```bash
+uv run python experiments/adaptive_deep_cert_search.py \
+  --output experiments/outputs/baselines/adaptive_deep_cert_search_eps02_k20_sample0.json \
+  --model-output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --epsilon 0.20 \
+  --k 20 \
+  --sample-rank 0 \
+  --workers 10 \
+  --split-strategy choice-influence \
+  --pixel-sampling top \
+  --resume
+```
+
+For the 19D+1L paper smoke test, the final report is archived at:
+
+```text
+experiments/outputs/baselines/dark19_light1/comparison_report.md
+```
+
+## Legacy Validation Suite
+
+The older symbolic approximation validation experiments remain available:
+
+```bash
+uv run python experiments/run_all.py
+uv run python experiments/run_all.py --exp 2
+```
+
+They write to `experiments/outputs/exp*/`. These experiments are useful for
+checking the triangle relaxation implementation, but they are not the final
+paper table pipeline.
+
+## Repository Layout
+
+```text
+src/
+  snn_decomp/
+    SNNContainter.py
+    DecompositionEngine.py
+    SpikingPattern.py
+    EffectiveSynapses.py
+    sets/
+      star.py
+      zono.py
+      temporal_star.py
+      temporal_zono.py
+      ftf_star_rep.py
+      ftf_star_rep_cnn.py
+      image_star.py
+      image_zono.py
+      vertex_enum.py
+  snn_pack/
+    ConvSNN.py
+    config.py
+    utils.py
+
+experiments/
+  ftf_mlp_benchmark.py          # main F2F MLP verifier benchmark
+  export_baseline_instances.py  # export MNIST instances for SMT/DCS
+  run_smt_baselines.py          # adapted SMT/DCS runners
+  adaptive_deep_cert_search.py  # depth-by-depth latency splitting
+  smoke_dcs_runtime_sweep.py    # DCS smoke-test helper
+  run_all.py                    # legacy validation suite
+
+experiments/outputs/
+  ...                           # JSON, Markdown, and LaTeX row artifacts
+
+tests/
+  test_*.py
+```
+
+## Notes
+
+- Runtimes are hardware dependent. The paper times were collected on a MacBook
+  Pro with Apple M2 Max CPU and 32 GB memory.
+- Training is stochastic even with fixed seeds. Reusing the saved checkpoints is
+  the right path when exact paper margins are needed.
+- Some final paper aggregates are archived output artifacts rather than a single
+  checked-in wrapper command. The source files are listed in "Paper Result
+  Artifacts" above.
