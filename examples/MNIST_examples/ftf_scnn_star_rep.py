@@ -249,6 +249,16 @@ def visualize_spike_time_deltas(
     )  # (1, 1, 28, 28, T)
     spikes_lb = encode_first_to_fire(lb_tensor, num_steps=num_steps)
     spikes_ub = encode_first_to_fire(ub_tensor, num_steps=num_steps)
+    # print(spikes_lb.reshape(shape=[-1, 25]).where(spikes_lb > 0))
+    # print(spikes_ub.reshape(shape=[-1, 25]).where(spikes_ub > 0))
+
+    spike_diff = spikes_ub.type(torch.int) ^ spikes_lb.type(torch.int)  # XOR to find differing spikes
+    spike_diff = spike_diff.reshape(shape=[-1, 25])
+
+    for i in range(len(spike_diff)):
+        for j in range(len(spike_diff[i])):
+            if spike_diff[i][j] > 0:
+                print(f"Spike diff at Neuron {i}, Time {j}")
 
     # Extract first spike times per pixel
     def get_first_spike_times(spikes):

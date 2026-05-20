@@ -1,194 +1,296 @@
-# SNNV - Spiking Neural Network Verification
+# SNNV
 
-A research project focused on adversarial robustness analysis of spiking neural networks using visualization techniques like Grad-CAM and saliency maps.
+Experiment code for robustness verification of first-to-fire (F2F) Leaky
+Integrate-and-Fire (LIF) spiking neural networks (SNNs).
 
-## Overview
+## Abstract
 
-Successfully implemented a complete SNN decomposition framework with 67 passing tests.
+Spiking Neural Networks (SNNs) are brain-inspired neural models that communicate
+through sparse spike events. This event-driven computation maps naturally to
+neuromorphic hardware, where computation occurs mainly when spikes are generated,
+and can reduce energy use relative to conventional neural networks (NNs). These
+advantages make SNNs attractive for resource-constrained cyber-physical systems,
+but they also create a verification challenge: an SNN's output depends on temporal
+spike interactions, membrane memory, threshold crossings, and reset dynamics.
+Verification methods for conventional NNs are not designed to represent this
+spike-driven temporal structure. Existing SNN verifiers often rely on exhaustive
+search over temporal firing behaviors. This paper addresses these gaps with two
+contributions. First, we introduce the spiking star set, a symbolic intermediate
+representation for F2F LIF SNNs that separates temporal spike patterns from affine
+propagation and enables star-set reachability. Second, we develop a sound set-based
+verifier that propagates input sets symbolically and adaptively partitions feasible
+input-latency regions to balance certificate tightness and scalability. We validate
+the approach on MNIST, Fashion-MNIST, CIFAR-10, and GTSRB image-classification
+tasks. The proposed verifier distinguishes robust and non-robust cases, provides
+formal certificates, and improves scalability.
 
-## Implemented Components
+## Major Results
 
-### 1. **SNNContainer** (22 tests ✅)
-- Architecture extraction and layer indexing
-- LIF layer identification
-- Model loading from .pt/.pth files
-- Layer normalization and parameter extraction
+The experiments support two claims.
 
-### 2. **SpikingPattern** (21 tests ✅)
-- Adaptive sparse/dense storage based on spike rate
-- Temporal operators (==, !=, -, negate, first_spike_only)
-- Serialization (.pt, .npz, .json)
-- Raster plots and analysis methods
+1. The verifier distinguishes certified robust cases from non-robust cases on
+   F2F SNN image-classification queries.
+2. Symbolic relaxation and adaptive latency splitting avoid exhaustive
+   latency-cell search when the relaxation is tight enough, while full-depth
+   splitting gives the exact latency-level limit.
 
-### 3. **EffectiveSynapses** (14 tests ✅)
-- Callable on-demand W×P[t] computation
-- Linear and Conv2d layer support
-- `propagate()` method for LIF current
-- Synapse utilization analysis
+### Result Summary
 
-### 4. **DecompositionEngine** (10 tests ✅)
-- Single and batch input decomposition
-- Layer-wise spiking pattern capture
-- First-to-fire and rate-coding encoding
-- Effective synapses tracking
+Under the uniform `epsilon=0.05`, `k=5` setting, the verifier certifies the
+MNIST F2F SNN and returns exact non-robust witnesses for Fashion-MNIST,
+CIFAR-10, and GTSRB.
 
-### 5. **DecomposedLayer** (included in engine tests)
-- Dataclass for layer representation
-- Serialization to/from dict
-- Parameters + SpikingPattern storage
+For scalability, adaptive latency splitting certifies the reported top-k and
+uniform MNIST settings. Full-depth splitting gives the exact latency-level
+comparison, and the 19D+1L case is certified at depth 0.
 
-## File Structure
+## Code Map
 
-```
-src/snn_decomp/
-├── __init__.py                 # Package exports
-├── SNNContainter.py            # Model container
-├── SpikingPattern.py           # Spike storage
-├── EffectiveSynapses.py        # W×P computation
-├── DecomposedLayer.py          # Layer dataclass
-├── DecompositionEngine.py      # Main engine
-├── fcnhandler.py               # Function handlers
-│   ├── encode_input()          # Input encoding
-│   ├── propagate_through_lif() # LIF dynamics
-│   ├── handle_conv2d()         # Conv2d ops
-│   ├── handle_linear()         # Linear ops
-│   └── handle_pooling()        # Pooling ops
-└── solver_interfaces/          # Placeholder
-    ├── __init__.py
-    └── base_interface.py       # Base class
+| Paper component | Code |
+|---|---|
+| F2F MLP model, F2F encoding, training, checkpoint loading | `experiments/ftf_mlp_benchmark.py`: `F2FMLP`, `encode_batch`, `train_or_load` |
+| Exact latency-cell enumeration | `experiments/ftf_mlp_benchmark.py`: `verify_sample(..., mode="full")` |
+| Symbolic LP relaxation | `experiments/ftf_mlp_benchmark.py`: `build_symbolic_relaxation_lp` |
+| Latency splitting and full-depth exact limit | `experiments/ftf_mlp_benchmark.py`: `build_symbolic_relaxation_lp_split`, `verify_symbolic_sample` |
+| One-sample deep split search | `experiments/adaptive_deep_cert_search.py` |
+| Tests | `tests/` |
 
-tests/
-├── test_SNNContainer.py        # 22 tests
-├── test_SpikingPattern.py      # 21 tests
-├── test_EffectiveSynapses.py   # 14 tests
-└── test_DecompositionEngine.py # 10 tests
+## Setup
 
-docs/
-└── classes/
-    ├── snn_container_design.md
-    ├── spiking_pattern_design.md
-    ├── effective_synapses_design.md
-    └── decomposition_engine_design.md
-```
+Install Python dependencies:
 
-## 🚀 Quick Start
-
-### Environment Setup
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd SNNV
-
-# Install dependencies with uv
 uv sync
-
-# Activate the environment (optional, uv run handles this automatically)
-source .venv/bin/activate
 ```
 
-### Training the Model
-Run the training pipeline using the Jupyter notebook:
+For stable CPU timing, use one BLAS/HiGHS thread:
 
 ```bash
-# Launch Jupyter and open main.ipynb
-uv run jupyter lab main.ipynb
-
-# Or run cells programmatically
-uv run jupyter execute main.ipynb
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export SNNV_HIGHS_THREADS=1
 ```
 
-The training process will:
-1. **Load MNIST dataset** from `data/` directory
-2. **Train ConvSNN** for 5 epochs with Adam optimizer
-3. **Generate training plots** showing loss and accuracy curves
-4. **Save trained model** to `checkpoints/conv_snn.pth`
-5. **Create spike visualizations** using raster plots
-
-### Expected Training Results
-After 5 epochs of training, you should see:
-- **Training Loss**: Decreasing from ~2.3 to ~0.8
-- **Training Accuracy**: Improving from ~20% to ~85-90%
-- **Test Accuracy**: ~80-85% on MNIST test set
-
-The training curves will show:
-- Steady loss reduction over epochs
-- Consistent accuracy improvement
-- Converged learning after ~3-4 epochs
-
-## 🧪 Testing
-
-Run the comprehensive test suite:
+Optional persistent HiGHS backend for repeated LP solves:
 
 ```bash
-# Run all tests
-uv run pytest tests/ -v
+export SNNV_LP_BACKEND=highspy
+```
 
-# Run only fast tests (exclude slow convergence tests)
+Run tests:
+
+```bash
 uv run pytest tests/ -v -m "not slow"
-
-# Run specific test categories
-uv run pytest tests/ -v -m "unit"        # Unit tests only
-uv run pytest tests/ -v -m "integration" # Integration tests only
 ```
 
-### Test Coverage
-- **Unit Tests**: Model initialization, forward pass, architecture validation
-- **Integration Tests**: Training step execution, parameter updates, spike accumulation
-- **Convergence Tests**: Learning verification on simple patterns
+## Reproduce the Reported Results
 
-## 📁 Project Structure
+There are two reproduction modes.
 
+- To audit the exact numbers in the paper, read the saved artifacts.
+- To regenerate outputs, rerun the scripts below. Rerunning with `--retrain`
+  can change model weights, margins, and runtimes.
+
+### 1. Audit Robustness Outcomes
+
+Print saved robustness outcomes:
+
+```bash
+jq -r '
+  .datasets[]
+  | [.dataset, .arch, .summary.median_gap, .summary.median_time_s, .summary.conclusion]
+  | @tsv
+' experiments/outputs/table1_uniform_k5_eps005_full_depth.json
 ```
-SNNV/
-├── src/snn_pack/           # Core SNN implementation
-│   ├── ConvSNN.py         # Main ConvSNN model class
-│   ├── SNNGradCAM.py      # Grad-CAM for SNNs
-│   └── utils.py           # Utility functions
-├── tests/                 # Test suite
-│   └── test_ConvSNN.py    # ConvSNN model tests
-├── data/                  # MNIST dataset
-├── checkpoints/           # Trained model weights
-├── main.ipynb            # Training and visualization notebook
-└── pyproject.toml        # Dependencies and configuration
+
+### 2. Regenerate Main MNIST Runs
+
+This command trains or loads the MNIST checkpoint in
+`experiments/outputs/ftf_mlp/`, verifies 20 correctly classified samples, and
+writes JSON and LaTeX row files.
+
+```bash
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --num-steps 10 \
+  --hidden-size 64 \
+  --beta 0.9 \
+  --threshold 1.0 \
+  --epochs 3 \
+  --train-limit 12000 \
+  --scan-limit 2000 \
+  --verify-samples 20 \
+  --batch-size 256 \
+  --lr 1e-3 \
+  --epsilons 0.05 0.10 0.20 \
+  --ks 1 3 5 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 5 \
+  --symbolic-all-settings
 ```
 
-## 🔬 Research Applications
+Outputs:
 
-### Adversarial Robustness Analysis
-- **PGD attacks** implementation for SNN robustness testing
-- **Gradient-based visualization** methods adapted for spiking networks
-- **Temporal dynamics analysis** of adversarial examples in SNNs
+- `experiments/outputs/ftf_mlp/results.json`
+- `experiments/outputs/ftf_mlp/table_rq1_rows.tex`
+- `experiments/outputs/ftf_mlp/table_rq2_rows.tex`
+- `experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex`
 
-### Visualization Techniques
-- **Spike raster plots** showing temporal neuron activity
-- **Grad-CAM for SNNs** highlighting important spatial regions
-- **Saliency maps** revealing input sensitivity over time
+### 3. Regenerate Dataset Checkpoints Used for Robustness Outcomes
 
-## 📊 Model Performance
+Fashion-MNIST:
 
-### Training Configuration
-- **Optimizer**: Adam (lr=0.001)
-- **Batch Size**: 128
-- **Time Steps**: 25 per forward pass
-- **LIF Decay**: β = 0.5
-- **Loss Function**: Cross-entropy on spike rates
+```bash
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/fashion_mnist_ftf_mlp_dedicated \
+  --dataset fashion-mnist \
+  --hidden-size 128 \
+  --epochs 10 \
+  --train-limit 60000 \
+  --scan-limit 5000 \
+  --verify-samples 20 \
+  --epsilons 0.20 \
+  --ks 1 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 1 \
+  --symbolic-epsilon 0.20 \
+  --symbolic-k 1 \
+  --mc-samples 100 \
+  --retrain
+```
 
-### Hardware Requirements
-- **GPU**: CUDA or MPS (Apple Silicon) recommended
-- **Memory**: ~2GB VRAM for training
-- **CPU**: Multi-core preferred for data loading
+CIFAR-10:
 
-## 📚 Dependencies
+```bash
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/cifar10_ftf_mlp_dedicated \
+  --dataset cifar10 \
+  --hidden-size 256 \
+  --epochs 20 \
+  --train-limit 50000 \
+  --scan-limit 5000 \
+  --verify-samples 20 \
+  --epsilons 0.20 \
+  --ks 1 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 1 \
+  --symbolic-epsilon 0.20 \
+  --symbolic-k 1 \
+  --mc-samples 100 \
+  --retrain
+```
 
-- **Core**: PyTorch ≥2.8.0, SNNTorch ≥0.9.4
-- **Data**: TorchVision ≥0.23.0 for MNIST
-- **Visualization**: Matplotlib ≥3.10.6
-- **Testing**: Pytest ≥8.4.2
-- **Environment**: Python ≥3.13, uv for dependency management
+GTSRB:
 
-## 🤝 Contributing
+```bash
+uv run python experiments/ftf_mlp_benchmark.py \
+  --output-dir experiments/outputs/gtsrb_ftf_mlp_dedicated \
+  --dataset gtsrb \
+  --hidden-size 256 \
+  --epochs 20 \
+  --train-limit 50000 \
+  --scan-limit 5000 \
+  --verify-samples 20 \
+  --epsilons 0.20 \
+  --ks 1 \
+  --ablation-epsilon 0.20 \
+  --ablation-k 1 \
+  --symbolic-epsilon 0.20 \
+  --symbolic-k 1 \
+  --mc-samples 100 \
+  --retrain
+```
 
-1. **Install dev dependencies**: `uv sync --group dev`
-2. **Run tests**: `uv run pytest tests/ -v`
-3. **Check code**: Ensure all tests pass before submitting
-4. **Follow conventions**: Use existing code style and patterns
+### 4. Audit Scalability Outputs
+
+Top-k adaptive rows:
+
+```bash
+sed -n '1,20p' experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex
+```
+
+Uniform adaptive rows:
+
+```bash
+jq -r '
+  .settings[]
+  | .summary
+  | [.epsilon, .k, .seed, .certified_pct, .median_gap, .median_time_s, .median_depth]
+  | @tsv
+' experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json
+```
+
+Full-depth rows:
+
+```bash
+jq -r '
+  .topk_full_depth[]
+  | [.setting, .epsilon, .k, .summary.median_gap, .summary.median_time_s]
+  | @tsv
+' experiments/outputs/ftf_mlp/table2_followup_full_depth_dcs.json
+```
+
+19D+1L smoke test:
+
+```bash
+sed -n '1,120p' experiments/outputs/baselines/dark19_light1/comparison_report.md
+```
+
+### 5. Run a Deep Latency-Splitting Search
+
+Use this script for one-sample large-cell studies. It writes progress after each
+depth and supports `--resume`.
+
+```bash
+uv run python experiments/adaptive_deep_cert_search.py \
+  --output experiments/outputs/baselines/adaptive_deep_cert_search_eps02_k20_sample0.json \
+  --model-output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --epsilon 0.20 \
+  --k 20 \
+  --sample-rank 0 \
+  --workers 10 \
+  --split-strategy choice-influence \
+  --pixel-sampling top
+```
+
+Resume:
+
+```bash
+uv run python experiments/adaptive_deep_cert_search.py \
+  --output experiments/outputs/baselines/adaptive_deep_cert_search_eps02_k20_sample0.json \
+  --model-output-dir experiments/outputs/ftf_mlp \
+  --dataset mnist \
+  --epsilon 0.20 \
+  --k 20 \
+  --sample-rank 0 \
+  --workers 10 \
+  --split-strategy choice-influence \
+  --pixel-sampling top \
+  --resume
+```
+
+## Repository Layout
+
+```text
+src/
+  snn_decomp/                  # set representations and decomposition helpers
+  snn_pack/                    # SNN model utilities
+experiments/
+  ftf_mlp_benchmark.py          # main paper experiment runner
+  adaptive_deep_cert_search.py  # deep latency-splitting search
+  run_all.py                    # older validation suite
+experiments/outputs/            # saved paper artifacts and generated outputs
+tests/                          # pytest tests
+```
+
+## Notes
+
+- Runtimes are hardware dependent. The paper times were collected on a MacBook
+  Pro with an Apple M2 Max CPU and 32 GB memory.
+- Reusing saved checkpoints is the right path for exact paper margins.
+- `--retrain` regenerates weights and can change results.
+- Older rate-coding and demo scripts remain in `examples/`, but they are not used
+  for the current paper results.

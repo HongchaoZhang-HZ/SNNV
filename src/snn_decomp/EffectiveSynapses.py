@@ -3,10 +3,21 @@ EffectiveSynapses class for on-demand synaptic propagation computation.
 
 This module provides callable computation of effective synaptic weights based on
 spiking patterns, enabling memory-efficient SNN decomposition.
+
+Supports symbolic expressions via Star sets for formal verification.
 """
 
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Union
 import torch
+import numpy as np
+
+try:
+    import sympy as sp
+
+    SYMPY_AVAILABLE = True
+except ImportError:
+    SYMPY_AVAILABLE = False
+    sp = None
 
 from .SpikingPattern import SpikingPattern
 
@@ -110,6 +121,43 @@ class EffectiveSynapses:
 
         return current
 
+    def propagate_star(self, spike_star, timestep: int):
+        """
+        Propagate a Star set through synaptic weights.
+
+        Computes: I[t] = W · spike_star[t] + b
+        where spike_star is a Star representing spiking states.
+
+        Args:
+            spike_star: Star set representing presynaptic spikes (from TemporalStar)
+            timestep: Time index
+
+        Returns:
+            Star set representing synaptic currents
+
+        Raises:
+            ImportError: If Star class not available
+        """
+        # Import here to avoid circular dependency
+        from .sets.star import Star
+
+        if not isinstance(spike_star, Star):
+            raise TypeError(f"Expected Star, got {type(spike_star)}")
+
+        if self.layer_type != "linear":
+            raise NotImplementedError(
+                "Symbolic Star propagation only supported for linear layers"
+            )
+
+        # Convert weights to numpy
+        W = self.weights.detach().cpu().numpy()
+        b = self.bias.detach().cpu().numpy() if self.bias is not None else None
+
+        # Apply affine map: I = W · x + b
+        current_star = spike_star.affine_map(W, b)
+
+        return current_star
+
     def get_active_synapses_over_time(self) -> torch.Tensor:
         """
         Track which synapses were active at ANY timestep.
@@ -150,6 +198,49 @@ class EffectiveSynapses:
             if total_synapses > 0
             else 0.0,
         }
+
+    def compute_cumulative_effective_synapse(
+        self, input_pattern: Optional[torch.Tensor] = None
+    ) -> torch.Tensor:
+        """
+        Compute cumulative effective synapse over all timesteps.
+
+        This computes: sum_t (W @ spike[t] + b)
+
+        Args:
+            input_pattern: Optional (T, N_pre) spike pattern tensor.
+                          If None, uses self.presynaptic_pattern
+
+        Returns:
+            Cumulative effective synapse (output_dim,) tensor
+        """
+        if self.layer_type != "linear":
+            raise NotImplementedError(
+                "Cumulative effective synapse only supported for linear layers"
+            )
+
+        cumulative = torch.zeros(
+            self.weights.shape[0], dtype=self.weights.dtype, device=self.weights.device
+        )
+
+        for t in range(self.T):
+            if input_pattern is not None:
+                # Use provided spike pattern
+                spikes_t = input_pattern[t, :]
+            else:
+                # Use stored spiking pattern
+                spikes_t = self.presynaptic_pattern.get_spikes(t).float()
+
+            # Compute synaptic current at timestep t
+            current_t = torch.matmul(self.weights, spikes_t)
+
+            # Only add bias if there are actual spikes at this timestep
+            if self.bias is not None and spikes_t.sum() > 0:
+                current_t = current_t + self.bias
+
+            cumulative += current_t
+
+        return cumulative
 
     def __repr__(self) -> str:
         """String representation."""

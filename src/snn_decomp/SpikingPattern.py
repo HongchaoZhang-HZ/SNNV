@@ -3,12 +3,22 @@ SpikingPattern class for efficient spike train representation and manipulation.
 
 This module provides memory-efficient storage and rich operations for spike patterns
 from LIF neurons in spiking neural networks.
+
+Supports symbolic spike patterns via TemporalStar for formal verification.
 """
 
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Union
 from pathlib import Path
 import torch
 import numpy as np
+
+try:
+    import sympy as sp
+
+    SYMPY_AVAILABLE = True
+except ImportError:
+    SYMPY_AVAILABLE = False
+    sp = None
 
 
 class SpikingPattern:
@@ -28,6 +38,7 @@ class SpikingPattern:
         sparse_threshold: float = 0.3,
         device: Optional[torch.device] = None,
         dtype: torch.dtype = torch.bool,
+        spike_star_set=None,
     ) -> None:
         """
         Initialize SpikingPattern container.
@@ -38,6 +49,7 @@ class SpikingPattern:
             sparse_threshold: Spike rate threshold for sparse storage (default: 0.3)
             device: Torch device for storage (default: cpu)
             dtype: Data type for spike storage (default: torch.bool)
+            spike_star_set: Optional TemporalStar for symbolic spike patterns
         """
         self.num_timesteps = num_timesteps
         self.num_neurons = num_neurons
@@ -47,6 +59,7 @@ class SpikingPattern:
 
         self.spike_data: Optional[torch.Tensor] = None
         self.membrane_data: Optional[torch.Tensor] = None
+        self.spike_star_set = spike_star_set  # Optional symbolic representation
         self.is_sparse: bool = False
         self.spike_rate: Optional[float] = None
         self._initialized: bool = False
@@ -141,6 +154,32 @@ class SpikingPattern:
             return self.spike_data[timestep].to_dense().bool()
         else:
             return self.spike_data[timestep].bool()
+
+    def get_spike_star(self, timestep: int):
+        """
+        Get spike Star set at specific timestep (for symbolic mode).
+
+        Args:
+            timestep: Time index
+
+        Returns:
+            Star set representing spike states, or None if not symbolic
+
+        Raises:
+            RuntimeError: If spike_star_set is not available
+        """
+        if self.spike_star_set is None:
+            raise RuntimeError(
+                "No symbolic spike star set available. "
+                "Initialize SpikingPattern with spike_star_set parameter."
+            )
+
+        return self.spike_star_set.get_star_at_time(timestep)
+
+    @property
+    def is_symbolic(self) -> bool:
+        """True if pattern uses symbolic spike star representation."""
+        return self.spike_star_set is not None and self.spike_star_set.is_symbolic
 
     def get_firing_indices(self, timestep: int) -> torch.Tensor:
         """

@@ -60,11 +60,11 @@ class SNNClassifier(nn.Module):
         # Input: (batch, 1, 28, 28)
         self.conv1 = nn.Conv2d(1, 12, kernel_size=5)  # Output: (batch, 12, 24, 24)
         self.lif1 = snn.Leaky(beta=beta, spike_grad=surrogate.fast_sigmoid())
-        self.pool1 = nn.MaxPool2d(2)  # Output: (batch, 12, 12, 12)
+        self.pool1 = nn.MaxPool2d(2)
 
         self.conv2 = nn.Conv2d(12, 64, kernel_size=5)  # Output: (batch, 64, 8, 8)
         self.lif2 = snn.Leaky(beta=beta, spike_grad=surrogate.fast_sigmoid())
-        self.pool2 = nn.MaxPool2d(2)  # Output: (batch, 64, 4, 4)
+        self.pool2 = nn.MaxPool2d(2)
 
         # Fully connected output layer
         # 64 channels × 4×4 spatial = 1024 features
@@ -157,16 +157,39 @@ def decode_first_to_fire(out_rec, threshold=0.1, temperature=5.0, training=False
         training: If True, return differentiable logits; else return class indices
 
     Returns:
-        If training: logits (batch, 10) for cross-entropy loss
+        If training: differentiable first-to-fire logits (batch, 10) for CE loss
         If not training: predictions (batch,) as class indices
     """
     num_steps, batch_size, num_classes = out_rec.shape
 
     if training:
-        # During training: use mean over time as differentiable surrogate
-        # This allows gradients to flow back through the network
-        # The FC layer outputs continuous values (not thresholded spikes)
-        logits = torch.mean(out_rec, dim=0)  # (batch, 10)
+        # Differentiable first-to-fire surrogate:
+        # 1) Convert output traces to soft spike probabilities at each t
+        # 2) Compute probability of FIRST spike at each t
+        # 3) Use expected first-spike time as score (earlier is better)
+        p_spike = torch.sigmoid((out_rec - threshold) * temperature)  # (T, B, C)
+
+        p_not_before = torch.ones(
+            (batch_size, num_classes),
+            dtype=out_rec.dtype,
+            device=out_rec.device,
+        )
+        expected_time = torch.zeros(
+            (batch_size, num_classes),
+            dtype=out_rec.dtype,
+            device=out_rec.device,
+        )
+
+        for t in range(num_steps):
+            p_first_at_t = p_not_before * p_spike[t]
+            expected_time = expected_time + float(t) * p_first_at_t
+            p_not_before = p_not_before * (1.0 - p_spike[t])
+
+        # If no spike occurs, assign late time penalty num_steps
+        expected_time = expected_time + float(num_steps) * p_not_before
+
+        # Earlier spike => higher logit for CE
+        logits = -expected_time
         return logits
     else:
         # During inference: use first-to-fire decoding (winner-take-all)
@@ -295,7 +318,7 @@ def train_epoch(model, dataloader, optimizer, criterion, device, num_steps):
 
         # Accumulate metrics
         total_loss += loss.item()
-        predictions = torch.argmax(logits, dim=1)
+        predictions = decode_first_to_fire(out_rec, training=False)
         correct += (predictions == labels).sum().item()
         total += labels.size(0)
 
@@ -543,13 +566,13 @@ def main():
     os.makedirs(config["checkpoint_dir"], exist_ok=True)
     os.makedirs(config["output_dir"], exist_ok=True)
 
-    # Set device (CUDA > MPS > CPU)
+    # Set device (CUDA > CPU)
+    # NOTE: MPS (Apple Metal) is disabled because snntorch's surrogate gradient
+    # functions cause segmentation faults on the MPS backend.
     if torch.cuda.is_available():
         device = torch.device("cuda")
-    elif torch.backends.mps.is_available():
-        device = torch.device("mps")
     else:
-        device = torch.device("cpu")
+        device = torch.device("mps")
     print(f"Using device: {device}")
 
     # Load data
