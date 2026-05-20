@@ -1,33 +1,69 @@
 # SNNV
 
-SNNV is the experiment code for first-to-fire (F2F) Leaky Integrate-and-Fire
-(LIF) spiking neural network verification. The current paper experiments use
-flattened F2F MLP classifiers, symbolic linear-programming relaxations of spike
-decisions, latency-cell splitting, and adapted SMT/DCS baselines.
+Experiment code for robustness verification of first-to-fire (F2F) Leaky
+Integrate-and-Fire (LIF) spiking neural networks (SNNs).
 
-This README is written for reproducing the paper results. Older rate-coding and
-demo scripts are still present, but they are not the source of the current paper
-tables.
+## Abstract
 
-## Environment
+Spiking Neural Networks (SNNs) are brain-inspired neural models that communicate
+through sparse spike events. This event-driven computation maps naturally to
+neuromorphic hardware, where computation occurs mainly when spikes are generated,
+and can reduce energy use relative to conventional neural networks (NNs). These
+advantages make SNNs attractive for resource-constrained cyber-physical systems,
+but they also create a verification challenge: an SNN's output depends on temporal
+spike interactions, membrane memory, threshold crossings, and reset dynamics.
+Verification methods for conventional NNs are not designed to represent this
+spike-driven temporal structure. Existing SNN verifiers often rely on exhaustive
+search over temporal firing behaviors. This paper addresses these gaps with two
+contributions. First, we introduce the spiking star set, a symbolic intermediate
+representation for F2F LIF SNNs that separates temporal spike patterns from affine
+propagation and enables star-set reachability. Second, we develop a sound set-based
+verifier that propagates input sets symbolically and adaptively partitions feasible
+input-latency regions to balance certificate tightness and scalability. We validate
+the approach on MNIST, Fashion-MNIST, CIFAR-10, and GTSRB image-classification
+tasks. The proposed verifier distinguishes robust and non-robust cases, provides
+formal certificates, and improves scalability.
 
-Requirements:
+## Major Results
 
-- Python 3.13 or newer
-- `uv`
-- macOS or Linux
-- network access for the first dataset download
+The experiments support two claims.
 
-Install dependencies from the repository root:
+1. The verifier distinguishes certified robust cases from non-robust cases on
+   F2F SNN image-classification queries.
+2. Symbolic relaxation and adaptive latency splitting avoid exhaustive
+   latency-cell search when the relaxation is tight enough, while full-depth
+   splitting gives the exact latency-level limit.
+
+### Result Summary
+
+Under the uniform `epsilon=0.05`, `k=5` setting, the verifier certifies the
+MNIST F2F SNN and returns exact non-robust witnesses for Fashion-MNIST,
+CIFAR-10, and GTSRB.
+
+For scalability, adaptive latency splitting certifies the reported top-k and
+uniform MNIST settings. Full-depth splitting gives the exact latency-level
+comparison, and the 19D+1L case is certified at depth 0.
+
+## Code Map
+
+| Paper component | Code |
+|---|---|
+| F2F MLP model, F2F encoding, training, checkpoint loading | `experiments/ftf_mlp_benchmark.py`: `F2FMLP`, `encode_batch`, `train_or_load` |
+| Exact latency-cell enumeration | `experiments/ftf_mlp_benchmark.py`: `verify_sample(..., mode="full")` |
+| Symbolic LP relaxation | `experiments/ftf_mlp_benchmark.py`: `build_symbolic_relaxation_lp` |
+| Latency splitting and full-depth exact limit | `experiments/ftf_mlp_benchmark.py`: `build_symbolic_relaxation_lp_split`, `verify_symbolic_sample` |
+| One-sample deep split search | `experiments/adaptive_deep_cert_search.py` |
+| Tests | `tests/` |
+
+## Setup
+
+Install Python dependencies:
 
 ```bash
 uv sync
 ```
 
-The experiments use PyTorch/TorchVision datasets and write all generated files
-under `data/` and `experiments/outputs/`.
-
-For more stable LP timing, pin BLAS and HiGHS threading:
+For stable CPU timing, use one BLAS/HiGHS thread:
 
 ```bash
 export OMP_NUM_THREADS=1
@@ -36,50 +72,29 @@ export OPENBLAS_NUM_THREADS=1
 export SNNV_HIGHS_THREADS=1
 ```
 
-The code supports SciPy HiGHS by default. To use the persistent `highspy`
-backend in the symbolic LP loops:
+Optional persistent HiGHS backend for repeated LP solves:
 
 ```bash
 export SNNV_LP_BACKEND=highspy
 ```
 
-## Quick Checks
-
-Run the fast test subset:
+Run tests:
 
 ```bash
 uv run pytest tests/ -v -m "not slow"
 ```
 
-Run the full test suite:
+## Reproduce the Reported Results
 
-```bash
-uv run pytest tests/ -v
-```
+There are two reproduction modes.
 
-Print the command-line options for the main experiment scripts:
+- To audit the exact numbers in the paper, read the saved artifacts.
+- To regenerate outputs, rerun the scripts below. Rerunning with `--retrain`
+  can change model weights, margins, and runtimes.
 
-```bash
-uv run python experiments/ftf_mlp_benchmark.py --help
-uv run python experiments/run_smt_baselines.py --help
-uv run python experiments/adaptive_deep_cert_search.py --help
-```
+### 1. Audit Robustness Outcomes
 
-## Paper Result Artifacts
-
-The exact paper numbers are stored in these output artifacts:
-
-| Paper item | Source artifact |
-|---|---|
-| Table 1, our verifier rows | `experiments/outputs/table1_uniform_k5_eps005_full_depth.json` |
-| Table 1, MNIST SMT smoke | `experiments/outputs/baselines/table1_uniform_k5_eps005/smt_smoke/smt_baseline_summary.json` |
-| Table 1, Fashion-MNIST SMT smoke | `experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/smt_smoke/smt_baseline_summary.json` |
-| Table 2, top-k adaptive rows | `experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex` |
-| Table 2, uniform rows | `experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json` |
-| Table 2, full-depth and DCS follow-up rows | `experiments/outputs/ftf_mlp/table2_followup_full_depth_dcs.json` |
-| Table 2, 19D+1L smoke test | `experiments/outputs/baselines/dark19_light1/comparison_report.md` |
-
-Audit the Table 1 verifier rows:
+Print saved robustness outcomes:
 
 ```bash
 jq -r '
@@ -89,40 +104,11 @@ jq -r '
 ' experiments/outputs/table1_uniform_k5_eps005_full_depth.json
 ```
 
-Audit the Table 1 SMT smoke rows:
+### 2. Regenerate Main MNIST Runs
 
-```bash
-jq '.summary' \
-  experiments/outputs/baselines/table1_uniform_k5_eps005/smt_smoke/smt_baseline_summary.json
-
-jq '.summary' \
-  experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/smt_smoke/smt_baseline_summary.json
-```
-
-Audit the Table 2 uniform rows:
-
-```bash
-jq -r '
-  .settings[]
-  | .summary
-  | [.epsilon, .k, .seed, .certified_pct, .median_gap, .median_time_s, .median_depth]
-  | @tsv
-' experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json
-```
-
-Read the 19D+1L smoke-test report:
-
-```bash
-sed -n '1,120p' experiments/outputs/baselines/dark19_light1/comparison_report.md
-```
-
-## Reproduce Main F2F MLP Runs
-
-The main benchmark script trains or loads a checkpoint, selects correctly
-classified test samples, verifies F2F perturbation sets, and writes JSON and
-LaTeX row files.
-
-MNIST top-k/adaptive sweep:
+This command trains or loads the MNIST checkpoint in
+`experiments/outputs/ftf_mlp/`, verifies 20 correctly classified samples, and
+writes JSON and LaTeX row files.
 
 ```bash
 uv run python experiments/ftf_mlp_benchmark.py \
@@ -145,15 +131,16 @@ uv run python experiments/ftf_mlp_benchmark.py \
   --symbolic-all-settings
 ```
 
-This writes:
+Outputs:
 
 - `experiments/outputs/ftf_mlp/results.json`
 - `experiments/outputs/ftf_mlp/table_rq1_rows.tex`
 - `experiments/outputs/ftf_mlp/table_rq2_rows.tex`
 - `experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex`
-- `experiments/outputs/ftf_mlp/table_symbolic_comparison_rows.tex`
 
-Dataset-specific checkpoint runs used by the Table 1 aggregate:
+### 3. Regenerate Dataset Checkpoints Used for Robustness Outcomes
+
+Fashion-MNIST:
 
 ```bash
 uv run python experiments/ftf_mlp_benchmark.py \
@@ -172,7 +159,11 @@ uv run python experiments/ftf_mlp_benchmark.py \
   --symbolic-k 1 \
   --mc-samples 100 \
   --retrain
+```
 
+CIFAR-10:
+
+```bash
 uv run python experiments/ftf_mlp_benchmark.py \
   --output-dir experiments/outputs/cifar10_ftf_mlp_dedicated \
   --dataset cifar10 \
@@ -189,7 +180,11 @@ uv run python experiments/ftf_mlp_benchmark.py \
   --symbolic-k 1 \
   --mc-samples 100 \
   --retrain
+```
 
+GTSRB:
+
+```bash
 uv run python experiments/ftf_mlp_benchmark.py \
   --output-dir experiments/outputs/gtsrb_ftf_mlp_dedicated \
   --dataset gtsrb \
@@ -208,76 +203,45 @@ uv run python experiments/ftf_mlp_benchmark.py \
   --retrain
 ```
 
-Do not pass `--retrain` when you want to reuse an existing checkpoint. Passing
-`--retrain` regenerates model weights and may change exact margins and runtimes.
+### 4. Audit Scalability Outputs
 
-## Reproduce SMT/DCS Baseline Runs
-
-The baseline runner consumes exported F2F instances and model weights, then runs
-adapted Banerjee SMT, Seong SMT, and Seong DCS queries.
-
-The default baseline root is:
-
-```text
-../SAIV-SNN-draft/external/baselines
-```
-
-Override it with `--baseline-root` if the baseline repositories live elsewhere.
-
-Run the Table 1 MNIST SMT smoke:
+Top-k adaptive rows:
 
 ```bash
-uv run python experiments/run_smt_baselines.py \
-  --instances experiments/outputs/baselines/table1_uniform_k5_eps005/mnist_uniform_k5_eps005_instances.json \
-  --output-dir experiments/outputs/baselines/table1_uniform_k5_eps005/smt_smoke \
-  --timeout-s 60 \
-  --methods banerjee_smt seong_smt \
-  --method-limit banerjee_smt=1 seong_smt=1
+sed -n '1,20p' experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex
 ```
 
-Run the Table 1 Fashion-MNIST SMT smoke:
+Uniform adaptive rows:
 
 ```bash
-uv run python experiments/run_smt_baselines.py \
-  --instances experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/fashion_uniform_k5_eps005_instances.json \
-  --output-dir experiments/outputs/baselines/table1_uniform_k5_eps005_fashion/smt_smoke \
-  --timeout-s 60 \
-  --methods banerjee_smt seong_smt \
-  --method-limit banerjee_smt=1 seong_smt=1
+jq -r '
+  .settings[]
+  | .summary
+  | [.epsilon, .k, .seed, .certified_pct, .median_gap, .median_time_s, .median_depth]
+  | @tsv
+' experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json
 ```
 
-Run the generic MNIST baseline export and baseline comparison:
+Full-depth rows:
 
 ```bash
-uv run python experiments/export_baseline_instances.py \
-  --output-dir experiments/outputs/baselines \
-  --model-output-dir experiments/outputs/ftf_mlp \
-  --dataset mnist \
-  --epsilon 0.20 \
-  --k 1 \
-  --verify-samples 20
-
-uv run python experiments/run_smt_baselines.py \
-  --instances experiments/outputs/baselines/mnist_ftf_mlp_k1_instances.json \
-  --output-dir experiments/outputs/baselines \
-  --timeout-s 60 \
-  --method-limit banerjee_smt=1 seong_smt=1 seong_dcs=20
+jq -r '
+  .topk_full_depth[]
+  | [.setting, .epsilon, .k, .summary.median_gap, .summary.median_time_s]
+  | @tsv
+' experiments/outputs/ftf_mlp/table2_followup_full_depth_dcs.json
 ```
 
-The baseline runner writes:
+19D+1L smoke test:
 
-- `smt_baseline_results.jsonl`
-- `smt_baseline_summary.json`
-- `baseline_comparison_report.md`
-- `table_smt_baseline_rows.tex`
+```bash
+sed -n '1,120p' experiments/outputs/baselines/dark19_light1/comparison_report.md
+```
 
-## Reproduce Deep Latency-Splitting Runs
+### 5. Run a Deep Latency-Splitting Search
 
-Use `adaptive_deep_cert_search.py` for large latency-cell studies. It evaluates
-one sample at a time and writes progress after each depth, so interrupted runs
-can resume.
-
-Example:
+Use this script for one-sample large-cell studies. It writes progress after each
+depth and supports `--resume`.
 
 ```bash
 uv run python experiments/adaptive_deep_cert_search.py \
@@ -292,7 +256,7 @@ uv run python experiments/adaptive_deep_cert_search.py \
   --pixel-sampling top
 ```
 
-Resume the same run:
+Resume:
 
 ```bash
 uv run python experiments/adaptive_deep_cert_search.py \
@@ -308,70 +272,25 @@ uv run python experiments/adaptive_deep_cert_search.py \
   --resume
 ```
 
-For the 19D+1L paper smoke test, the final report is archived at:
-
-```text
-experiments/outputs/baselines/dark19_light1/comparison_report.md
-```
-
-## Legacy Validation Suite
-
-The older symbolic approximation validation experiments remain available:
-
-```bash
-uv run python experiments/run_all.py
-uv run python experiments/run_all.py --exp 2
-```
-
-They write to `experiments/outputs/exp*/`. These experiments are useful for
-checking the triangle relaxation implementation, but they are not the final
-paper table pipeline.
-
 ## Repository Layout
 
 ```text
 src/
-  snn_decomp/
-    SNNContainter.py
-    DecompositionEngine.py
-    SpikingPattern.py
-    EffectiveSynapses.py
-    sets/
-      star.py
-      zono.py
-      temporal_star.py
-      temporal_zono.py
-      ftf_star_rep.py
-      ftf_star_rep_cnn.py
-      image_star.py
-      image_zono.py
-      vertex_enum.py
-  snn_pack/
-    ConvSNN.py
-    config.py
-    utils.py
-
+  snn_decomp/                  # set representations and decomposition helpers
+  snn_pack/                    # SNN model utilities
 experiments/
-  ftf_mlp_benchmark.py          # main F2F MLP verifier benchmark
-  export_baseline_instances.py  # export MNIST instances for SMT/DCS
-  run_smt_baselines.py          # adapted SMT/DCS runners
-  adaptive_deep_cert_search.py  # depth-by-depth latency splitting
-  smoke_dcs_runtime_sweep.py    # DCS smoke-test helper
-  run_all.py                    # legacy validation suite
-
-experiments/outputs/
-  ...                           # JSON, Markdown, and LaTeX row artifacts
-
-tests/
-  test_*.py
+  ftf_mlp_benchmark.py          # main paper experiment runner
+  adaptive_deep_cert_search.py  # deep latency-splitting search
+  run_all.py                    # older validation suite
+experiments/outputs/            # saved paper artifacts and generated outputs
+tests/                          # pytest tests
 ```
 
 ## Notes
 
 - Runtimes are hardware dependent. The paper times were collected on a MacBook
-  Pro with Apple M2 Max CPU and 32 GB memory.
-- Training is stochastic even with fixed seeds. Reusing the saved checkpoints is
-  the right path when exact paper margins are needed.
-- Some final paper aggregates are archived output artifacts rather than a single
-  checked-in wrapper command. The source files are listed in "Paper Result
-  Artifacts" above.
+  Pro with an Apple M2 Max CPU and 32 GB memory.
+- Reusing saved checkpoints is the right path for exact paper margins.
+- `--retrain` regenerates weights and can change results.
+- Older rate-coding and demo scripts remain in `examples/`, but they are not used
+  for the current paper results.
