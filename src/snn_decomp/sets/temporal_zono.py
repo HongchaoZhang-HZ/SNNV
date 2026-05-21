@@ -873,7 +873,7 @@ class TemporalZono(Zono):
         Upper facet: sigma <= (U_temp - lb) / (theta - lb)
         Lower facet: sigma >= (U_temp - theta) / (ub - theta)
 
-        See docs/symbolic_approximation_design.md for full derivation.
+        The implementation below encodes these convex-hull constraints directly.
         """
         from .star import Star
         from scipy.optimize import linprog

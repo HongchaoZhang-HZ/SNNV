@@ -1,7 +1,7 @@
 # Experimental Protocol: Validating the Symbolic Approximation Design
 
 **Date:** 2026-04-02
-**Objective:** Validate the three key innovations proposed in `docs/symbolic_approximation_design.md` using the existing SNNV MNIST verification infrastructure.
+**Objective:** Validate the symbolic approximation approach using the existing SNNV MNIST verification infrastructure.
 
 ---
 

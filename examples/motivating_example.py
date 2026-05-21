@@ -15,12 +15,15 @@ Usage (from SNNV repo root):
     uv run python examples/motivating_example.py
 
 Output:
-    /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/figs/motivating_example.pdf
-    /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/figs/motivating_example.png
+    experiments/outputs/figures/motivating_example.pdf
+    experiments/outputs/figures/motivating_example.png
+
+Set SNNV_FIG_DIR to write the figure somewhere else, for example a paper repo.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -47,7 +50,7 @@ from snn_classifier_mnist_ftf import SNNClassifier, encode_first_to_fire
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 CKPT = REPO_ROOT / "examples" / "MNIST_examples" / "checkpoints" / "snn_mnist_best.pth"
-OUT_DIR = Path("/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/figs")
+OUT_DIR = Path(os.environ.get("SNNV_FIG_DIR", REPO_ROOT / "experiments" / "outputs" / "figures"))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT_PDF = OUT_DIR / "motivating_example.pdf"
 OUT_PNG = OUT_DIR / "motivating_example.png"

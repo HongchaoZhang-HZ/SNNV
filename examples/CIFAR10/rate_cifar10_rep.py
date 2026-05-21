@@ -17,7 +17,6 @@ Pipeline:
 Usage:
         uv run python examples/CIFAR10/rate_cifar10_rep.py [--image-idx 0] [--epsilon 0.05] [--samples 100]
 
-Author: SNNV Project
 """
 
 import argparse

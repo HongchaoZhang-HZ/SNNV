@@ -19,7 +19,6 @@ Pipeline:
 Usage:
     uv run python examples/MNIST_examples/rate_scnn_star_rep.py [--image-idx 0] [--epsilon 0.05] [--samples 100]
 
-Author: SNNV Project
 """
 
 import argparse

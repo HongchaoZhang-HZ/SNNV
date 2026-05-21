@@ -27,7 +27,6 @@ Key differences from ftf_scnn_star_rep.py (which DOES work):
 3. Limited: Only 1-3 pixels due to case splitting explosion
 4. Incomplete: CNN layers not yet supported
 
-Author: SNNV Project
 """
 
 import argparse

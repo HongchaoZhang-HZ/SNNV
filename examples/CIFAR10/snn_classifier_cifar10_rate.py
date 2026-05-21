@@ -15,7 +15,6 @@ Network Architecture (same conv structure as FTF variant):
 Usage:
     uv run python examples/CIFAR10/snn_classifier_cifar10_rate.py
 
-Author: SNNV Project
 """
 
 import os
