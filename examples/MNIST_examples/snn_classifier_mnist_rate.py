@@ -15,7 +15,6 @@ Network Architecture (same conv structure as FTF variant):
 Usage:
     uv run python examples/MNIST_examples/snn_classifier_mnist_rate.py
 
-Author: SNNV Project
 """
 
 import os

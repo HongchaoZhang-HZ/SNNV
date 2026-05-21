@@ -112,7 +112,7 @@ print(f"LIF1 bounds: [{lb}, {ub}]")
 
 ## Future Improvements
 
-See `openspec/changes/add-ftf-star-representation/design.md` for:
+Possible follow-up work:
 - Parallelization of spike enumeration
 - Smart sampling for high-dimensional inputs
 - Support for other encoding schemes

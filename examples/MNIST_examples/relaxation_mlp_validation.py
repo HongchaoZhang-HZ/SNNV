@@ -9,8 +9,6 @@ The triangle relaxation replaces binary spike decisions sigma in {0,1} with
 continuous sigma in [0,1] subject to convex hull constraints, yielding a
 sound over-approximation in polynomial time.
 
-See docs/symbolic_approximation_design.md for the full design.
-
 Usage:
     uv run python examples/MNIST_examples/relaxation_mlp_validation.py
 """
