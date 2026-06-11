@@ -535,6 +535,10 @@ class _HighsPreparedLP:
         status = self.highs.getModelStatus()
         if status != self.highspy.HighsModelStatus.kOptimal:
             A_ub_mat, b_ub_vec, A_eq_mat, b_eq_vec = self.lp_matrices
+
+            # Bound relaxation to avoid collapse
+            b_ub_vec += 1e-5
+            
             res = linprog(
                 c,
                 A_ub=A_ub_mat,
