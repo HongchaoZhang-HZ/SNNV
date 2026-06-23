@@ -6,6 +6,11 @@ from .input_constraints import (
     encode_bounds_to_feasible_times,
 )
 from .pipeline import propagate_temporal_convsnn_bounds
+from .properties import (
+    FirstSpikeTimeBounds,
+    certify_earliest_spike_target,
+    compute_output_first_spike_time_bounds,
+)
 from .semantics import (
     propagate_conv2d_bounds,
     propagate_conv2d_layer,
@@ -20,6 +25,7 @@ from .state import LayerTemporalBounds, TemporalBounds, TemporalPropagationState
 __all__ = [
     "Conv2DSpec",
     "EncodedTemporalInputSet",
+    "FirstSpikeTimeBounds",
     "IFLayerSpec",
     "LinearSpec",
     "LayerTemporalBounds",
@@ -28,6 +34,8 @@ __all__ = [
     "TemporalPropagationState",
     "TemporalConvSNNSpec",
     "build_pixel_perturbation_bounds",
+    "certify_earliest_spike_target",
+    "compute_output_first_spike_time_bounds",
     "encode_bounds_to_feasible_times",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
