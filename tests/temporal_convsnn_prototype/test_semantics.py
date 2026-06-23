@@ -20,6 +20,8 @@ from temporal_convsnn_prototype import (
     propagate_conv2d_layer,
     propagate_if_bounds,
     propagate_if_layer,
+    propagate_linear_bounds,
+    propagate_linear_layer,
 )
 
 
@@ -207,3 +209,66 @@ class TestIFSemantics:
         assert len(next_state.layer_bounds) == 1
         assert next_state.layer_bounds[0].layer_name == "if1"
         assert next_state.layer_bounds[0].bounds.shape == (1, *if1.output_shape, spec.time_horizon)
+
+
+class TestLinearSemantics:
+    @pytest.mark.unit
+    def test_point_bounds_match_exact_linear_per_timestep(self, spec):
+        fc = spec.layers[-1]
+        x = torch.rand((2, 16, 4, 4, spec.time_horizon))
+        bounds = TemporalBounds(lower=x, upper=x)
+
+        propagated = propagate_linear_bounds(fc, bounds)
+
+        expected = []
+        for step in range(spec.time_horizon):
+            expected.append(F.linear(x[..., step].reshape(2, -1), fc.weight, fc.bias))
+        expected = torch.stack(expected, dim=-1)
+
+        assert torch.allclose(propagated.lower, expected, atol=1e-6, rtol=1e-5)
+        assert torch.allclose(propagated.upper, expected, atol=1e-6, rtol=1e-5)
+
+    @pytest.mark.unit
+    def test_interval_propagation_is_conservative_with_mixed_sign_weights(self):
+        from temporal_convsnn_prototype.specs import LinearSpec
+
+        weight = torch.tensor([[1.0, -2.0, 0.5, -1.5]], dtype=torch.float32)
+        bias = torch.tensor([0.25], dtype=torch.float32)
+        layer = LinearSpec(
+            name="toy_fc",
+            kind="linear",
+            input_features=4,
+            output_features=1,
+            input_shape=(4,),
+            output_shape=(1,),
+            weight=weight,
+            bias=bias,
+        )
+        lower = torch.zeros((1, 4, 1), dtype=torch.float32)
+        upper = torch.ones((1, 4, 1), dtype=torch.float32)
+
+        propagated = propagate_linear_bounds(layer, TemporalBounds(lower=lower, upper=upper))
+
+        assert torch.allclose(propagated.lower[..., 0], torch.full((1, 1), -3.25))
+        assert torch.allclose(propagated.upper[..., 0], torch.full((1, 1), 1.75))
+
+    @pytest.mark.unit
+    def test_propagate_linear_layer_appends_to_state(self, spec):
+        fc = spec.layers[-1]
+        state = initialize_propagation_state(
+            spec,
+            TemporalBounds(
+                lower=torch.zeros((1, *spec.input_shape, spec.time_horizon)),
+                upper=torch.ones((1, *spec.input_shape, spec.time_horizon)),
+            ),
+        )
+        fc_bounds = TemporalBounds(
+            lower=torch.zeros((1, 16, 4, 4, spec.time_horizon)),
+            upper=torch.ones((1, 16, 4, 4, spec.time_horizon)),
+        )
+
+        next_state = propagate_linear_layer(state, fc, bounds=fc_bounds)
+
+        assert len(next_state.layer_bounds) == 1
+        assert next_state.layer_bounds[0].layer_name == "fc"
+        assert next_state.layer_bounds[0].bounds.shape == (1, fc.output_features, spec.time_horizon)

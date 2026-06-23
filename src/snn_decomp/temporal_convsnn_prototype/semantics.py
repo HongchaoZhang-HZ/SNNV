@@ -3,7 +3,7 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
-from .specs import Conv2DSpec, IFLayerSpec
+from .specs import Conv2DSpec, IFLayerSpec, LinearSpec
 from .state import TemporalBounds, TemporalPropagationState
 
 
@@ -143,6 +143,62 @@ def propagate_if_layer(
     return state.append(layer_name=layer.name, layer_kind=layer.kind, bounds=output_bounds)
 
 
+def propagate_linear_bounds(
+    layer: LinearSpec,
+    bounds: TemporalBounds,
+) -> TemporalBounds:
+    """
+    Propagate interval bounds through the final affine readout.
+
+    Accepted input shapes are:
+    - `(batch, channels, height, width, time)` for prototype feature maps
+    - `(batch, features, time)` for already-flattened temporal features
+    """
+
+    flat_lower, flat_upper = _flatten_linear_input(layer, bounds)
+    weight_pos = torch.clamp(layer.weight, min=0.0)
+    weight_neg = torch.clamp(layer.weight, max=0.0)
+
+    lower_out = []
+    upper_out = []
+    for step in range(flat_lower.shape[-1]):
+        lower_t = flat_lower[..., step]
+        upper_t = flat_upper[..., step]
+
+        lower_step = F.linear(lower_t, weight_pos, bias=None) + F.linear(
+            upper_t, weight_neg, bias=None
+        )
+        upper_step = F.linear(upper_t, weight_pos, bias=None) + F.linear(
+            lower_t, weight_neg, bias=None
+        )
+
+        if layer.bias is not None:
+            lower_step = lower_step + layer.bias.view(1, -1)
+            upper_step = upper_step + layer.bias.view(1, -1)
+
+        lower_out.append(lower_step)
+        upper_out.append(upper_step)
+
+    return TemporalBounds(
+        lower=torch.stack(lower_out, dim=-1),
+        upper=torch.stack(upper_out, dim=-1),
+    )
+
+
+def propagate_linear_layer(
+    state: TemporalPropagationState,
+    layer: LinearSpec,
+    bounds: TemporalBounds | None = None,
+) -> TemporalPropagationState:
+    """
+    Propagate one affine readout layer and append its bounds to the state trace.
+    """
+
+    source_bounds = state.input_bounds if bounds is None else bounds
+    output_bounds = propagate_linear_bounds(layer, source_bounds)
+    return state.append(layer_name=layer.name, layer_kind=layer.kind, bounds=output_bounds)
+
+
 def _validate_conv2d_input(layer: Conv2DSpec, bounds: TemporalBounds) -> None:
     if len(bounds.shape) != 5:
         raise ValueError("Conv2d propagation expects bounds with shape (batch, channels, height, width, time)")
@@ -161,3 +217,33 @@ def _validate_if_input(layer: IFLayerSpec, bounds: TemporalBounds) -> None:
     actual = bounds.shape[1:4]
     if actual != expected:
         raise ValueError(f"IF input shape mismatch: expected (*, {expected}, time), got {bounds.shape}")
+
+
+def _flatten_linear_input(
+    layer: LinearSpec,
+    bounds: TemporalBounds,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    if len(bounds.shape) == 5:
+        batch, channels, height, width, time_horizon = bounds.shape
+        flat_dim = channels * height * width
+        if flat_dim != layer.input_features:
+            raise ValueError(
+                f"Linear input feature mismatch: expected {layer.input_features}, got {flat_dim}"
+            )
+        return (
+            bounds.lower.reshape(batch, flat_dim, time_horizon),
+            bounds.upper.reshape(batch, flat_dim, time_horizon),
+        )
+
+    if len(bounds.shape) == 3:
+        actual_features = bounds.shape[1]
+        if actual_features != layer.input_features:
+            raise ValueError(
+                f"Linear input feature mismatch: expected {layer.input_features}, got {actual_features}"
+            )
+        return bounds.lower, bounds.upper
+
+    raise ValueError(
+        "Linear propagation expects bounds with shape (batch, channels, height, width, time) "
+        "or (batch, features, time)"
+    )

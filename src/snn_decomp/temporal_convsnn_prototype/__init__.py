@@ -10,6 +10,8 @@ from .semantics import (
     propagate_conv2d_layer,
     propagate_if_bounds,
     propagate_if_layer,
+    propagate_linear_bounds,
+    propagate_linear_layer,
 )
 from .specs import Conv2DSpec, IFLayerSpec, LinearSpec, TemporalConvSNNSpec
 from .state import LayerTemporalBounds, TemporalBounds, TemporalPropagationState, initialize_propagation_state
@@ -32,4 +34,6 @@ __all__ = [
     "propagate_conv2d_layer",
     "propagate_if_bounds",
     "propagate_if_layer",
+    "propagate_linear_bounds",
+    "propagate_linear_layer",
 ]
