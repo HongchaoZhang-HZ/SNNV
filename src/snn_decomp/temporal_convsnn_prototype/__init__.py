@@ -5,6 +5,7 @@ from .input_constraints import (
     build_pixel_perturbation_bounds,
     encode_bounds_to_feasible_times,
 )
+from .pipeline import propagate_temporal_convsnn_bounds
 from .semantics import (
     propagate_conv2d_bounds,
     propagate_conv2d_layer,
@@ -30,6 +31,7 @@ __all__ = [
     "encode_bounds_to_feasible_times",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
+    "propagate_temporal_convsnn_bounds",
     "propagate_conv2d_bounds",
     "propagate_conv2d_layer",
     "propagate_if_bounds",
