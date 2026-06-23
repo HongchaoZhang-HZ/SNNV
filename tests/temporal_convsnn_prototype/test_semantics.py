@@ -18,6 +18,8 @@ from temporal_convsnn_prototype import (
     initialize_propagation_state,
     propagate_conv2d_bounds,
     propagate_conv2d_layer,
+    propagate_if_bounds,
+    propagate_if_layer,
 )
 
 
@@ -38,6 +40,7 @@ def _load_model_package():
 
 
 model_pkg = _load_model_package()
+SingleSpikeIFNode = model_pkg.SingleSpikeIFNode
 TemporalConvSNNPrototype = model_pkg.TemporalConvSNNPrototype
 TemporalConvSNNPrototypeConfig = model_pkg.TemporalConvSNNPrototypeConfig
 
@@ -128,3 +131,79 @@ class TestConv2DSemantics:
 
         with pytest.raises(ValueError, match="input shape mismatch"):
             propagate_conv2d_bounds(conv1, TemporalBounds(lower=lower, upper=upper))
+
+
+class TestIFSemantics:
+    @pytest.mark.unit
+    def test_point_bounds_match_single_spike_if_forward(self):
+        from temporal_convsnn_prototype.specs import IFLayerSpec
+
+        if1 = IFLayerSpec(
+            name="toy_if",
+            kind="if",
+            input_shape=(1, 1, 1),
+            output_shape=(1, 1, 1),
+            threshold=1.0,
+            reset="hard_zero_clamped_after_first_spike",
+        )
+        current = torch.tensor([[[[[0.4, 0.7, 1.2]]]]], dtype=torch.float32)
+        bounds = TemporalBounds(lower=current, upper=current)
+
+        propagated = propagate_if_bounds(if1, bounds)
+
+        node = SingleSpikeIFNode(threshold=if1.threshold)
+        state = node.init_state(
+            batch_size=1,
+            spatial_shape=(1, 1, 1),
+            device=current.device,
+            dtype=current.dtype,
+        )
+        expected = []
+        for step in range(current.shape[-1]):
+            spike, state = node(current[..., step], state)
+            expected.append(spike)
+        expected = torch.stack(expected, dim=-1)
+
+        assert torch.allclose(propagated.lower, expected)
+        assert torch.allclose(propagated.upper, expected)
+
+    @pytest.mark.unit
+    def test_definite_spike_clamps_future_outputs_to_zero(self):
+        from temporal_convsnn_prototype.specs import IFLayerSpec
+
+        layer = IFLayerSpec(
+            name="toy_if",
+            kind="if",
+            input_shape=(1, 1, 1),
+            output_shape=(1, 1, 1),
+            threshold=1.0,
+            reset="hard_zero_clamped_after_first_spike",
+        )
+        lower = torch.tensor([[[[[1.2, 2.0, 2.0]]]]], dtype=torch.float32)
+        upper = torch.tensor([[[[[1.5, 2.5, 2.5]]]]], dtype=torch.float32)
+
+        propagated = propagate_if_bounds(layer, TemporalBounds(lower=lower, upper=upper))
+
+        assert propagated.lower.tolist() == [[[[[1.0, 0.0, 0.0]]]]]
+        assert propagated.upper.tolist() == [[[[[1.0, 0.0, 0.0]]]]]
+
+    @pytest.mark.unit
+    def test_propagate_if_layer_appends_to_state(self, spec):
+        if1 = spec.layers[1]
+        state = initialize_propagation_state(
+            spec,
+            TemporalBounds(
+                lower=torch.zeros((1, *spec.input_shape, spec.time_horizon)),
+                upper=torch.ones((1, *spec.input_shape, spec.time_horizon)),
+            ),
+        )
+        if_bounds = TemporalBounds(
+            lower=torch.zeros((1, *if1.input_shape, spec.time_horizon)),
+            upper=torch.ones((1, *if1.input_shape, spec.time_horizon)),
+        )
+
+        next_state = propagate_if_layer(state, if1, bounds=if_bounds)
+
+        assert len(next_state.layer_bounds) == 1
+        assert next_state.layer_bounds[0].layer_name == "if1"
+        assert next_state.layer_bounds[0].bounds.shape == (1, *if1.output_shape, spec.time_horizon)

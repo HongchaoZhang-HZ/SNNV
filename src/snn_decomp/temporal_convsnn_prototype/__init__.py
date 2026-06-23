@@ -5,7 +5,12 @@ from .input_constraints import (
     build_pixel_perturbation_bounds,
     encode_bounds_to_feasible_times,
 )
-from .semantics import propagate_conv2d_bounds, propagate_conv2d_layer
+from .semantics import (
+    propagate_conv2d_bounds,
+    propagate_conv2d_layer,
+    propagate_if_bounds,
+    propagate_if_layer,
+)
 from .specs import Conv2DSpec, IFLayerSpec, LinearSpec, TemporalConvSNNSpec
 from .state import LayerTemporalBounds, TemporalBounds, TemporalPropagationState, initialize_propagation_state
 
@@ -25,4 +30,6 @@ __all__ = [
     "initialize_propagation_state",
     "propagate_conv2d_bounds",
     "propagate_conv2d_layer",
+    "propagate_if_bounds",
+    "propagate_if_layer",
 ]
