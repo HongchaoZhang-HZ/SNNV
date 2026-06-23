@@ -12,6 +12,7 @@ SNN_DECOMP_TEMPORAL_PARENT = ROOT / "src" / "snn_decomp"
 sys.path.insert(0, str(SNN_DECOMP_TEMPORAL_PARENT))
 
 from temporal_convsnn_prototype import (
+    PixelPerturbationBounds,
     build_pixel_perturbation_bounds,
     encode_bounds_to_feasible_times,
 )
@@ -97,4 +98,23 @@ class TestEncodedTemporalInputSet:
         encoded = encode_bounds_to_feasible_times(bounds, config)
 
         assert encoded.base_spike_times.item() == 2
+        assert encoded.feasible_time_mask[0].tolist() == [False, False, True, False, False]
+
+    @pytest.mark.unit
+    def test_non_default_input_range_matches_executable_encoder(self):
+        bounds = PixelPerturbationBounds(
+            nominal=torch.tensor([[[0.0, 128.0, 255.0]]], dtype=torch.float32),
+            lower=torch.tensor([[[0.0, 108.0, 255.0]]], dtype=torch.float32),
+            upper=torch.tensor([[[0.0, 148.0, 255.0]]], dtype=torch.float32),
+            perturbed_flat_indices=torch.tensor([1]),
+        )
+        config = TTFSInputEncodingConfig(
+            time_horizon=5,
+            input_min=0.0,
+            input_max=255.0,
+        )
+
+        encoded = encode_bounds_to_feasible_times(bounds, config)
+
+        assert encoded.base_spike_times.tolist() == [[[4, 2, 0]]]
         assert encoded.feasible_time_mask[0].tolist() == [False, False, True, False, False]

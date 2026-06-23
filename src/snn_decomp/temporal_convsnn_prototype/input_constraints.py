@@ -99,8 +99,12 @@ def encode_bounds_to_feasible_times(
     Compile pixel perturbation bounds into per-pixel feasible TTFS spike times.
     """
 
-    time_horizon, alpha = _resolve_encoding_parameters(encoding_config)
-    base_spike_times = _encode_to_spike_times(pixel_bounds.nominal, alpha, time_horizon)
+    time_horizon, alpha, input_min, input_max = _resolve_encoding_parameters(encoding_config)
+    nominal = _normalize_for_encoding(pixel_bounds.nominal, input_min=input_min, input_max=input_max)
+    lower = _normalize_for_encoding(pixel_bounds.lower, input_min=input_min, input_max=input_max)
+    upper = _normalize_for_encoding(pixel_bounds.upper, input_min=input_min, input_max=input_max)
+
+    base_spike_times = _encode_to_spike_times(nominal, alpha, time_horizon)
 
     num_perturbed = int(pixel_bounds.perturbed_flat_indices.numel())
     feasible_time_mask = torch.zeros(
@@ -109,8 +113,8 @@ def encode_bounds_to_feasible_times(
         device=pixel_bounds.nominal.device,
     )
 
-    flat_lower = pixel_bounds.lower.reshape(-1)
-    flat_upper = pixel_bounds.upper.reshape(-1)
+    flat_lower = lower.reshape(-1)
+    flat_upper = upper.reshape(-1)
 
     for row, flat_idx in enumerate(pixel_bounds.perturbed_flat_indices.tolist()):
         feasible_time_mask[row] = _feasible_times_for_interval(
@@ -139,7 +143,7 @@ def _select_perturbed_pixels(flat_image: torch.Tensor, k: int) -> torch.Tensor:
     return non_background[order[-k:]].to(dtype=torch.long)
 
 
-def _resolve_encoding_parameters(encoding_config) -> tuple[int, float]:
+def _resolve_encoding_parameters(encoding_config) -> tuple[int, float, float, float]:
     time_horizon = int(encoding_config.time_horizon)
     if time_horizon <= 0:
         raise ValueError("time_horizon must be positive")
@@ -156,7 +160,20 @@ def _resolve_encoding_parameters(encoding_config) -> tuple[int, float]:
     if alpha > time_horizon - 1:
         raise ValueError("alpha must fit within the discrete time horizon")
 
-    return time_horizon, alpha
+    return time_horizon, alpha, input_min, input_max
+
+
+def _normalize_for_encoding(
+    image: torch.Tensor,
+    *,
+    input_min: float,
+    input_max: float,
+) -> torch.Tensor:
+    return torch.clamp(
+        (image.to(dtype=torch.float32) - input_min) / (input_max - input_min),
+        min=0.0,
+        max=1.0,
+    )
 
 
 def _encode_to_spike_times(
