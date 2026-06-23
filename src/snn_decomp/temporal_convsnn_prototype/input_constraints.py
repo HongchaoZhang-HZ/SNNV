@@ -5,6 +5,8 @@ from typing import Optional
 
 import torch
 
+from .state import TemporalBounds
+
 
 @dataclass(frozen=True)
 class PixelPerturbationBounds:
@@ -132,6 +134,55 @@ def encode_bounds_to_feasible_times(
     )
 
 
+def compile_encoded_input_to_temporal_bounds(
+    encoded_input: EncodedTemporalInputSet,
+    encoding_config=None,
+) -> TemporalBounds:
+    """
+    Compile TTFS feasible times into verifier-side temporal interval bounds.
+
+    Unperturbed pixels remain exact one-hot spike trains at their nominal spike
+    times. Perturbed pixels preserve only the option-1 tightening:
+    infeasible times are fixed to zero, and singleton feasible sets are compiled
+    back into exact one-hot spikes.
+    """
+
+    time_horizon = _resolve_time_horizon(encoded_input, encoding_config)
+    spatial_shape = encoded_input.pixel_bounds.nominal.shape
+    output_shape = (1, *spatial_shape, time_horizon)
+    device = encoded_input.base_spike_times.device
+    dtype = encoded_input.pixel_bounds.nominal.dtype
+
+    lower = torch.zeros(output_shape, dtype=dtype, device=device)
+    upper = torch.zeros(output_shape, dtype=dtype, device=device)
+
+    base_one_hot = torch.nn.functional.one_hot(
+        encoded_input.base_spike_times.to(dtype=torch.long),
+        num_classes=time_horizon,
+    ).to(dtype=dtype)
+    lower[0] = base_one_hot
+    upper[0] = base_one_hot
+
+    flat_lower = lower.reshape(-1, time_horizon)
+    flat_upper = upper.reshape(-1, time_horizon)
+
+    for row, flat_idx in enumerate(encoded_input.perturbed_flat_indices.tolist()):
+        feasible_mask = encoded_input.feasible_time_mask[row]
+        flat_lower[flat_idx].zero_()
+        flat_upper[flat_idx].zero_()
+
+        feasible_count = int(feasible_mask.sum().item())
+        if feasible_count == 1:
+            chosen_step = int(torch.nonzero(feasible_mask, as_tuple=False).item())
+            flat_lower[flat_idx, chosen_step] = 1.0
+            flat_upper[flat_idx, chosen_step] = 1.0
+            continue
+
+        flat_upper[flat_idx, feasible_mask] = 1.0
+
+    return TemporalBounds(lower=lower, upper=upper)
+
+
 def _select_perturbed_pixels(flat_image: torch.Tensor, k: int) -> torch.Tensor:
     non_background = torch.nonzero(flat_image > 0, as_tuple=False).flatten()
     if non_background.numel() == 0 or k == 0:
@@ -141,6 +192,22 @@ def _select_perturbed_pixels(flat_image: torch.Tensor, k: int) -> torch.Tensor:
 
     order = torch.argsort(flat_image[non_background])
     return non_background[order[-k:]].to(dtype=torch.long)
+
+
+def _resolve_time_horizon(
+    encoded_input: EncodedTemporalInputSet,
+    encoding_config,
+) -> int:
+    if encoding_config is not None:
+        time_horizon = int(encoding_config.time_horizon)
+    elif encoded_input.feasible_time_mask.numel() > 0:
+        time_horizon = int(encoded_input.feasible_time_mask.shape[1])
+    else:
+        time_horizon = int(encoded_input.base_spike_times.max().item()) + 1
+
+    if time_horizon <= 0:
+        raise ValueError("time_horizon must be positive")
+    return time_horizon
 
 
 def _resolve_encoding_parameters(encoding_config) -> tuple[int, float, float, float]:

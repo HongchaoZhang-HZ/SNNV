@@ -14,6 +14,7 @@ sys.path.insert(0, str(SNN_DECOMP_TEMPORAL_PARENT))
 from temporal_convsnn_prototype import (
     PixelPerturbationBounds,
     build_pixel_perturbation_bounds,
+    compile_encoded_input_to_temporal_bounds,
     encode_bounds_to_feasible_times,
 )
 
@@ -118,3 +119,41 @@ class TestEncodedTemporalInputSet:
 
         assert encoded.base_spike_times.tolist() == [[[4, 2, 0]]]
         assert encoded.feasible_time_mask[0].tolist() == [False, False, True, False, False]
+
+
+class TestEncodedInputCompilation:
+    @pytest.mark.unit
+    def test_singleton_feasible_time_is_compiled_as_exact_one_hot(self):
+        image = torch.tensor([[[0.625]]], dtype=torch.float32)
+        bounds = build_pixel_perturbation_bounds(
+            image,
+            epsilon=0.0,
+            k=1,
+            perturbed_flat_indices=torch.tensor([0]),
+        )
+        config = TTFSInputEncodingConfig(time_horizon=5)
+
+        encoded = encode_bounds_to_feasible_times(bounds, config)
+        compiled = compile_encoded_input_to_temporal_bounds(encoded, config)
+
+        assert compiled.shape == (1, 1, 1, 1, 5)
+        assert compiled.lower.tolist() == [[[[[0.0, 0.0, 1.0, 0.0, 0.0]]]]]
+        assert compiled.upper.tolist() == [[[[[0.0, 0.0, 1.0, 0.0, 0.0]]]]]
+
+    @pytest.mark.unit
+    def test_non_singleton_pixel_keeps_only_feasible_times_relaxed(self):
+        image = torch.tensor([[[0.0, 0.57, 1.0]]], dtype=torch.float32)
+        bounds = build_pixel_perturbation_bounds(
+            image,
+            epsilon=0.19,
+            k=1,
+            perturbed_flat_indices=torch.tensor([1]),
+        )
+        config = TTFSInputEncodingConfig(time_horizon=5)
+
+        encoded = encode_bounds_to_feasible_times(bounds, config)
+        compiled = compile_encoded_input_to_temporal_bounds(encoded, config)
+
+        assert compiled.shape == (1, 1, 1, 3, 5)
+        assert compiled.lower.tolist() == [[[[[0.0, 0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0, 0.0]]]]]
+        assert compiled.upper.tolist() == [[[[[0.0, 0.0, 0.0, 0.0, 1.0], [0.0, 1.0, 1.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0, 0.0]]]]]

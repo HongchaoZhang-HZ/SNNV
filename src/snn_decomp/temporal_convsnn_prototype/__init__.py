@@ -3,6 +3,7 @@ from .input_constraints import (
     EncodedTemporalInputSet,
     PixelPerturbationBounds,
     build_pixel_perturbation_bounds,
+    compile_encoded_input_to_temporal_bounds,
     encode_bounds_to_feasible_times,
 )
 from .pipeline import propagate_temporal_convsnn_bounds
@@ -34,6 +35,7 @@ __all__ = [
     "TemporalPropagationState",
     "TemporalConvSNNSpec",
     "build_pixel_perturbation_bounds",
+    "compile_encoded_input_to_temporal_bounds",
     "certify_earliest_spike_target",
     "compute_output_first_spike_time_bounds",
     "encode_bounds_to_feasible_times",
