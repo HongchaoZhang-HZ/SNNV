@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 from typing import Optional
 
@@ -40,6 +41,10 @@ class EncodedTemporalInputSet:
     @property
     def perturbed_flat_indices(self) -> torch.Tensor:
         return self.pixel_bounds.perturbed_flat_indices
+
+
+class CaseSplitBudgetExceededError(ValueError):
+    """Raised when exact input branching would exceed the requested budget."""
 
 
 def build_pixel_perturbation_bounds(
@@ -181,6 +186,88 @@ def compile_encoded_input_to_temporal_bounds(
         flat_upper[flat_idx, feasible_mask] = 1.0
 
     return TemporalBounds(lower=lower, upper=upper)
+
+
+def count_encoded_input_cases(encoded_input: EncodedTemporalInputSet) -> int:
+    """
+    Count the exact TTFS input branches induced by ambiguous feasible times.
+
+    Singleton feasible sets do not branch. Each non-singleton feasible set adds
+    one factor equal to its number of feasible spike times.
+    """
+
+    branch_count = 1
+    for feasible_mask in encoded_input.feasible_time_mask:
+        feasible_count = int(feasible_mask.sum().item())
+        if feasible_count <= 0:
+            raise ValueError("Each perturbed pixel must have at least one feasible spike time")
+        if feasible_count > 1:
+            branch_count *= feasible_count
+    return branch_count
+
+
+def enumerate_encoded_input_case_bounds(
+    encoded_input: EncodedTemporalInputSet,
+    encoding_config=None,
+    *,
+    max_cases: int | None = None,
+) -> tuple[TemporalBounds, ...]:
+    """
+    Enumerate exact one-hot TTFS input cases for ambiguous feasible spike times.
+
+    This is the budgeted input-level case-splitting primitive. Unperturbed
+    pixels and singleton feasible pixels stay exact without branching. Only
+    genuinely ambiguous feasible-time sets contribute to the cartesian product.
+    """
+
+    total_cases = count_encoded_input_cases(encoded_input)
+    if max_cases is not None and total_cases > max_cases:
+        raise CaseSplitBudgetExceededError(
+            f"Exact case count {total_cases} exceeds max_cases={max_cases}"
+        )
+
+    time_horizon = _resolve_time_horizon(encoded_input, encoding_config)
+    spatial_shape = encoded_input.pixel_bounds.nominal.shape
+    output_shape = (1, *spatial_shape, time_horizon)
+    device = encoded_input.base_spike_times.device
+    dtype = encoded_input.pixel_bounds.nominal.dtype
+
+    template = torch.zeros(output_shape, dtype=dtype, device=device)
+    base_one_hot = torch.nn.functional.one_hot(
+        encoded_input.base_spike_times.to(dtype=torch.long),
+        num_classes=time_horizon,
+    ).to(dtype=dtype)
+    template[0] = base_one_hot
+
+    flat_template = template.reshape(-1, time_horizon)
+    ambiguous_options: list[tuple[int, tuple[int, ...]]] = []
+
+    for row, flat_idx in enumerate(encoded_input.perturbed_flat_indices.tolist()):
+        feasible_mask = encoded_input.feasible_time_mask[row]
+        feasible_steps = tuple(torch.nonzero(feasible_mask, as_tuple=False).flatten().tolist())
+        if len(feasible_steps) == 0:
+            raise ValueError("Each perturbed pixel must have at least one feasible spike time")
+
+        flat_template[flat_idx].zero_()
+        if len(feasible_steps) == 1:
+            flat_template[flat_idx, feasible_steps[0]] = 1.0
+        else:
+            ambiguous_options.append((flat_idx, feasible_steps))
+
+    if not ambiguous_options:
+        exact = template.clone()
+        return (TemporalBounds(lower=exact, upper=exact.clone()),)
+
+    cases = []
+    for selected_steps in itertools.product(*(steps for _, steps in ambiguous_options)):
+        exact_case = template.clone()
+        flat_case = exact_case.reshape(-1, time_horizon)
+        for (flat_idx, _), chosen_step in zip(ambiguous_options, selected_steps):
+            flat_case[flat_idx].zero_()
+            flat_case[flat_idx, chosen_step] = 1.0
+        cases.append(TemporalBounds(lower=exact_case, upper=exact_case.clone()))
+
+    return tuple(cases)
 
 
 def _select_perturbed_pixels(flat_image: torch.Tensor, k: int) -> torch.Tensor:
