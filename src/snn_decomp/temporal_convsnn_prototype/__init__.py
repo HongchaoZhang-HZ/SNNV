@@ -35,6 +35,7 @@ from .properties import (
     certify_earliest_spike_target,
     compute_output_first_spike_time_bounds,
 )
+from .spiking_star import PatternConditionedAffineMap, SpikingStarSet
 from .semantics import (
     propagate_conv2d_bounds,
     propagate_conv2d_layer,
@@ -59,6 +60,8 @@ __all__ = [
     "LinearSpec",
     "LayerTemporalBounds",
     "PixelPerturbationBounds",
+    "PatternConditionedAffineMap",
+    "SpikingStarSet",
     "TemporalBounds",
     "TemporalPropagationState",
     "TemporalConvSNNSpec",
