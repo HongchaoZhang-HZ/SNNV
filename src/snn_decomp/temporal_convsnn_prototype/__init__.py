@@ -25,6 +25,10 @@ from .fixed_pattern import (
     infer_firing_time_pattern_from_if_currents,
     propagate_fixed_if_trace,
 )
+from .fixed_pattern_star import (
+    FixedIFPatternStarRegion,
+    refine_star_to_fixed_if_pattern,
+)
 from .pattern_effective_synapses import (
     effective_conv2d_weights_at_time,
     effective_linear_weights_at_time,
@@ -55,6 +59,7 @@ __all__ = [
     "FirstSpikeTimeBounds",
     "FiringTimePattern",
     "FixedIFPatternConsistency",
+    "FixedIFPatternStarRegion",
     "FixedIFTrace",
     "IFLayerSpec",
     "LinearSpec",
@@ -85,6 +90,7 @@ __all__ = [
     "propagate_conv2d_bounds",
     "propagate_conv2d_layer",
     "propagate_fixed_if_trace",
+    "refine_star_to_fixed_if_pattern",
     "propagate_if_bounds",
     "propagate_if_layer",
     "propagate_linear_bounds",
