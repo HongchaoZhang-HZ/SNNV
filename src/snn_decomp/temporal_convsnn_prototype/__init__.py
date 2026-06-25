@@ -17,6 +17,11 @@ from .input_constraints import (
     encode_bounds_to_feasible_times,
     enumerate_encoded_input_case_bounds,
 )
+from .firing_time_pattern import FiringTimePattern
+from .pattern_effective_synapses import (
+    effective_conv2d_weights_at_time,
+    effective_linear_weights_at_time,
+)
 from .pipeline import propagate_temporal_convsnn_bounds
 from .properties import (
     FirstSpikeTimeBounds,
@@ -40,6 +45,7 @@ __all__ = [
     "Conv2DSpec",
     "EncodedTemporalInputSet",
     "FirstSpikeTimeBounds",
+    "FiringTimePattern",
     "IFLayerSpec",
     "LinearSpec",
     "LayerTemporalBounds",
@@ -55,6 +61,8 @@ __all__ = [
     "certify_earliest_spike_target",
     "compute_output_first_spike_time_bounds",
     "encode_bounds_to_feasible_times",
+    "effective_conv2d_weights_at_time",
+    "effective_linear_weights_at_time",
     "enumerate_encoded_input_case_bounds",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
