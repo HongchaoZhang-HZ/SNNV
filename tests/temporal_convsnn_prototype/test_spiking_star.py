@@ -13,6 +13,7 @@ sys.path.insert(0, str(SNN_DECOMP_TEMPORAL_PARENT))
 
 from temporal_convsnn_prototype import (
     FiringTimePattern,
+    FixedIFPatternStarRegion,
     PatternConditionedAffineMap,
     SpikingStarSet,
 )
@@ -102,3 +103,53 @@ def test_pattern_conditioned_affine_images_reject_pattern_mismatch():
 
     with pytest.raises(ValueError, match="pattern mismatch"):
         spiking_star.exact_affine_images((affine_map,))
+
+
+def test_spiking_star_set_uses_refined_region_for_pattern_affine_image():
+    input_star = Star.from_bounds(
+        lb=np.array([0.0]),
+        ub=np.array([1.0]),
+    )
+    pattern = FiringTimePattern(torch.tensor([0]), time_horizon=1)
+    refined_star = input_star.intersect_half_space(np.array([1.0]), 0.25)
+    region = FixedIFPatternStarRegion(
+        pattern=pattern,
+        refined_star=refined_star,
+        pre_reset_membrane_stars=(),
+        spike_stars=(),
+    )
+    spiking_star = SpikingStarSet.from_pattern_regions(
+        input_star=input_star,
+        pattern_regions=(region,),
+    )
+    affine_map = PatternConditionedAffineMap(
+        pattern=pattern,
+        matrix=np.array([[2.0]]),
+    )
+
+    (output_star,) = spiking_star.exact_affine_images((affine_map,))
+
+    assert spiking_star.pattern_regions == (region,)
+    np.testing.assert_allclose(output_star.C, refined_star.C)
+    np.testing.assert_allclose(output_star.d, refined_star.d)
+
+
+def test_spiking_star_set_rejects_region_pattern_mismatch():
+    input_star = Star.from_bounds(
+        lb=np.array([0.0]),
+        ub=np.array([1.0]),
+    )
+    pattern = FiringTimePattern(torch.tensor([0]), time_horizon=1)
+    region = FixedIFPatternStarRegion(
+        pattern=FiringTimePattern(torch.tensor([1]), time_horizon=1),
+        refined_star=input_star,
+        pre_reset_membrane_stars=(),
+        spike_stars=(),
+    )
+
+    with pytest.raises(ValueError, match="region pattern mismatch"):
+        SpikingStarSet(
+            input_star=input_star,
+            patterns=(pattern,),
+            pattern_regions=(region,),
+        )

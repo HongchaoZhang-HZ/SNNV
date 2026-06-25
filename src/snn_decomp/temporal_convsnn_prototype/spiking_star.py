@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .firing_time_pattern import FiringTimePattern
+from .fixed_pattern_star import FixedIFPatternStarRegion
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ class SpikingStarSet:
 
     input_star: object
     patterns: tuple[FiringTimePattern, ...]
+    pattern_regions: tuple[FixedIFPatternStarRegion, ...] | None = None
 
     def __post_init__(self) -> None:
         _validate_star_like(self.input_star)
@@ -61,6 +63,35 @@ class SpikingStarSet:
             raise ValueError("all patterns must share the same time_horizon")
 
         object.__setattr__(self, "patterns", patterns)
+
+        if self.pattern_regions is None:
+            return
+
+        regions = tuple(self.pattern_regions)
+        if len(regions) != len(patterns):
+            raise ValueError("pattern_regions length must match patterns length")
+        for pattern, region in zip(patterns, regions):
+            if not isinstance(region, FixedIFPatternStarRegion):
+                raise TypeError("pattern_regions must contain FixedIFPatternStarRegion instances")
+            _validate_star_like(region.refined_star)
+            if not _same_pattern(pattern, region.pattern):
+                raise ValueError("region pattern mismatch")
+
+        object.__setattr__(self, "pattern_regions", regions)
+
+    @classmethod
+    def from_pattern_regions(
+        cls,
+        *,
+        input_star: object,
+        pattern_regions: tuple[FixedIFPatternStarRegion, ...],
+    ) -> "SpikingStarSet":
+        regions = tuple(pattern_regions)
+        return cls(
+            input_star=input_star,
+            patterns=tuple(region.pattern for region in regions),
+            pattern_regions=regions,
+        )
 
     @property
     def center(self) -> np.ndarray:
@@ -99,12 +130,18 @@ class SpikingStarSet:
             raise ValueError("pattern_maps length must match the number of patterns")
 
         outputs = []
-        for expected_pattern, affine_map in zip(self.patterns, maps):
+        for idx, (expected_pattern, affine_map) in enumerate(zip(self.patterns, maps)):
             if not _same_pattern(expected_pattern, affine_map.pattern):
                 raise ValueError("pattern mismatch between SpikingStarSet and affine map")
-            outputs.append(affine_map.apply(self.input_star))
+            source_star = self._star_for_pattern_index(idx)
+            outputs.append(affine_map.apply(source_star))
 
         return tuple(outputs)
+
+    def _star_for_pattern_index(self, index: int) -> object:
+        if self.pattern_regions is None:
+            return self.input_star
+        return self.pattern_regions[index].refined_star
 
 
 def _same_pattern(left: FiringTimePattern, right: FiringTimePattern) -> bool:
