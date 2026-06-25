@@ -18,6 +18,13 @@ from .input_constraints import (
     enumerate_encoded_input_case_bounds,
 )
 from .firing_time_pattern import FiringTimePattern
+from .fixed_pattern import (
+    FixedIFPatternConsistency,
+    FixedIFTrace,
+    check_fixed_if_pattern_consistency,
+    infer_firing_time_pattern_from_if_currents,
+    propagate_fixed_if_trace,
+)
 from .pattern_effective_synapses import (
     effective_conv2d_weights_at_time,
     effective_linear_weights_at_time,
@@ -46,6 +53,8 @@ __all__ = [
     "EncodedTemporalInputSet",
     "FirstSpikeTimeBounds",
     "FiringTimePattern",
+    "FixedIFPatternConsistency",
+    "FixedIFTrace",
     "IFLayerSpec",
     "LinearSpec",
     "LayerTemporalBounds",
@@ -59,6 +68,7 @@ __all__ = [
     "count_encoded_input_cases",
     "compile_encoded_input_to_temporal_bounds",
     "certify_earliest_spike_target",
+    "check_fixed_if_pattern_consistency",
     "compute_output_first_spike_time_bounds",
     "encode_bounds_to_feasible_times",
     "effective_conv2d_weights_at_time",
@@ -66,10 +76,12 @@ __all__ = [
     "enumerate_encoded_input_case_bounds",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
+    "infer_firing_time_pattern_from_if_currents",
     "predict_temporal_convsnn_label",
     "propagate_temporal_convsnn_bounds",
     "propagate_conv2d_bounds",
     "propagate_conv2d_layer",
+    "propagate_fixed_if_trace",
     "propagate_if_bounds",
     "propagate_if_layer",
     "propagate_linear_bounds",
