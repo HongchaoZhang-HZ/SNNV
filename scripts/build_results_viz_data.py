@@ -26,26 +26,27 @@ def _pick(d: dict, keys: list[str]) -> dict:
 
 
 def build_payload(table1_path: str, smt_summary_paths: list[str]) -> dict:
-    src = json.load(open(table1_path))
+    with open(table1_path) as f:
+        src = json.load(f)
     datasets = []
     for ds in src.get("datasets", []):
-        datasets.append({
-            "dataset": ds.get("dataset"),
-            "arch": ds.get("arch"),
-            "summary": _pick(ds.get("summary", {}), SUMMARY_KEYS),
-            "rows": [_pick(r, ROW_KEYS) for r in ds.get("rows", [])],
-        })
+        entry = _pick(ds, ["dataset", "arch"])
+        entry["summary"] = _pick(ds.get("summary", {}), SUMMARY_KEYS)
+        entry["rows"] = [_pick(r, ROW_KEYS) for r in ds.get("rows", [])]
+        datasets.append(entry)
 
     baselines = []
     for p in smt_summary_paths:
         if not os.path.exists(p):
             continue
-        s = json.load(open(p))
+        with open(p) as f:
+            s = json.load(f)
         dataset_key = Path(p).parts[-3] if len(Path(p).parts) >= 3 else ""
         for row in s.get("summary", []):
             entry = _pick(row, BASELINE_KEYS)
             entry["dataset_key"] = dataset_key
-            entry["timeout_s"] = s.get("timeout_s")
+            if "timeout_s" in s:
+                entry["timeout_s"] = s["timeout_s"]
             baselines.append(entry)
 
     return {
