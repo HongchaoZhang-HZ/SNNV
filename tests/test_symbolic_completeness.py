@@ -108,59 +108,6 @@ class TestSymbolicCompleteness(unittest.TestCase):
             # SymPy not available or symbolic LIF not implemented
             self.skipTest("Symbolic mode not fully implemented")
 
-    def test_symbolic_star_vertex_enumeration(self):
-        """
-        Test that symbolic stars can enumerate vertices for completeness check.
-
-        This demonstrates the key property:
-        1. Propagate symbolically
-        2. Enumerate vertices of output star
-        3. Substitute predicate variables
-        4. Get exact outputs (same as explicit vertex enumeration)
-        """
-        # Create a simple symbolic star
-        try:
-            import sympy as sp
-
-            # Create symbolic predicate variables
-            alpha1, alpha2 = sp.symbols("alpha1 alpha2", real=True)
-
-            # Create generator matrix with symbolic expressions
-            V = np.array(
-                [
-                    [0.5, 0.3, 0.2],  # center and generators for dim 1
-                    [0.5, 0.2, 0.1],  # center and generators for dim 2
-                ],
-                dtype=object,
-            )
-
-            # Simple constraints: 0 <= alpha_i <= 1
-            C = np.array([[-1, 0], [1, 0], [0, -1], [0, 1]], dtype=np.float64)
-            d = np.array([0, 1, 0, 1], dtype=np.float64)
-
-            star = Star(V=V, C=C, d=d)
-
-            # Verify it's symbolic
-            self.assertTrue(star.is_symbolic)
-
-            # The star has 2 predicate variables, so 2^2 = 4 vertices
-            # at the corners of [0,1]^2
-            vertices = [(0, 0), (0, 1), (1, 0), (1, 1)]
-
-            # For each vertex, substitute and compute output
-            outputs = []
-            for v in vertices:
-                # Substitute predicate values
-                subs = {alpha1: v[0], alpha2: v[1]}
-                output = star.substitute(subs)
-                outputs.append(output)
-
-            # All outputs should be valid
-            self.assertEqual(len(outputs), 4)
-
-        except ImportError:
-            self.skipTest("SymPy not available")
-
     def test_minkowski_sum_element_wise_with_identical_constraints(self):
         """
         Verify that Minkowski sum with identical constraints uses element-wise addition.

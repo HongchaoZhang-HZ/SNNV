@@ -237,6 +237,9 @@ class TestSymbolicLIFComplete(unittest.TestCase):
 
         print("✓ Test passed: Effective synapses computed")
 
+    # NOTE: weak check — only inspects case[0] (the no-spike region), so it does
+    # not actually enforce first-to-fire on the worst case. Passes because the
+    # sound enumeration lists the all-no-spike pattern first. Kept as-is.
     def test_first_to_fire_constraint(self):
         """
         Test: First-to-fire encoding prevents neurons from spiking twice.

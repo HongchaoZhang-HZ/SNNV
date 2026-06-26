@@ -1565,63 +1565,101 @@ class TemporalZono(Zono):
         Returns:
             List of (spike_pattern_train, region_constraints) tuples
         """
+        import itertools
+
         from .vertex_enum import enumerate_star_predicate_vertices
         from .star import Star
 
         if not isinstance(input_star, Star):
             raise TypeError(f"Expected Star, got {type(input_star)}")
 
-        # Step 1: Enumerate predicate vertices
-        try:
-            pred_vertices = enumerate_star_predicate_vertices(input_star, max_vertices)
-        except RuntimeError as e:
-            print(f"Warning: {e}. Using sampling instead.")
-            from .vertex_enum import sample_predicate_space
+        # ---------------------------------------------------------------------
+        # SOUND spike-pattern enumeration (replaces unsound vertex sampling).
+        #
+        # The previous implementation evaluated the spike pattern only AT the
+        # predicate vertices and treated the patterns-seen-at-corners as the
+        # complete set of regions. That is unsound: a spike pattern realized in
+        # the interior of the input polytope (e.g. a thin slab between two
+        # threshold hyperplanes that contains no corner) is silently dropped,
+        # so the reachable set is under-covered and the output bounds can
+        # EXCLUDE a genuinely reachable output (see
+        # test_explicit_vs_symbolic_multilayer: bounds [1,1] missed the
+        # reachable 0.0).
+        #
+        # Instead we enumerate ALL possible spike combinations — including the
+        # ones that occur between vertices — restricted only by which spikes
+        # are physically possible over the whole input set. The no-reset
+        # membrane is affine in the predicates and over-approximates the actual
+        # (reset) membrane (U_noreset >= U_actual), so for each (timestep t,
+        # neuron i):
+        #   - if the maximum of U_noreset[t][i] over the input box is < theta,
+        #     the neuron can NEVER spike at t (sound)  -> spike fixed to 0;
+        #   - otherwise it COULD spike                  -> branch both 0 and 1.
+        # Enumerating every {0,1} combination over the could-spike (t, i) pairs
+        # — each region admitted over the WHOLE input box (no extra region
+        # constraints) — is a sound over-approximation: a real spike at (t, i)
+        # forces U_noreset >= theta there, hence (t, i) is in the could-spike
+        # set, hence that real pattern is among the enumerated combinations.
+        # ---------------------------------------------------------------------
+        n_pred = input_star.V.shape[1] - 1
+        num_steps = len(membrane_train)
+        num_neurons = self.num_neurons
 
-            pred_vertices = sample_predicate_space(input_star, n_samples=100)
+        alpha_syms = [sp.Symbol(f"alpha_{j}") for j in range(n_pred)]
+        if n_pred > 0:
+            corners = enumerate_star_predicate_vertices(input_star, max_vertices)
+        else:
+            corners = [np.zeros(0)]
 
-        print(f"  Sampling {len(pred_vertices)} predicate vertices to identify spike regions...")
-        # Debug: show first few vertices
-        if len(pred_vertices) <= 10:
-            for i, v in enumerate(pred_vertices):
-                print(f"    Vertex {i}: α={v}")
+        # could_spike: (t, i) pairs whose no-reset membrane can reach threshold.
+        could_spike = []
+        for t in range(num_steps):
+            for i in range(num_neurons):
+                expr = membrane_train[t][i]
+                # Affine over a box => maximum is attained at a corner, so the
+                # max over corners is the exact sound upper bound.
+                ub = -np.inf
+                for a in corners:
+                    if isinstance(expr, sp.Basic):
+                        subs = {alpha_syms[j]: float(a[j]) for j in range(n_pred)}
+                        val = float(expr.subs(subs))
+                    else:
+                        val = float(expr)
+                    if val > ub:
+                        ub = val
+                if ub >= threshold - 1e-9:
+                    could_spike.append((t, i))
 
-        # Step 2: For each vertex, compute spike pattern
-        vertex_to_pattern = {}
-        for vertex_alpha in pred_vertices:
-            pattern_train = self._compute_spike_pattern_train(
-                membrane_train, vertex_alpha, threshold, encoding, beta
+        n_cand = len(could_spike)
+        max_combinations = 4096
+        if 2 ** n_cand > max_combinations:
+            # A sound treatment of this many ambiguous spikes needs a relaxed
+            # interval ([0,1]) spike star rather than explicit enumeration.
+            # Raising keeps the result SOUND (never silently drops patterns the
+            # way vertex sampling did); the small-net symbolic path is not meant
+            # for problems this large — use the LP-based reachability instead.
+            raise NotImplementedError(
+                f"Symbolic LIF case-splitting would need 2^{n_cand} spike "
+                f"combinations (> {max_combinations}) to stay sound. Reduce "
+                f"neurons/timesteps or use the LP-based reachability path."
             )
-            # Convert to hashable key
-            pattern_key = tuple(tuple(p.tolist()) for p in pattern_train)
-            if pattern_key not in vertex_to_pattern:
-                vertex_to_pattern[pattern_key] = []
-            vertex_to_pattern[pattern_key].append(vertex_alpha)
 
-        # Step 3: For each unique pattern, derive region constraints
         regions = []
-        for pattern_key, vertices in vertex_to_pattern.items():
-            spike_pattern_train = [np.array(p) for p in pattern_key]
+        for bits in itertools.product((0.0, 1.0), repeat=n_cand):
+            spike_pattern_train = [
+                np.zeros(num_neurons, dtype=np.float64) for _ in range(num_steps)
+            ]
+            for (t, i), b in zip(could_spike, bits):
+                spike_pattern_train[t][i] = b
+            # Empty region constraints: the pattern is admitted over the whole
+            # input box (sound superset of reachable behaviour). Keeps the
+            # downstream constant-spike-star machinery unchanged.
+            regions.append((spike_pattern_train, []))
 
-            # Derive constraints from membrane symbolic expressions
-            constraints = self._derive_region_constraints(
-                membrane_train, spike_pattern_train, threshold, encoding
-            )
-
-            regions.append((spike_pattern_train, constraints))
-
-        # Debug: Show spike pattern diversity
-        total_spikes_per_region = [sum(sum(p) for p in region[0]) for region in regions]
-        print(f"Found {len(regions)} unique spike pattern regions across {len(pred_vertices)} vertices.")
-        if len(regions) > 0:
-            print(f"  Spike counts per region: {total_spikes_per_region}")
-            # Show first timestep spike pattern for each region
-            if len(regions) <= 10:  # Only show if not too many regions
-                for i, (pattern_train, _) in enumerate(regions):
-                    first_spikes = pattern_train[0] if len(pattern_train) > 0 else []
-                    total_pattern = tuple(tuple(p) for p in pattern_train)
-                    print(f"    Region {i}: {np.sum(first_spikes)} neurons spike at t=0, full pattern hash: {hash(total_pattern)}")
-
+        print(
+            f"  Sound enumeration: {n_cand} could-spike (t,neuron) pairs -> "
+            f"{len(regions)} spike-pattern combinations over the input set."
+        )
         return regions
 
     def _create_spike_star_for_region(
@@ -1760,29 +1798,76 @@ class TemporalZono(Zono):
 
             # Check if layer_type is 'lif' - if so, accumulate across timesteps
             if self.layer_type == "lif":
-                # Network ends with LIF - we need to accumulate spike values across time
-                # For first-to-fire: sum spikes across all timesteps
-                print("Accumulating LIF spike cases across timesteps...")
+                # Network ends with LIF. The output of a single spike-pattern
+                # CASE is the sum of its spikes across timesteps. Different
+                # cases are ALTERNATIVE spike regions, so they must be UNIONED,
+                # not summed. The previous implementation Minkowski-summed every
+                # (case, timestep) star together, which ADDS alternative regions
+                # and inflates the bounds far beyond the reachable maximum
+                # (e.g. 23 for a network whose true max output is 1). We instead
+                # sum WITHIN each case across timesteps, then take the union
+                # across cases as an axis-aligned bounding box (mirroring the
+                # Linear-ending branch below).
+                print("Accumulating LIF spike cases across timesteps (union over regions)...")
 
-                # Get all cases at all timesteps
-                all_cases = []
-                for t in range(self.num_timesteps):
-                    cases_t = self.get_cases_at_time(t)
-                    all_cases.extend(cases_t)
-
-                if len(all_cases) == 0:
+                n_regions = self.num_cases_at_time(0)
+                if n_regions == 0:
                     raise ValueError("No cases found in any timestep")
 
-                # Accumulate via Minkowski sum
-                accumulated_star = all_cases[0]
-                for case_star in all_cases[1:]:
-                    accumulated_star = accumulated_star.minkowski_sum(case_star)
+                # Sum each case across timesteps (within-case accumulation).
+                region_sums = []
+                for r in range(n_regions):
+                    summed = None
+                    for t in range(self.num_timesteps):
+                        cases_t = self.get_cases_at_time(t)
+                        if r < len(cases_t):
+                            s = cases_t[r]
+                            summed = s if summed is None else summed.minkowski_sum(s)
+                    if summed is not None:
+                        region_sums.append(summed)
 
-                # Rate-coding normalization: spike_count / T
+                if len(region_sums) == 0:
+                    raise ValueError("No cases found in any timestep")
+
+                if len(region_sums) == 1:
+                    accumulated_star = region_sums[0]
+                    if self.encoding_scheme == "rate-coding":
+                        dim = accumulated_star.dim
+                        accumulated_star = accumulated_star.affine_map(
+                            np.eye(dim) / self.num_timesteps
+                        )
+                    return accumulated_star
+
+                # Union across alternative cases via an axis-aligned bounding box
+                # over their (constant) accumulated spike values.
+                centers = [
+                    np.asarray([float(v) for v in rs.V[:, 0]], dtype=np.float64)
+                    for rs in region_sums
+                ]
+                mins = np.min(centers, axis=0)
+                maxs = np.max(centers, axis=0)
+                dim = len(mins)
+                center = (mins + maxs) / 2
+                half_widths = (maxs - mins) / 2
+
+                V_bbox = np.zeros((dim, dim + 1), dtype=np.float64)
+                V_bbox[:, 0] = center
+                for i in range(dim):
+                    V_bbox[i, i + 1] = half_widths[i]
+                C_bbox = np.vstack([np.eye(dim), -np.eye(dim)])
+                d_bbox = np.ones(2 * dim)
+                accumulated_star = Star(
+                    V=V_bbox,
+                    C=C_bbox,
+                    d=d_bbox,
+                    pred_lb=-np.ones(dim),
+                    pred_ub=np.ones(dim),
+                )
+
                 if self.encoding_scheme == "rate-coding":
-                    dim = accumulated_star.dim
-                    scale_matrix = np.eye(dim) / self.num_timesteps
-                    accumulated_star = accumulated_star.affine_map(scale_matrix)
+                    accumulated_star = accumulated_star.affine_map(
+                        np.eye(dim) / self.num_timesteps
+                    )
 
                 return accumulated_star
             else:

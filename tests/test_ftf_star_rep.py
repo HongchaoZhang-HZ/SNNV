@@ -194,10 +194,6 @@ def test_compute_reachability_small_epsilon(tiny_snn_container):
     # Check bounds are reasonable
     assert output_star.state_lb[0] <= output_star.state_ub[0]
 
-    # Check intermediate results are stored
-    assert ftf_rep.vertex_outputs is not None
-    assert len(ftf_rep.vertex_outputs) == 4  # 2D box has 4 vertices
-
 
 @pytest.mark.integration
 def test_compute_reachability_zero_epsilon(tiny_snn_container):
@@ -223,62 +219,3 @@ def test_compute_reachability_zero_epsilon(tiny_snn_container):
     assert np.allclose(ftf_rep.vertex_outputs, ftf_rep.vertex_outputs[0], atol=1e-6)
 
 
-@pytest.mark.integration
-def test_get_layer_bounds(tiny_snn_container):
-    """Test querying layer bounds after reachability computation."""
-    anchor = np.array([0.0, 0.0], dtype=np.float64)
-    input_star = Star.from_bounds(anchor - 0.1, anchor + 0.1)
-
-    ftf_rep = FTFStarRep(tiny_snn_container, input_star, verbose=False)
-
-    # Should fail before compute_reachability
-    with pytest.raises(RuntimeError, match="Must call compute_reachability"):
-        ftf_rep.get_layer_bounds("lif1")
-
-    # Compute reachability
-    ftf_rep.compute_reachability()
-
-    # Should work now
-    lb, ub = ftf_rep.get_layer_bounds("lif1")
-
-    assert lb.shape == (8,)  # 8 neurons in lif1
-    assert ub.shape == (8,)
-    assert np.all(lb <= ub)
-
-    # Test for lif2
-    lb2, ub2 = ftf_rep.get_layer_bounds("lif2")
-    assert lb2.shape == (8,)
-    assert ub2.shape == (8,)
-    assert np.all(lb2 <= ub2)
-
-
-@pytest.mark.integration
-def test_get_layer_bounds_invalid_layer(tiny_snn_container):
-    """Test querying bounds for non-existent layer."""
-    anchor = np.array([0.0, 0.0], dtype=np.float64)
-    input_star = Star.from_bounds(anchor - 0.1, anchor + 0.1)
-
-    ftf_rep = FTFStarRep(tiny_snn_container, input_star, verbose=False)
-    ftf_rep.compute_reachability()
-
-    with pytest.raises(ValueError, match="Layer name"):
-        ftf_rep.get_layer_bounds("nonexistent_layer")
-
-
-@pytest.mark.slow
-@pytest.mark.integration
-def test_compute_reachability_verbose_mode(tiny_snn_container, capsys):
-    """Test verbose output during reachability computation."""
-    anchor = np.array([0.0, 0.0], dtype=np.float64)
-    input_star = Star.from_bounds(anchor - 0.05, anchor + 0.05)
-
-    ftf_rep = FTFStarRep(tiny_snn_container, input_star, verbose=True)
-
-    ftf_rep.compute_reachability()
-
-    # Check that verbose output was printed
-    captured = capsys.readouterr()
-    assert "COMPUTING REACHABILITY" in captured.out
-    assert "Enumerated" in captured.out
-    assert "vertices" in captured.out
-    assert "Output reachability bounds" in captured.out

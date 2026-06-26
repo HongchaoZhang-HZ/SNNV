@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, SpikingStar]
+  pull_request:
+    branches: [main, SpikingStar]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra test
+      - run: uv run ruff check .
+      - name: Format check (advisory)
+        run: uv run ruff format --check .
+        continue-on-error: true
+
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --extra test
+      - name: Core tests (paper version; old symbolic path deselected)
+        run: uv run pytest -m "not legacy"
+
+  full:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --extra all
+      - name: Full suite + coverage (paper version; old symbolic path deselected)
+        run: uv run pytest -m "not legacy" --cov=src --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.python-version }}
+          path: coverage.xml

@@ -144,8 +144,9 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
-/site
+# mkdocs documentation — disabled: this project uses Sphinx and the docs site
+# lives at /site (tracked). Re-enable if mkdocs is ever added.
+# /site
 
 # mypy
 .mypy_cache/
@@ -198,6 +199,8 @@ examples/MNIST_examples/data/
 # Generated outputs
 *.aux
 *.npz
+# committed LP regression fixtures (small, deliberate)
+!tests/fixtures/*.npz
 *.png
 *.pth
 plots/
@@ -207,4 +210,5 @@ examples/trained_models/
 
 # Large files and experiment outputs
 *.json
+!site/_static/results_viz/data/*.json
 experiments/outputs/

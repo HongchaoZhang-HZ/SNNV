@@ -9,7 +9,8 @@ TemporalStar inherits from Star and extends it to the temporal dimension.
 
 from typing import List, Optional, Dict, Any
 import numpy as np
-from scipy.optimize import linprog
+
+from .lp_solve import robust_is_feasible
 
 try:
     import sympy as sp
@@ -291,7 +292,13 @@ class TemporalStar(Star):
         pred_lb: np.ndarray,
         pred_ub: np.ndarray,
     ) -> bool:
-        """Feasibility check for C·alpha <= d with box predicate bounds."""
+        """Feasibility check for C·alpha <= d with box predicate bounds.
+
+        Uses the relaxation-aware robust check so a numerically-empty (but
+        mathematically non-empty) branch is not falsely declared infeasible.
+        Dropping a real branch here would lose reachable states, so treating
+        such branches as feasible is the sound (over-approximating) choice.
+        """
         num_pred = pred_lb.shape[0]
 
         if num_pred == 0:
@@ -300,15 +307,14 @@ class TemporalStar(Star):
             return bool(np.all(d >= -1e-10))
 
         bounds = list(zip(pred_lb, pred_ub))
-        result = linprog(
-            c=np.zeros(num_pred, dtype=np.float64),
+        feasible, _ = robust_is_feasible(
+            bounds,
             A_ub=C if C.shape[0] > 0 else None,
             b_ub=d if d.shape[0] > 0 else None,
-            bounds=bounds,
-            method="highs",
-            options={"disp": False},
+            n_vars=num_pred,
+            warn_context="TemporalStar branch feasibility",
         )
-        return bool(result.success)
+        return feasible
 
     def _build_constant_spike_star(
         self,

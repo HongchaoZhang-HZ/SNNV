@@ -12,7 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Optional, Tuple, Union, Dict, Any
 
 import numpy as np
-from scipy.optimize import linprog
+
+from .lp_solve import robust_solve_bound
 
 # Optional SymPy support for symbolic expressions
 try:
@@ -114,6 +115,10 @@ class Star:
         self.dim = n
         self.num_pred = m
         self.num_constraints = C.shape[0]
+
+        # Largest constraint slack used by the most recent robust LP solve
+        # (0.0 when solved exactly). Lets callers audit numerical rescues.
+        self._last_lp_slack = 0.0
 
         # Predicate bounds
         if pred_lb is None:
@@ -440,25 +445,30 @@ class Star:
         if lp_solver not in ["default", "scipy", "scipy-highs"]:
             raise NotImplementedError(f"LP solver '{lp_solver}' not implemented")
 
-        c = f if minimize else -f
-
         # Bounds: pred_lb <= α <= pred_ub
         bounds = list(zip(self.pred_lb, self.pred_ub))
 
-        # Solve LP
-        result = linprog(
-            c,
-            A_ub=self.C,
-            b_ub=self.d,
-            bounds=bounds,
-            method="highs",
-            options={"disp": False},
-        )
+        # Robust solve: a small input perturbation can make C·α ≤ d numerically
+        # thin, which HiGHS reports as infeasible even when the set is non-empty.
+        # robust_solve_bound solves exactly when possible and otherwise rescues
+        # the bound with a minimal, sound, scale-aware relaxation (recorded in
+        # slack_used). See lp_solve.py.
+        A_ub = self.C if self.C.shape[0] > 0 else None
+        b_ub = self.d if self.C.shape[0] > 0 else None
 
-        if result.success:
-            return result.fun if minimize else -result.fun
-        else:
-            return None
+        result = robust_solve_bound(
+            f,
+            bounds,
+            A_ub=A_ub,
+            b_ub=b_ub,
+            maximize=not minimize,
+            warn_context="Star._solve_lp",
+        )
+        self._last_lp_slack = result.slack_used
+
+        if result.status == "optimal":
+            return result.value
+        return None
 
     def get_range(self, i: int, lp_solver: str = "default") -> Tuple[float, float]:
         """
@@ -492,7 +502,13 @@ class Star:
         max_val = self._solve_lp(f, minimize=False, lp_solver=lp_solver)
 
         if min_val is None or max_val is None:
-            raise ValueError("Star set has infeasible constraints")
+            # robust_solve_bound only returns None after exact solves AND a
+            # progressive scale-aware relaxation all fail — i.e. the set is
+            # genuinely (not merely numerically) empty.
+            raise ValueError(
+                "Star set has genuinely infeasible constraints "
+                "(empty after robust relaxation)"
+            )
 
         # Add center offset
         min_val += self.V[i, 0]
@@ -780,14 +796,18 @@ class Star:
             self.num_pred == other.num_pred
             and self.num_constraints == other.num_constraints
         ):
-            # Check constraint matrices and bounds
-            C_diff = np.linalg.norm(self.C - other.C)
-            d_diff = np.linalg.norm(self.d - other.d)
-            pred_lb_diff = np.linalg.norm(self.pred_lb - other.pred_lb)
-            pred_ub_diff = np.linalg.norm(self.pred_ub - other.pred_ub)
-
-            if (C_diff + d_diff + pred_lb_diff + pred_ub_diff) < tolerance:
-                identical_constraints = True
+            # Check constraint matrices and bounds. Use np.allclose (not a norm
+            # of the difference): predicate bounds are routinely +-inf for
+            # unbounded predicates, and inf - inf = nan would make the norm nan,
+            # so identical (both-inf) bounds were never detected as identical and
+            # the optimization was silently skipped. np.allclose treats matching
+            # infinities as equal and compares finite entries within tolerance.
+            identical_constraints = (
+                np.allclose(self.C, other.C, rtol=0.0, atol=tolerance)
+                and np.allclose(self.d, other.d, rtol=0.0, atol=tolerance)
+                and np.allclose(self.pred_lb, other.pred_lb, rtol=0.0, atol=tolerance)
+                and np.allclose(self.pred_ub, other.pred_ub, rtol=0.0, atol=tolerance)
+            )
 
         if identical_constraints:
             # Optimized case: Same constraints, add generators element-wise
