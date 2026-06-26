@@ -38,7 +38,11 @@ from .pattern_effective_synapses import (
     effective_conv2d_weights_at_time,
     effective_linear_weights_at_time,
 )
-from .pattern_enumeration import enumerate_spike_once_patterns
+from .pattern_enumeration import (
+    enumerate_feasible_spike_once_patterns,
+    enumerate_spike_once_patterns,
+    feasible_spike_times_from_star_currents,
+)
 from .pipeline import propagate_temporal_convsnn_bounds
 from .pipeline_exact import propagate_temporal_convsnn_spiking_stars
 from .properties import (
@@ -114,8 +118,10 @@ __all__ = [
     "effective_conv2d_weights_at_time",
     "effective_linear_weights_at_time",
     "exact_output_star_to_temporal_bounds",
+    "enumerate_feasible_spike_once_patterns",
     "enumerate_spike_once_patterns",
     "enumerate_encoded_input_case_bounds",
+    "feasible_spike_times_from_star_currents",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
     "initialize_exact_spiking_star_state",

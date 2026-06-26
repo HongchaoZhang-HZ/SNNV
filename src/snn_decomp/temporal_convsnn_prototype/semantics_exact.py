@@ -7,7 +7,7 @@ import torch
 import torch.nn.functional as F
 
 from .fixed_pattern_star import FixedIFPatternStarRegion
-from .pattern_enumeration import enumerate_spike_once_patterns
+from .pattern_enumeration import enumerate_feasible_spike_once_patterns
 from .spiking_star import PatternConditionedAffineMap, SpikingStarSet
 from .specs import Conv2DSpec, LinearSpec
 
@@ -68,12 +68,14 @@ def propagate_exact_if_layer(
     if len(current_stars_by_pattern) != len(source_stars):
         raise ValueError("current_stars_by_pattern length must match the number of source regions")
 
-    candidate_patterns = enumerate_spike_once_patterns(
-        layer_shape=layer_shape,
-        time_horizon=time_horizon,
-    )
     surviving_regions = []
     for base_star, current_stars in zip(source_stars, current_stars_by_pattern):
+        candidate_patterns = enumerate_feasible_spike_once_patterns(
+            current_stars=tuple(current_stars),
+            layer_shape=layer_shape,
+            time_horizon=time_horizon,
+            threshold=threshold,
+        )
         branched = SpikingStarSet.from_fixed_if_patterns(
             input_star=base_star,
             current_stars=tuple(current_stars),
