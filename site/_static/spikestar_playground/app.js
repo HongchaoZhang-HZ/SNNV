@@ -65,6 +65,8 @@ function drawInput(res) {
 
 // --- LIF panel: membrane V_h[t] for the 4 hidden units at the center's schedule
 function drawLif() {
+  // Illustrative membrane traces: accumulates bias each step, unlike the verifier
+  // core's cellAffine (bias added once). Visualization only — does not feed verify().
   const ctx = root.querySelector("#pg-lif").getContext("2d");
   ctx.clearRect(0, 0, S, S);
   const { T, beta, W1, b1 } = NET;

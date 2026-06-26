@@ -25,6 +25,15 @@ def _pick(d: dict, keys: list[str]) -> dict:
     return {k: d[k] for k in keys if k in d}
 
 
+def _dataset_label(path: str) -> str:
+    low = path.lower()
+    if "fashion" in low: return "Fashion-MNIST"
+    if "cifar" in low:   return "CIFAR-10"
+    if "gtsrb" in low:   return "GTSRB"
+    if "mnist" in low:   return "MNIST"
+    return Path(path).parts[-3] if len(Path(path).parts) >= 3 else ""
+
+
 def build_payload(table1_path: str, smt_summary_paths: list[str]) -> dict:
     with open(table1_path) as f:
         src = json.load(f)
@@ -41,7 +50,7 @@ def build_payload(table1_path: str, smt_summary_paths: list[str]) -> dict:
             continue
         with open(p) as f:
             s = json.load(f)
-        dataset_key = Path(p).parts[-3] if len(Path(p).parts) >= 3 else ""
+        dataset_key = _dataset_label(p)
         for row in s.get("summary", []):
             entry = _pick(row, BASELINE_KEYS)
             entry["dataset_key"] = dataset_key
@@ -62,7 +71,11 @@ def build_payload(table1_path: str, smt_summary_paths: list[str]) -> dict:
 
 
 def discover_smt_summaries(root: str = "experiments/outputs/baselines") -> list[str]:
-    return sorted(str(p) for p in Path(root).rglob("smt_baseline_summary.json"))
+    all_paths = sorted(str(p) for p in Path(root).rglob("smt_baseline_summary.json"))
+    # Prefer the canonical table-1 baseline run (matches table1_uniform_k5_eps005_full_depth.json);
+    # fall back to all if no table1 run is present.
+    table1 = [p for p in all_paths if "table1" in p]
+    return table1 if table1 else all_paths
 
 
 def main() -> None:

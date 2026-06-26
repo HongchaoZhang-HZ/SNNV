@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import pytest
 
-from scripts.build_results_viz_data import build_payload
+from scripts.build_results_viz_data import build_payload, discover_smt_summaries
 
 TABLE1 = "experiments/outputs/table1_uniform_k5_eps005_full_depth.json"
 
@@ -50,3 +50,14 @@ def test_summary_subset_and_verbatim(payload):
 
 def test_no_extra_invented_keys_at_top(payload):
     assert set(payload) == {"meta", "datasets", "baselines"}
+
+
+def test_baseline_only_table1_run_and_labeled():
+    from scripts.build_results_viz_data import discover_smt_summaries
+    payload = build_payload(TABLE1, discover_smt_summaries())
+    assert payload["baselines"], "expected at least one baseline entry"
+    for b in payload["baselines"]:
+        assert b["dataset_key"] in {"MNIST", "Fashion-MNIST", "CIFAR-10", "GTSRB"}
+        assert "method" in b
+    # only the canonical table1 MNIST run is included (the duplicate timeout600 run is excluded)
+    assert all(b["dataset_key"] == "MNIST" for b in payload["baselines"])

@@ -20,7 +20,7 @@ myst_enable_extensions = [
 suppress_warnings = ["myst.header"]
 
 templates_path   = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md"]
 
 html_theme       = "furo"
 html_title       = "SNNV"
