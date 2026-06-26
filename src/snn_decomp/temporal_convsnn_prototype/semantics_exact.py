@@ -7,6 +7,7 @@ import torch
 import torch.nn.functional as F
 
 from .fixed_pattern_star import FixedIFPatternStarRegion
+from .pattern_enumeration import enumerate_spike_once_patterns
 from .spiking_star import PatternConditionedAffineMap, SpikingStarSet
 from .specs import Conv2DSpec, LinearSpec
 
@@ -48,6 +49,50 @@ def propagate_exact_conv2d_layer(
         matrix=matrix,
         bias=bias,
         block_rows=block_rows,
+    )
+
+
+def propagate_exact_if_layer(
+    *,
+    spiking_star: SpikingStarSet,
+    current_stars_by_pattern: tuple[tuple[object, ...], ...],
+    layer_shape: tuple[int, ...],
+    time_horizon: int,
+    threshold: float,
+) -> SpikingStarSet:
+    source_stars = (
+        tuple(region.refined_star for region in spiking_star.pattern_regions)
+        if spiking_star.pattern_regions is not None
+        else (spiking_star.input_star,)
+    )
+    if len(current_stars_by_pattern) != len(source_stars):
+        raise ValueError("current_stars_by_pattern length must match the number of source regions")
+
+    candidate_patterns = enumerate_spike_once_patterns(
+        layer_shape=layer_shape,
+        time_horizon=time_horizon,
+    )
+    surviving_regions = []
+    for base_star, current_stars in zip(source_stars, current_stars_by_pattern):
+        branched = SpikingStarSet.from_fixed_if_patterns(
+            input_star=base_star,
+            current_stars=tuple(current_stars),
+            patterns=candidate_patterns,
+            threshold=threshold,
+        )
+        assert branched.pattern_regions is not None
+        surviving_regions.extend(
+            region
+            for region in branched.pattern_regions
+            if not region.refined_star.is_empty_set()
+        )
+
+    if len(surviving_regions) == 0:
+        raise ValueError("Exact IF propagation found no feasible firing patterns")
+
+    return SpikingStarSet.from_pattern_regions(
+        input_star=surviving_regions[0].refined_star,
+        pattern_regions=tuple(surviving_regions),
     )
 
 

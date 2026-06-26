@@ -13,9 +13,11 @@ sys.path.insert(0, str(SNN_DECOMP_TEMPORAL_PARENT))
 from temporal_convsnn_prototype import (
     Conv2DSpec,
     FiringTimePattern,
+    FixedIFPatternStarRegion,
     LinearSpec,
     SpikingStarSet,
     propagate_exact_conv2d_layer,
+    propagate_exact_if_layer,
     propagate_exact_linear_layer,
 )
 
@@ -89,3 +91,105 @@ def test_propagate_exact_conv2d_layer_matches_single_timestep_affine_image():
     assert len(result.time_slices) == 1
     assert len(result.time_slices[0]) == 1
     np.testing.assert_allclose(result.time_slices[0][0].V, expected.V)
+
+
+def test_propagate_exact_if_layer_enumerates_and_filters_patterns():
+    base_star = Star.from_bounds(lb=np.array([0.0]), ub=np.array([1.0]))
+    current_t0 = Star(
+        V=np.array([[0.2, 0.0]]),
+        C=base_star.C,
+        d=base_star.d,
+        pred_lb=base_star.pred_lb,
+        pred_ub=base_star.pred_ub,
+    )
+    current_t1 = Star(
+        V=np.array([[0.7, 0.4]]),
+        C=base_star.C,
+        d=base_star.d,
+        pred_lb=base_star.pred_lb,
+        pred_ub=base_star.pred_ub,
+    )
+    prior = SpikingStarSet(
+        input_star=base_star,
+        patterns=(FiringTimePattern(torch.tensor([0]), time_horizon=2),),
+    )
+
+    propagated = propagate_exact_if_layer(
+        spiking_star=prior,
+        current_stars_by_pattern=((current_t0, current_t1),),
+        layer_shape=(1,),
+        time_horizon=2,
+        threshold=1.0,
+    )
+
+    realized = {tuple(pattern.firing_times.tolist()) for pattern in propagated.patterns}
+    assert realized == {(1,), (2,)}
+    assert propagated.pattern_regions is not None
+    assert all(not region.refined_star.is_empty_set() for region in propagated.pattern_regions)
+
+
+def test_propagate_exact_if_layer_branches_each_source_region_independently():
+    base_star = Star.from_bounds(lb=np.array([0.0]), ub=np.array([1.0]))
+    source_regions = (
+        FixedIFPatternStarRegion(
+            pattern=FiringTimePattern(torch.tensor([0]), time_horizon=2),
+            refined_star=base_star,
+            pre_reset_membrane_stars=(),
+            spike_stars=(),
+        ),
+        FixedIFPatternStarRegion(
+            pattern=FiringTimePattern(torch.tensor([1]), time_horizon=2),
+            refined_star=base_star,
+            pre_reset_membrane_stars=(),
+            spike_stars=(),
+        ),
+    )
+    prior = SpikingStarSet.from_pattern_regions(
+        input_star=base_star,
+        pattern_regions=source_regions,
+    )
+    branch_a = (
+        Star(
+            V=np.array([[0.2, 0.0]]),
+            C=base_star.C,
+            d=base_star.d,
+            pred_lb=base_star.pred_lb,
+            pred_ub=base_star.pred_ub,
+        ),
+        Star(
+            V=np.array([[0.9, 0.0]]),
+            C=base_star.C,
+            d=base_star.d,
+            pred_lb=base_star.pred_lb,
+            pred_ub=base_star.pred_ub,
+        ),
+    )
+    branch_b = (
+        Star(
+            V=np.array([[1.2, 0.0]]),
+            C=base_star.C,
+            d=base_star.d,
+            pred_lb=base_star.pred_lb,
+            pred_ub=base_star.pred_ub,
+        ),
+        Star(
+            V=np.array([[0.0, 0.0]]),
+            C=base_star.C,
+            d=base_star.d,
+            pred_lb=base_star.pred_lb,
+            pred_ub=base_star.pred_ub,
+        ),
+    )
+
+    propagated = propagate_exact_if_layer(
+        spiking_star=prior,
+        current_stars_by_pattern=(branch_a, branch_b),
+        layer_shape=(1,),
+        time_horizon=2,
+        threshold=1.0,
+    )
+
+    assert propagated.pattern_regions is not None
+    assert len(propagated.pattern_regions) == 2
+    realized = {tuple(region.pattern.firing_times.tolist()) for region in propagated.pattern_regions}
+    assert realized == {(0,), (1,)}

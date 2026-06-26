@@ -52,6 +52,7 @@ from .semantics import (
 from .semantics_exact import (
     ExactAffineLayerResult,
     propagate_exact_conv2d_layer,
+    propagate_exact_if_layer,
     propagate_exact_linear_layer,
 )
 from .specs import Conv2DSpec, IFLayerSpec, LinearSpec, TemporalConvSNNSpec
@@ -106,6 +107,7 @@ __all__ = [
     "propagate_conv2d_bounds",
     "propagate_conv2d_layer",
     "propagate_exact_conv2d_layer",
+    "propagate_exact_if_layer",
     "propagate_exact_linear_layer",
     "propagate_fixed_if_trace",
     "refine_star_to_fixed_if_pattern",
