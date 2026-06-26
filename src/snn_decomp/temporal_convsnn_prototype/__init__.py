@@ -50,6 +50,11 @@ from .semantics import (
     propagate_linear_layer,
 )
 from .specs import Conv2DSpec, IFLayerSpec, LinearSpec, TemporalConvSNNSpec
+from .state_exact import (
+    ExactSpikingStarState,
+    LayerSpikingStarSet,
+    initialize_exact_spiking_star_state,
+)
 from .state import LayerTemporalBounds, TemporalBounds, TemporalPropagationState, initialize_propagation_state
 
 __all__ = [
@@ -57,12 +62,14 @@ __all__ = [
     "CaseSplitVerificationResult",
     "Conv2DSpec",
     "EncodedTemporalInputSet",
+    "ExactSpikingStarState",
     "FirstSpikeTimeBounds",
     "FiringTimePattern",
     "FixedIFPatternConsistency",
     "FixedIFPatternStarRegion",
     "FixedIFTrace",
     "IFLayerSpec",
+    "LayerSpikingStarSet",
     "LinearSpec",
     "LayerTemporalBounds",
     "PixelPerturbationBounds",
@@ -86,6 +93,7 @@ __all__ = [
     "enumerate_encoded_input_case_bounds",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
+    "initialize_exact_spiking_star_state",
     "infer_firing_time_pattern_from_if_currents",
     "predict_temporal_convsnn_label",
     "propagate_temporal_convsnn_bounds",
