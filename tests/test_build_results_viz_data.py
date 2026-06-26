@@ -11,6 +11,15 @@ ROW_KEYS = {"sample_id", "image_idx", "label", "pred", "pixels",
 SUMMARY_KEYS = {"n", "certified_count", "not_robust_count", "certified_pct",
                 "median_gap", "median_time_s", "median_cases", "max_cases", "conclusion"}
 
+# These tests validate the results-viz build against a generated experiment
+# output that is gitignored (experiments/outputs/*.json). Skip when it is not
+# present (e.g. a fresh CI checkout); they run locally once the table1
+# experiment has been generated.
+pytestmark = pytest.mark.skipif(
+    not Path(TABLE1).exists(),
+    reason=f"requires generated experiment output {TABLE1} (gitignored)",
+)
+
 
 @pytest.fixture(scope="module")
 def payload():
