@@ -198,6 +198,8 @@ examples/MNIST_examples/data/
 # Generated outputs
 *.aux
 *.npz
+# committed LP regression fixtures (small, deliberate)
+!tests/fixtures/*.npz
 *.png
 *.pth
 plots/

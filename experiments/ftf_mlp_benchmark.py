@@ -18,6 +18,7 @@ import json
 import math
 import multiprocessing
 import os
+import sys
 import threading
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -31,6 +32,17 @@ from torchvision import datasets, transforms
 
 import snntorch as snn
 from snntorch import surrogate
+
+# Shared robust LP solver. A small input perturbation can make the triangle-
+# relaxation polytope numerically thin, which HiGHS reports as infeasible even
+# though the relaxed reachable set is non-empty — collapsing the bound LPs.
+# robust_solve_bound solves exactly when possible and otherwise rescues the
+# bound with a minimal, sound, scale-aware relaxation. This standalone
+# experiment lives outside the package, so add src/ to the path to import it.
+_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
+from snn_decomp.sets.lp_solve import robust_solve_bound
 
 
 class F2FMLP(nn.Module):
@@ -508,6 +520,13 @@ class _HighsPreparedLP:
         highs.setOptionValue("output_flag", False)
         highs.setOptionValue("threads", int(os.environ.get("SNNV_HIGHS_THREADS", "1")))
         highs.setOptionValue("solver", "simplex")
+        # Presolve + explicit feasibility tolerances make the warm-started,
+        # reused simplex far less likely to spuriously report a degenerate
+        # (thin) polytope as non-optimal; any residual non-optimal is handled
+        # soundly by the robust fallback in solve().
+        highs.setOptionValue("presolve", "on")
+        highs.setOptionValue("primal_feasibility_tolerance", 1e-7)
+        highs.setOptionValue("dual_feasibility_tolerance", 1e-7)
         highs.addVars(len(bounds), lower, upper)
         highs.addRows(
             A.shape[0],
@@ -525,8 +544,6 @@ class _HighsPreparedLP:
 
     def solve(self, obj: np.ndarray, bounds: list[tuple[float, float]],
               maximize: bool = False) -> float:
-        from scipy.optimize import linprog
-
         if self.highs is None:
             self._init_model(bounds)
         c = np.asarray(-obj if maximize else obj, dtype=np.float64)
@@ -534,19 +551,19 @@ class _HighsPreparedLP:
         self.highs.run()
         status = self.highs.getModelStatus()
         if status != self.highspy.HighsModelStatus.kOptimal:
+            # Warm-started simplex can stall or spuriously report non-optimal on
+            # degenerate polytopes. Hand the LP to the shared robust solver
+            # (fresh exact solve, then a minimal, sound, scale-aware relaxation)
+            # rather than a scale-blind bound bump.
             A_ub_mat, b_ub_vec, A_eq_mat, b_eq_vec = self.lp_matrices
-            res = linprog(
-                c,
-                A_ub=A_ub_mat,
-                b_ub=b_ub_vec,
-                A_eq=A_eq_mat,
-                b_eq=b_eq_vec,
-                bounds=bounds,
-                method="highs",
+            res = robust_solve_bound(
+                obj, bounds, A_ub=A_ub_mat, b_ub=b_ub_vec,
+                A_eq=A_eq_mat, b_eq=b_eq_vec, maximize=maximize,
+                warn_context="ftf bound LP (highspy fallback)",
             )
-            if not res.success:
-                return float("inf") if maximize else float("-inf")
-            return float(-res.fun if maximize else res.fun)
+            if res.status == "optimal":
+                return res.value
+            return float("inf") if maximize else float("-inf")
         value = float(self.highs.getInfo().objective_function_value)
         return -value if maximize else value
 
@@ -554,25 +571,22 @@ class _HighsPreparedLP:
 def _solve_bound_prepared(obj: np.ndarray, lp_matrices,
                           bounds: list[tuple[float, float]],
                           maximize: bool = False) -> float:
-    from scipy.optimize import linprog
-
     if isinstance(lp_matrices, _HighsPreparedLP):
         return lp_matrices.solve(obj, bounds, maximize=maximize)
 
     A_ub_mat, b_ub_vec, A_eq_mat, b_eq_vec = lp_matrices
-    c = -obj if maximize else obj
-    res = linprog(
-        c,
-        A_ub=A_ub_mat,
-        b_ub=b_ub_vec,
-        A_eq=A_eq_mat,
-        b_eq=b_eq_vec,
-        bounds=bounds,
-        method="highs",
+    # Robust solve: exact when possible, else a minimal sound relaxation that
+    # keeps the returned bound a valid outer approximation (see lp_solve.py).
+    res = robust_solve_bound(
+        obj, bounds, A_ub=A_ub_mat, b_ub=b_ub_vec,
+        A_eq=A_eq_mat, b_eq=b_eq_vec, maximize=maximize,
+        warn_context="ftf bound LP",
     )
-    if not res.success:
-        return float("inf") if maximize else float("-inf")
-    return float(-res.fun if maximize else res.fun)
+    if res.status == "optimal":
+        return res.value
+    # Genuinely empty (after relaxation): trivially-sound infinite bound — the
+    # sample simply will not be certified, never a false certificate.
+    return float("inf") if maximize else float("-inf")
 
 
 def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
