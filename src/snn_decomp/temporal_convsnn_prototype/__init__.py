@@ -33,6 +33,7 @@ from .pattern_effective_synapses import (
     effective_conv2d_weights_at_time,
     effective_linear_weights_at_time,
 )
+from .pattern_enumeration import enumerate_spike_once_patterns
 from .pipeline import propagate_temporal_convsnn_bounds
 from .properties import (
     FirstSpikeTimeBounds,
@@ -81,6 +82,7 @@ __all__ = [
     "encode_bounds_to_feasible_times",
     "effective_conv2d_weights_at_time",
     "effective_linear_weights_at_time",
+    "enumerate_spike_once_patterns",
     "enumerate_encoded_input_case_bounds",
     "extract_temporal_convsnn_spec",
     "initialize_propagation_state",
