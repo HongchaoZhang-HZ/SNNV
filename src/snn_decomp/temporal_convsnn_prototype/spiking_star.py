@@ -5,7 +5,10 @@ from dataclasses import dataclass
 import numpy as np
 
 from .firing_time_pattern import FiringTimePattern
-from .fixed_pattern_star import FixedIFPatternStarRegion
+from .fixed_pattern_star import (
+    FixedIFPatternStarRegion,
+    refine_star_to_fixed_if_pattern,
+)
 
 
 @dataclass(frozen=True)
@@ -90,6 +93,33 @@ class SpikingStarSet:
         return cls(
             input_star=input_star,
             patterns=tuple(region.pattern for region in regions),
+            pattern_regions=regions,
+        )
+
+    @classmethod
+    def from_fixed_if_patterns(
+        cls,
+        *,
+        input_star: object,
+        current_stars: tuple[object, ...],
+        patterns: tuple[FiringTimePattern, ...],
+        threshold: float = 1.0,
+        off_epsilon: float = 0.0,
+    ) -> "SpikingStarSet":
+        pattern_tuple = tuple(patterns)
+        regions = tuple(
+            refine_star_to_fixed_if_pattern(
+                base_star=input_star,
+                current_stars=tuple(current_stars),
+                pattern=pattern,
+                threshold=threshold,
+                off_epsilon=off_epsilon,
+            )
+            for pattern in pattern_tuple
+        )
+        return cls(
+            input_star=input_star,
+            patterns=pattern_tuple,
             pattern_regions=regions,
         )
 
