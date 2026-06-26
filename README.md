@@ -3,6 +3,10 @@
 Experiment code for robustness verification of first-to-fire (F2F) Leaky
 Integrate-and-Fire (LIF) spiking neural networks (SNNs).
 
+📖 **Project site:** <https://hongchaozhang-hz.github.io/SNNV/> — an illustrated
+companion to this repository: the core idea, how the spiking-star representation
+works, an interactive playground, and a benchmark results browser.
+
 ## Abstract
 
 Spiking Neural Networks (SNNs) are brain-inspired neural models that communicate
