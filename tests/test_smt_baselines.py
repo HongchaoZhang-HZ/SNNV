@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import pytest
+
+pytest.importorskip("z3", reason="z3-solver is an optional 'smt' extra")
+
 import numpy as np
 
 from experiments.run_smt_baselines import Weights, simulate_scores, solve_seong_dcs
