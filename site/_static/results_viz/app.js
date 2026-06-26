@@ -7,6 +7,7 @@ function el(tag, cls, html) {
   return e;
 }
 const fmt = (x, d = 3) => (typeof x === "number" ? x.toFixed(d) : "—");
+const prettyArch = (a) => (typeof a === "string" ? a.replace(/\$/g, "").replace(/\\times/g, "×") : "—");
 
 function summaryTable(datasets, meta) {
   const t = el("table");
@@ -19,7 +20,7 @@ function summaryTable(datasets, meta) {
   for (const d of datasets) {
     const s = d.summary || {};
     const tr = el("tr");
-    tr.innerHTML = `<td>${d.dataset}</td><td>${d.arch ?? "—"}</td><td>${s.n ?? "—"}</td>
+    tr.innerHTML = `<td>${d.dataset}</td><td>${prettyArch(d.arch)}</td><td>${s.n ?? "—"}</td>
       <td>${fmt(s.certified_pct, 1)}</td><td>${s.not_robust_count ?? "—"}</td>
       <td>${fmt(s.median_gap, 1)}</td><td>${fmt(s.median_time_s, 4)}</td>
       <td>${s.conclusion ?? "—"}</td>`;
@@ -74,7 +75,15 @@ function renderCases(container, ds) {
 
 async function main() {
   if (!root) return;
-  const data = await fetch("_static/results_viz/data/results.json").then(r => r.json());
+  let data;
+  try {
+    const resp = await fetch("_static/results_viz/data/results.json");
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    data = await resp.json();
+  } catch (err) {
+    root.appendChild(el("p", null, "Failed to load results data: " + err.message));
+    return;
+  }
   root.appendChild(summaryTable(data.datasets, data.meta));
   root.appendChild(baselineTable(data.baselines));
 
@@ -93,9 +102,21 @@ async function main() {
   root.appendChild(casePane);
   if (data.datasets[0]) renderCases(casePane, data.datasets[0]);
 
-  if (location.hash) {
-    const target = document.getElementById(location.hash.slice(1));
+  const activateFromHash = () => {
+    const hash = location.hash.slice(1);
+    if (!hash) return;
+    const dot = hash.lastIndexOf(".");
+    const dsName = dot >= 0 ? hash.slice(0, dot) : hash;
+    const idx = data.datasets.findIndex(d => d.dataset === dsName);
+    if (idx >= 0) {
+      [...tabs.children].forEach(t => t.classList.remove("active"));
+      tabs.children[idx].classList.add("active");
+      renderCases(casePane, data.datasets[idx]);
+    }
+    const target = document.getElementById(hash);
     if (target) target.scrollIntoView();
-  }
+  };
+  activateFromHash();
+  window.addEventListener("hashchange", activateFromHash);
 }
 main();
