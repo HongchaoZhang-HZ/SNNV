@@ -29,11 +29,30 @@ Runs the whole suite except the SMT baselines, which skip cleanly when the
 - `test` — `pytest`, `pytest-cov`, `ruff`
 - `all` — everything above
 
+## Paper version vs. legacy path
+
+The repo has two verifiers. The **paper version** is the LP-relaxation +
+adaptive latency-splitting verifier in `experiments/`
+(`ftf_mlp_benchmark.build_symbolic_relaxation_lp[_split]`, `exp1-5`,
+`adaptive_deep_cert_search`) plus the robust LP solver
+`src/snn_decomp/sets/lp_solve.py`. The older **symbolic star-set propagation**
+path (`FTFStarRep`, `DecompositionEngine`, `TemporalZono`/`TemporalStar`, …) is
+not used by any paper experiment.
+
+Tests covering the old path are auto-marked `legacy` (see `tests/conftest.py`)
+and **deselected in CI** so CI stays focused on the paper version. They still
+run locally:
+
+    pytest                 # everything (paper + legacy)
+    pytest -m "not legacy" # paper version only (what CI runs)
+    pytest -m legacy       # only the old symbolic-path tests
+
 ## CI
 
 `.github/workflows/ci.yml` runs three jobs on push / PR to `main` and
 `SpikingStar`: `lint`, `core` (lightweight install), and `full` (everything +
-coverage), the latter two across Python 3.13 and 3.14.
+coverage), the latter two across Python 3.13 and 3.14. `core` and `full` run
+`pytest -m "not legacy"` — the paper version only.
 
 ## Known quarantined tests
 
