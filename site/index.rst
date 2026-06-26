@@ -59,3 +59,5 @@ SNNV
 .. toctree::
    :hidden:
    :maxdepth: 1
+
+   core_idea

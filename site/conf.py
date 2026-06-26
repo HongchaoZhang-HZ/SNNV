@@ -17,7 +17,7 @@ myst_enable_extensions = [
     "tasklist",
     "smartquotes",
 ]
-suppress_warnings = ["myst.header"]
+suppress_warnings = ["myst.header", "ref.doc"]
 
 templates_path   = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
