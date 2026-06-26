@@ -68,6 +68,12 @@ from .state_exact import (
     initialize_exact_spiking_star_state,
 )
 from .state import LayerTemporalBounds, TemporalBounds, TemporalPropagationState, initialize_propagation_state
+from .verifier_exact import (
+    ExactSpikingStarVerificationResult,
+    certify_exact_output_spiking_star_set,
+    exact_output_star_to_temporal_bounds,
+    verify_exact_temporal_bounds_earliest_spike_target,
+)
 
 __all__ = [
     "CaseSplitBudgetExceededError",
@@ -75,6 +81,7 @@ __all__ = [
     "Conv2DSpec",
     "EncodedTemporalInputSet",
     "ExactSpikingStarState",
+    "ExactSpikingStarVerificationResult",
     "ExactAffineLayerResult",
     "FirstSpikeTimeBounds",
     "FiringTimePattern",
@@ -94,6 +101,7 @@ __all__ = [
     "benchmark_encoded_input",
     "benchmark_image",
     "build_pixel_perturbation_bounds",
+    "certify_exact_output_spiking_star_set",
     "compile_encoded_input_to_input_spiking_star",
     "count_encoded_input_cases",
     "compile_temporal_bounds_to_input_spiking_star",
@@ -105,6 +113,7 @@ __all__ = [
     "encode_bounds_to_feasible_times",
     "effective_conv2d_weights_at_time",
     "effective_linear_weights_at_time",
+    "exact_output_star_to_temporal_bounds",
     "enumerate_spike_once_patterns",
     "enumerate_encoded_input_case_bounds",
     "extract_temporal_convsnn_spec",
@@ -128,4 +137,5 @@ __all__ = [
     "select_correctly_classified_indices",
     "summarize_benchmark_rows",
     "verify_case_split_earliest_spike_target",
+    "verify_exact_temporal_bounds_earliest_spike_target",
 ]
