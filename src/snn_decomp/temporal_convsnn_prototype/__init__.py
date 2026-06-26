@@ -17,6 +17,11 @@ from .input_constraints import (
     encode_bounds_to_feasible_times,
     enumerate_encoded_input_case_bounds,
 )
+from .input_star import (
+    compile_encoded_input_to_input_spiking_star,
+    compile_temporal_bounds_to_input_spiking_star,
+    compile_temporal_bounds_to_input_star,
+)
 from .firing_time_pattern import FiringTimePattern
 from .fixed_pattern import (
     FixedIFPatternConsistency,
@@ -89,7 +94,10 @@ __all__ = [
     "benchmark_encoded_input",
     "benchmark_image",
     "build_pixel_perturbation_bounds",
+    "compile_encoded_input_to_input_spiking_star",
     "count_encoded_input_cases",
+    "compile_temporal_bounds_to_input_spiking_star",
+    "compile_temporal_bounds_to_input_star",
     "compile_encoded_input_to_temporal_bounds",
     "certify_earliest_spike_target",
     "check_fixed_if_pattern_consistency",
