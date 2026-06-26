@@ -12,6 +12,10 @@ SNN_DECOMP_TEMPORAL_PARENT = ROOT / "src" / "snn_decomp"
 sys.path.insert(0, str(SNN_DECOMP_TEMPORAL_PARENT))
 
 from temporal_convsnn_prototype import (
+    Conv2DSpec,
+    IFLayerSpec,
+    LinearSpec,
+    TemporalConvSNNSpec,
     build_pixel_perturbation_bounds,
     encode_bounds_to_feasible_times,
     extract_temporal_convsnn_spec,
@@ -78,6 +82,16 @@ class TestBenchmarkSummary:
                 "feasible_case_count": 8,
                 "budget_exceeded": False,
             },
+            {
+                "mode": "exact_spiking_star",
+                "epsilon": 0.1,
+                "k": 5,
+                "certified": True,
+                "runtime_ms": 25.0,
+                "branch_count": 3,
+                "feasible_case_count": 8,
+                "budget_exceeded": False,
+            },
         ]
 
         summary = summarize_benchmark_rows(rows)
@@ -92,6 +106,18 @@ class TestBenchmarkSummary:
                 "certified_rate": 1.0,
                 "avg_runtime_ms": 40.0,
                 "avg_branch_count": 8.0,
+                "avg_feasible_case_count": 8.0,
+                "budget_exceeded_count": 0,
+            },
+            {
+                "mode": "exact_spiking_star",
+                "epsilon": 0.1,
+                "k": 5,
+                "num_samples": 1,
+                "certified_count": 1,
+                "certified_rate": 1.0,
+                "avg_runtime_ms": 25.0,
+                "avg_branch_count": 3.0,
                 "avg_feasible_case_count": 8.0,
                 "budget_exceeded_count": 0,
             },
@@ -190,4 +216,78 @@ class TestBenchmarkEncodedInput:
         assert row["mode"] == "interval"
         assert row["branch_count"] == 1
         assert row["feasible_case_count"] == 2
+        assert row["budget_exceeded"] is False
+
+    @pytest.mark.unit
+    def test_exact_spiking_star_mode_reports_exact_branch_count_on_tiny_spec(self):
+        spec = TemporalConvSNNSpec(
+            model_family="temporal_convsnn_prototype",
+            input_shape=(1, 1, 1),
+            output_shape=(2,),
+            time_horizon=2,
+            layers=(
+                Conv2DSpec(
+                    name="scnn1",
+                    kind="conv2d",
+                    input_shape=(1, 1, 1),
+                    output_shape=(1, 1, 1),
+                    in_channels=1,
+                    out_channels=1,
+                    kernel_size=(1, 1),
+                    stride=(1, 1),
+                    padding=(0, 0),
+                    dilation=(1, 1),
+                    groups=1,
+                    weight=torch.tensor([[[[1.1]]]]),
+                    bias=torch.tensor([0.0]),
+                ),
+                IFLayerSpec(
+                    name="if1",
+                    kind="if",
+                    input_shape=(1, 1, 1),
+                    output_shape=(1, 1, 1),
+                    threshold=1.0,
+                    reset="hard_zero_clamped_after_first_spike",
+                ),
+                LinearSpec(
+                    name="fc",
+                    kind="linear",
+                    input_features=1,
+                    output_features=2,
+                    input_shape=(1,),
+                    output_shape=(2,),
+                    weight=torch.tensor([[2.0], [0.0]]),
+                    bias=torch.tensor([0.0, 0.0]),
+                ),
+            ),
+        )
+        image = torch.tensor([[[0.625]]], dtype=torch.float32)
+        bounds = build_pixel_perturbation_bounds(
+            image,
+            epsilon=0.0,
+            k=0,
+        )
+        encoded = encode_bounds_to_feasible_times(
+            bounds,
+            TTFSInputEncodingConfig(time_horizon=2, alpha=1.0),
+        )
+
+        row = benchmark_encoded_input(
+            spec=spec,
+            encoded_input=encoded,
+            target_class=0,
+            threshold=1.0,
+            encoding_config=TTFSInputEncodingConfig(time_horizon=2, alpha=1.0),
+            epsilon=0.0,
+            k=0,
+            sample_index=0,
+            true_label=0,
+            mode="exact_spiking_star",
+            max_cases=4,
+        )
+
+        assert row["mode"] == "exact_spiking_star"
+        assert row["certified"] is True
+        assert row["branch_count"] == 1
+        assert row["feasible_case_count"] == 1
         assert row["budget_exceeded"] is False

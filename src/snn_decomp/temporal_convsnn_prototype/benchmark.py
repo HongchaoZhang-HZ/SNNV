@@ -22,9 +22,10 @@ from .properties import (
 )
 from .specs import TemporalConvSNNSpec
 from .state import TemporalBounds
+from .verifier_exact import verify_exact_temporal_bounds_earliest_spike_target
 
 
-BenchmarkMode = Literal["interval", "case_split"]
+BenchmarkMode = Literal["interval", "case_split", "exact_spiking_star"]
 
 
 def predict_temporal_convsnn_label(
@@ -168,6 +169,31 @@ def benchmark_encoded_input(
             "feasible_case_count": feasible_case_count,
             "multi_choice_pixels": multi_choice_pixels,
             "budget_exceeded": budget_exceeded,
+        }
+
+    if mode == "exact_spiking_star":
+        t0 = time.perf_counter()
+        bounds = compile_encoded_input_to_temporal_bounds(encoded_input, encoding_config)
+        result = verify_exact_temporal_bounds_earliest_spike_target(
+            spec=spec,
+            input_bounds=bounds,
+            target_class=target_class,
+            threshold=threshold,
+        )
+        runtime_ms = (time.perf_counter() - t0) * 1000.0
+        return {
+            "sample_index": sample_index,
+            "true_label": true_label,
+            "target_class": target_class,
+            "mode": mode,
+            "epsilon": epsilon,
+            "k": k,
+            "certified": result.certified,
+            "runtime_ms": runtime_ms,
+            "branch_count": result.branch_count,
+            "feasible_case_count": feasible_case_count,
+            "multi_choice_pixels": multi_choice_pixels,
+            "budget_exceeded": False,
         }
 
     raise ValueError(f"Unsupported benchmark mode: {mode}")
