@@ -57,38 +57,44 @@ SNNV is a Python star-set verification toolbox whose architecture mirrors NNV
 
 ## Design
 
+> **Refinement (found during planning):** `snntorch` (0.9.4) is light, already
+> installed, and imported broadly (`config.py`, `ConvSNN.py`, `SNNContainter`),
+> so it stays **core**. Empirically, the *only* deps that block collection are
+> **`torchvision`** (single import at `utils.py:10`, reached via the
+> `src/__init__ → snn_pack → utils` chain) and **`z3`** (`experiments/` only,
+> used by one test). `import snntorch` works today; making `torchvision` lazy
+> unblocks all 6 torchvision-gated modules.
+
 ### 1. Dependency restructure (`pyproject.toml`)
 
-- **Core `dependencies`:** `numpy, scipy, sympy, highspy, torch, matplotlib,
-  pandas, scikit-learn, tqdm`.
+- **Core `dependencies`:** `numpy, scipy, sympy, highspy, torch, snntorch,
+  matplotlib, pandas, scikit-learn, tqdm`.
 - **`[project.optional-dependencies]`:**
-  - `snn = ["snntorch>=0.9.4", "torchvision>=0.23.0"]`
+  - `vision = ["torchvision>=0.23.0"]`
   - `smt = ["z3-solver>=4.15.3.0"]`
   - `test = ["pytest>=8.4.2", "pytest-cov>=5.0"]`
-  - `all = [snn + smt + test]` (enumerated explicitly; no self-reference).
-- The exact core/optional partition is finalized **per module** during
-  implementation by inspecting each module's imports. The boundary principle:
-  anything needed to run pure geometry / LP / symbolic tests is core; SNN
-  encoding, vision datasets, and SMT baselines are optional.
+  - `all = ["torchvision>=0.23.0", "z3-solver>=4.15.3.0", "pytest>=8.4.2",
+    "pytest-cov>=5.0"]` (enumerated explicitly; no self-reference).
 
 ### 2. Import decoupling
 
-- Make `src/snn_pack/utils.py` `torchvision` and `snntorch` imports **lazy**
-  (move into the functions that use them: dataset loaders, encoders).
-- Verify `import snn_decomp.sets.star` and the `from src... ` chain no longer
-  import `torchvision`/`snntorch`. Acceptance: `python -c "import sys;
-  sys.path.insert(0,'src'); import snn_decomp.sets.star"` works in an env with
-  neither installed.
+- Make `src/snn_pack/utils.py`'s `torchvision` import **lazy** — move
+  `from torchvision import datasets, transforms` into `get_data_loaders`
+  (its only user). Remove the unused `import matplotlib.pyplot as plt`.
+  `snntorch` stays core (its `pgd_attack` use can stay top-level; fix the
+  latent `utils.reset` → `snn_utils.reset` name reference while there).
+- Acceptance: `python -c "import sys; sys.path.insert(0,'src');
+  import snn_decomp.sets.star"` works in an env **without** `torchvision`.
 
 ### 3. Test-suite hardening
 
-- **Collection guards.** Add `pytest.importorskip("snntorch"|"torchvision"|"z3")`
-  (or a module-level `skipif`) to the modules that currently error at
-  collection, so a partial env **skips** instead of erroring:
-  `test_ConvSNN.py`, `test_SNNContainer.py`, `test_ftf_boolean_spikes_alignment.py`,
-  `test_ftf_star_rep.py`, `test_multilayer_propagation.py`,
-  `test_smt_baselines.py` (z3), `test_symbolic_lif_complete.py`.
-- **Quarantine the 4 pre-existing failures** with
+- **Collection guard.** Only `test_smt_baselines.py` needs one: add
+  `pytest.importorskip("z3")` at the top so it skips cleanly without z3. (No
+  test uses `torchvision` at runtime, so the lazy-import fix in §2 unblocks the
+  other 6 modules with no per-test guard.)
+- **Quarantine the 10 pre-existing failures** (the original 4 that collected,
+  plus 6 hidden behind the torchvision collection error — all confirmed failing
+  at commit `1abb681`, before the LP fix, so unrelated to it) with
   `@pytest.mark.xfail(reason="<tracked: …>", strict=False)` and a `# TODO`:
   1. `test_end_to_end_integration.py::TestEndToEndCNN::test_cnn_numeric_mode`
      — `RuntimeError: size mismatch (10x784 vs 3136)` (CNN flatten/shape bug).
@@ -97,10 +103,19 @@ SNNV is a Python star-set verification toolbox whose architecture mirrors NNV
   3. `test_symbolic_completeness.py::...::test_symbolic_star_vertex_enumeration`
      — `star.is_symbolic` is `False`.
   4. `test_symbolic_completeness.py::...::test_minkowski_sum_element_wise_with_identical_constraints`.
+  5. `test_ftf_star_rep.py::test_compute_reachability_small_epsilon` — `assert 2 == 4`.
+  6. `test_ftf_star_rep.py::test_get_layer_bounds` — `ValueError`.
+  7. `test_ftf_star_rep.py::test_get_layer_bounds_invalid_layer` — `AssertionError`.
+  8. `test_ftf_star_rep.py::test_compute_reachability_verbose_mode` — `AssertionError`.
+  9. `test_multilayer_propagation.py::...::test_explicit_vs_symbolic_multilayer`
+     — symbolic lower bound not ≤ explicit min (soundness).
+  10. `test_symbolic_lif_complete.py::...::test_first_to_fire_constraint`
+      — neuron spikes >1 (first-to-fire violation).
   `strict=False` so an accidental fix doesn't turn CI red; each gets a tracking
-  TODO so they are not forgotten (Phase 2 / separate bugfix).
-- **Marker audit.** Tag SNN/CNN/dataset/SMT modules `integration`, and the
-  genuinely heavy ones `slow`, so the `core` job can select `-m "not integration"`.
+  TODO. Several (9, 10) are soundness bugs flagged for Phase 2.
+- **Marker audit.** Tag the SMT module `integration`; tag genuinely heavy
+  reachability tests `slow`. Optional refinement so the `core` job can select
+  `-m "not integration"`; not load-bearing since guards already make core green.
 
 ### 4. CI workflow (`.github/workflows/ci.yml`)
 
@@ -129,8 +144,9 @@ SNNV is a Python star-set verification toolbox whose architecture mirrors NNV
 ## Deliverables
 
 - `pyproject.toml` — extras + ruff/coverage config.
-- `src/snn_pack/utils.py` — lazy heavy imports.
-- Guards / xfails across the ~8 affected test modules.
+- `src/snn_pack/utils.py` — lazy `torchvision` import, drop unused matplotlib.
+- `pytest.importorskip("z3")` in `test_smt_baselines.py`.
+- `xfail` markers on the 10 quarantined tests (across 5 modules).
 - `.github/workflows/ci.yml`.
 - `ruff.toml` (or `[tool.ruff]`).
 - Short "running the tests" notes (README section or `docs/testing.md`).
@@ -139,12 +155,12 @@ SNNV is a Python star-set verification toolbox whose architecture mirrors NNV
 ## Acceptance criteria (validation — "test the testing")
 
 1. In an env **without** `torchvision`/`z3`:
-   `uv sync --extra test && pytest -m "not integration"` →
-   **0 collection errors, 0 failures**.
-2. `import snn_decomp.sets.star` succeeds with neither `torchvision` nor
-   `snntorch` installed.
-3. With `--extra all`: the full suite runs; the 4 quarantined tests report
-   `xfail` (not `fail`); no collection errors.
+   `uv sync --extra test && pytest` → **0 collection errors, 0 failures**
+   (z3 test skips; the 10 quarantined report `xfail`).
+2. `import snn_decomp.sets.star` succeeds **without `torchvision`** installed.
+3. With `--extra all`: the full suite runs; the 10 quarantined tests report
+   `xfail` (not `fail`); `test_smt_baselines` runs (z3 present); no collection
+   errors.
 4. CI: `lint`, `core`, `full` jobs all green on the matrix.
 
 ## Phase 2 preview (out of scope)
