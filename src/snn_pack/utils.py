@@ -7,9 +7,7 @@ from typing import Tuple
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from torchvision import datasets, transforms
 from snntorch import utils as snn_utils
-import matplotlib.pyplot as plt
 import numpy as np
 from .config import N_CLASSES, SEED
 
@@ -29,6 +27,8 @@ def get_data_loaders(batch_size: int):
     Returns:
         tuple: (train_loader, test_loader)
     """
+    from torchvision import datasets, transforms  # lazy: optional 'vision' extra
+
     transform = transforms.Compose(
         [
             transforms.ToTensor(),
@@ -126,7 +126,7 @@ def pgd_attack(
     model.to(device)
 
     for _ in range(iters):
-        utils.reset(model)  # reset SNN state
+        snn_utils.reset(model)  # reset SNN state
 
         # run SNN for num_steps, accumulate spikes
         spike_sum = torch.zeros(adv.size(0), N_CLASSES, device=device)
