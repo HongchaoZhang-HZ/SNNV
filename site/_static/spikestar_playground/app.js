@@ -1,9 +1,23 @@
 import { NET, latencyOf, analyze } from "./spikestar_core.mjs";
 
 const root = document.getElementById("snnv-playground");
-const S = 260;                          // input canvas is SxS; others are S wide
-const OUT_COL = ["#5e35b1", "#1565c0"]; // out0, out1
-const IN_COL = "#00897b";
+
+// shared palette (out0 = theme indigo, out1 = amber; inputs = slate)
+const C = {
+  out: ["#5e35b1", "#e08a00"],
+  in: "#64748b",
+  dot: "#1f2937",
+  grid: "#ededf4",
+  axis: "#9aa3b2",
+  theta: "#b4b4c2",
+  cellFill: "rgba(94,53,177,.09)",
+  cellLine: "rgba(94,53,177,.40)",
+};
+const PADL = 36, PADR = 14;             // shared time-axis padding (aligns membrane + raster)
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+
+let center = [0.78, 0.32];
+let eps = 0.08;
 
 function setup() {
   root.innerHTML = `
@@ -12,29 +26,37 @@ function setup() {
       <span id="pg-eps-val"></span>
       <span id="pg-verdict" class="pg-verdict">—</span>
     </div>
-    <div class="pg-grid">
-      <div class="pg-panel"><h4>Input box &amp; first-to-fire latency cells</h4>
-        <canvas id="pg-input" width="${S}" height="${S}"></canvas>
-        <p class="pg-sub">drag to move the input; the box is the &epsilon;-perturbation</p></div>
-      <div class="pg-panel"><h4>Output membrane potentials + envelope</h4>
-        <canvas id="pg-mem" width="${S}" height="200"></canvas>
-        <p class="pg-sub">band = min/max membrane over the &epsilon;-box; line = center; dot = first spike</p></div>
-      <div class="pg-panel"><h4>Spike raster + could-fire envelope</h4>
-        <canvas id="pg-raster" width="${S}" height="172"></canvas>
-        <p class="pg-sub">bar = timesteps the neuron could fire across the box; dot = center spike</p></div>
+    <div class="pg-layout">
+      <div class="pg-panel">
+        <h4>Input box &amp; first-to-fire latency cells</h4>
+        <canvas id="pg-input"></canvas>
+        <p class="pg-sub">drag to move the input &middot; box = &epsilon;-perturbation</p>
+      </div>
+      <div class="pg-right">
+        <div class="pg-panel">
+          <h4>Output membrane potentials + envelope</h4>
+          <canvas id="pg-mem"></canvas>
+          <p class="pg-sub">band = min/max over the &epsilon;-box &middot; line = center &middot; θ = threshold &middot; ● first spike</p>
+        </div>
+        <div class="pg-panel">
+          <h4>Spike raster + could-fire envelope</h4>
+          <canvas id="pg-raster"></canvas>
+          <p class="pg-sub">bar = timesteps the neuron could fire across the box &middot; ● center spike</p>
+        </div>
+      </div>
     </div>
     <p class="pg-note">A first-to-fire LIF <b>toy</b> (2 inputs &rarr; 2 output neurons): each
-      input is encoded to a spike time, the output neurons integrate current, and the
-      predicted class is whichever output <b>spikes first</b>. The verdict certifies that the
-      same output fires strictly first across the whole &epsilon;-box (sound; validated against
-      sampling). Illustration only, not the paper's models &mdash;
-      see <a href="spike_star.html">How Spike Star Works</a>.</p>`;
+      input is encoded to a spike time, the output neurons integrate current, and the predicted
+      class is whichever output <b>spikes first</b>. The verdict certifies that the same output
+      fires strictly first across the whole &epsilon;-box (sound; validated against sampling).
+      Illustration only, not the paper's models &mdash; see
+      <a href="spike_star.html">How Spike Star Works</a>.</p>`;
 
   const cv = root.querySelector("#pg-input");
   const drag = (ev) => {
     const r = cv.getBoundingClientRect();
-    center = [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)),
-              Math.min(1, Math.max(0, 1 - (ev.clientY - r.top) / r.height))];
+    center = [clamp01((ev.clientX - r.left) / r.width),
+              clamp01(1 - (ev.clientY - r.top) / r.height)];
     render();
   };
   let dragging = false;
@@ -42,119 +64,128 @@ function setup() {
   cv.addEventListener("pointermove", (e) => { if (dragging) drag(e); });
   cv.addEventListener("pointerup", () => { dragging = false; });
   root.querySelector("#pg-eps").addEventListener("input", (e) => { eps = +e.target.value; render(); });
+  let raf = 0;
+  window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); });
 }
 
-let center = [0.78, 0.32];
-let eps = 0.08;
+// size the backing store to the displayed box × devicePixelRatio, draw in CSS px
+function fit(id) {
+  const cv = root.querySelector(id);
+  const rect = cv.getBoundingClientRect();
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
 
 // --- input panel: [0,1]^2 with latency grid, eps-box cells, center dot
-function drawInput(res) {
-  const ctx = root.querySelector("#pg-input").getContext("2d");
-  ctx.clearRect(0, 0, S, S);
-  const X = (v) => v * S, Y = (v) => (1 - v) * S;
-  ctx.strokeStyle = "#eee";
+function drawInput(res, ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  const X = (v) => v * w, Y = (v) => (1 - v) * h;
+  ctx.lineWidth = 1; ctx.strokeStyle = C.grid;
   for (let m = 1; m < NET.T; m++) {
     const v = 1 - m / NET.T;
-    ctx.beginPath(); ctx.moveTo(X(v), 0); ctx.lineTo(X(v), S); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, Y(v)); ctx.lineTo(S, Y(v)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(v), 0); ctx.lineTo(X(v), h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(v)); ctx.lineTo(w, Y(v)); ctx.stroke();
   }
   for (const cell of res.cells) {
-    ctx.fillStyle = "rgba(94,53,177,.10)";
+    ctx.fillStyle = C.cellFill;
     ctx.fillRect(X(cell.lo[0]), Y(cell.hi[1]), X(cell.hi[0]) - X(cell.lo[0]), Y(cell.lo[1]) - Y(cell.hi[1]));
-    ctx.strokeStyle = "rgba(94,53,177,.45)";
-    ctx.strokeRect(X(cell.lo[0]), Y(cell.hi[1]), X(cell.hi[0]) - X(cell.lo[0]), Y(cell.lo[1]) - Y(cell.hi[1]));
   }
-  ctx.fillStyle = "#5e35b1";
+  const lo0 = clamp01(center[0] - eps), hi0 = clamp01(center[0] + eps);
+  const lo1 = clamp01(center[1] - eps), hi1 = clamp01(center[1] + eps);
+  ctx.strokeStyle = C.cellLine; ctx.lineWidth = 1.4;
+  ctx.strokeRect(X(lo0), Y(hi1), X(hi0) - X(lo0), Y(lo1) - Y(hi1));
+  ctx.fillStyle = C.dot;
   ctx.beginPath(); ctx.arc(X(center[0]), Y(center[1]), 4, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillStyle = "#666"; ctx.font = "11px sans-serif";
-  ctx.fillText("input 0 →", S - 70, S - 6); ctx.save();
-  ctx.translate(10, 70); ctx.rotate(-Math.PI / 2); ctx.fillText("input 1 →", 0, 0); ctx.restore();
+  ctx.fillStyle = C.axis; ctx.font = "11px sans-serif";
+  ctx.fillText("input 0 →", w - 64, h - 6);
+  ctx.save(); ctx.translate(11, 64); ctx.rotate(-Math.PI / 2); ctx.fillText("input 1 →", 0, 0); ctx.restore();
 }
 
 // --- membrane panel: per-output band [lo,hi] over time + center trace + theta + spike
-function drawMembrane(res) {
-  const W = S, H = 200, pad = 24;
-  const ctx = root.querySelector("#pg-mem").getContext("2d");
-  ctx.clearRect(0, 0, W, H);
+function drawMembrane(res, ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
   const { T, theta, loBand, hiBand, centerTraces, centerSpike } = res;
+  const padT = 16, padB = 18;
   let lo = 0, hi = theta * 1.2;
   for (let o = 0; o < 2; o++) for (let t = 0; t < T; t++) { lo = Math.min(lo, loBand[o][t]); hi = Math.max(hi, hiBand[o][t]); }
-  const X = (t) => pad + (t / (T - 1)) * (W - pad - 8);
-  const Y = (val) => H - pad - ((val - lo) / (hi - lo)) * (H - 2 * pad);
-  // threshold
-  ctx.strokeStyle = "#bbb"; ctx.setLineDash([4, 3]);
-  ctx.beginPath(); ctx.moveTo(pad, Y(theta)); ctx.lineTo(W - 8, Y(theta)); ctx.stroke();
+  const X = (t) => PADL + (t / (T - 1)) * (w - PADL - PADR);
+  const Y = (val) => h - padB - ((val - lo) / (hi - lo)) * (h - padT - padB);
+  ctx.strokeStyle = C.theta; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(PADL, Y(theta)); ctx.lineTo(w - PADR, Y(theta)); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#999"; ctx.font = "10px sans-serif"; ctx.fillText("θ", W - 16, Y(theta) - 3);
+  ctx.fillStyle = C.axis; ctx.font = "10px sans-serif"; ctx.fillText("θ", w - PADR + 1, Y(theta) + 3);
   for (let o = 0; o < 2; o++) {
-    // band
-    ctx.fillStyle = OUT_COL[o] + "33";
+    ctx.fillStyle = C.out[o] + "2e";
     ctx.beginPath();
     for (let t = 0; t < T; t++) (t ? ctx.lineTo(X(t), Y(hiBand[o][t])) : ctx.moveTo(X(t), Y(hiBand[o][t])));
     for (let t = T - 1; t >= 0; t--) ctx.lineTo(X(t), Y(loBand[o][t]));
     ctx.closePath(); ctx.fill();
-    // center trace
-    ctx.strokeStyle = OUT_COL[o]; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.strokeStyle = C.out[o]; ctx.lineWidth = 1.7; ctx.beginPath();
     centerTraces[o].forEach((val, t) => (t ? ctx.lineTo(X(t), Y(val)) : ctx.moveTo(X(t), Y(val))));
     ctx.stroke(); ctx.lineWidth = 1;
-    // spike marker
     if (centerSpike[o] !== null) {
-      const t = centerSpike[o];
-      ctx.fillStyle = OUT_COL[o];
-      ctx.beginPath(); ctx.arc(X(t), Y(centerTraces[o][t]), 3.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = C.out[o];
+      ctx.beginPath(); ctx.arc(X(centerSpike[o]), Y(centerTraces[o][centerSpike[o]]), 3.6, 0, 2 * Math.PI); ctx.fill();
     }
   }
-  // time axis
-  ctx.fillStyle = "#999"; ctx.font = "10px sans-serif";
-  for (let t = 0; t < T; t++) ctx.fillText(t, X(t) - 2, H - 8);
-  ctx.fillStyle = OUT_COL[0]; ctx.fillText("out0", pad, 12);
-  ctx.fillStyle = OUT_COL[1]; ctx.fillText("out1", pad + 34, 12);
+  ctx.fillStyle = C.axis; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+  for (let t = 0; t < T; t++) ctx.fillText(t, X(t), h - 6);
+  ctx.textAlign = "left";
+  ctx.fillStyle = C.out[0]; ctx.fillText("out0", PADL, 11);
+  ctx.fillStyle = C.out[1]; ctx.fillText("out1", PADL + 32, 11);
 }
 
 // --- raster panel: 4 rows (in0,in1,out0,out1), could-fire bars + center spike dots
-function drawRaster(res) {
-  const W = S, H = 172, padL = 34, padR = 10, padT = 10, padB = 18;
-  const ctx = root.querySelector("#pg-raster").getContext("2d");
-  ctx.clearRect(0, 0, W, H);
+function drawRaster(res, ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
   const { T, raster, centerSpike, pred } = res;
   const rows = [
-    { label: "in0", col: IN_COL, ...raster.inputs[0], center: raster.inputs[0].center },
-    { label: "in1", col: IN_COL, ...raster.inputs[1], center: raster.inputs[1].center },
-    { label: "out0", col: OUT_COL[0], ...raster.outputs[0], center: centerSpike[0], win: pred === 0 },
-    { label: "out1", col: OUT_COL[1], ...raster.outputs[1], center: centerSpike[1], win: pred === 1 },
+    { label: "in0", col: C.in, ...raster.inputs[0], center: raster.inputs[0].center },
+    { label: "in1", col: C.in, ...raster.inputs[1], center: raster.inputs[1].center },
+    { label: "out0", col: C.out[0], ...raster.outputs[0], center: centerSpike[0], win: pred === 0 },
+    { label: "out1", col: C.out[1], ...raster.outputs[1], center: centerSpike[1], win: pred === 1 },
   ];
-  const rowH = (H - padT - padB) / rows.length;
-  const X = (t) => padL + (t / (T - 1)) * (W - padL - padR);
+  const padT = 8, padB = 16;
+  const rowH = (h - padT - padB) / rows.length;
+  const X = (t) => PADL + (t / (T - 1)) * (w - PADL - PADR);
   ctx.font = "10px sans-serif";
   rows.forEach((r, i) => {
     const y = padT + i * rowH + rowH / 2;
-    ctx.fillStyle = r.win ? r.col : "#777";
+    ctx.strokeStyle = "#f0f0f5"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PADL, y); ctx.lineTo(w - PADR, y); ctx.stroke();
+    ctx.fillStyle = r.win ? r.col : C.axis;
+    ctx.font = (r.win ? "bold " : "") + "10px sans-serif";
     ctx.fillText(r.label, 4, y + 3);
-    ctx.strokeStyle = "#eee"; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-    // could-fire bar
     if (r.tmin !== null) {
       const end = r.mayNotFire ? T - 1 : r.tmax;
-      ctx.fillStyle = r.col + "44";
-      ctx.fillRect(X(r.tmin), y - rowH * 0.28, Math.max(2, X(end) - X(r.tmin)), rowH * 0.56);
-      if (r.mayNotFire) { ctx.strokeStyle = r.col + "88"; ctx.setLineDash([2, 2]);
-        ctx.strokeRect(X(r.tmin), y - rowH * 0.28, Math.max(2, X(end) - X(r.tmin)), rowH * 0.56); ctx.setLineDash([]); }
+      const x0 = X(r.tmin), bw = Math.max(3, X(end) - x0);
+      ctx.fillStyle = r.col + "3a"; ctx.fillRect(x0, y - rowH * 0.3, bw, rowH * 0.6);
+      if (r.mayNotFire) {
+        ctx.strokeStyle = r.col + "80"; ctx.setLineDash([2, 2]);
+        ctx.strokeRect(x0, y - rowH * 0.3, bw, rowH * 0.6); ctx.setLineDash([]);
+      }
     }
-    // center spike
     if (r.center !== null && r.center !== undefined) {
       ctx.fillStyle = r.col;
-      ctx.beginPath(); ctx.arc(X(r.center), y, 3.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(X(r.center), y, 3.6, 0, 2 * Math.PI); ctx.fill();
     } else {
-      ctx.fillStyle = "#bbb"; ctx.fillText("(no spike)", X(T - 1) - 44, y + 3);
+      ctx.fillStyle = C.axis; ctx.font = "9px sans-serif"; ctx.fillText("no spike", X(T - 1) - 38, y + 3);
     }
   });
-  ctx.fillStyle = "#999";
-  for (let t = 0; t < T; t++) ctx.fillText(t, X(t) - 2, H - 5);
-  ctx.fillText("t →", W - padR - 18, H - 5);
+  ctx.fillStyle = C.axis; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+  for (let t = 0; t < T; t++) ctx.fillText(t, X(t), h - 4);
+  ctx.textAlign = "left";
 }
 
 function render() {
   const res = analyze(center, eps);
-  drawInput(res); drawMembrane(res); drawRaster(res);
+  const i = fit("#pg-input"); drawInput(res, i.ctx, i.w, i.h);
+  const m = fit("#pg-mem"); drawMembrane(res, m.ctx, m.w, m.h);
+  const r = fit("#pg-raster"); drawRaster(res, r.ctx, r.w, r.h);
   root.querySelector("#pg-eps-val").textContent = "ε=" + eps.toFixed(3);
   const v = root.querySelector("#pg-verdict");
   if (res.pred < 0) {
