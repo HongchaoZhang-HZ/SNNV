@@ -32,15 +32,18 @@ SNNV's contribution is the **spiking star set**: a symbolic representation that
 - The *temporal* part is the discrete firing schedule (which input fires at which
   timestep). The set of possible inputs is partitioned into **latency cells**, one
   per firing schedule.
-- The *affine* part is the propagation of the continuous input through the
-  network *given a fixed schedule*. With the schedule fixed, membrane integration
-  and the linear layers compose into a single affine map, so a convex input set
-  maps to a convex output set — a **star set** ``x = V·[1; α], C·α ≤ d``.
+- The *affine* part is the propagation of the input through the network *given a
+  fixed spike pattern*. With the pattern fixed, membrane integration and the linear
+  layers compose into a single affine map, so the input set maps to an output set
+  exactly. The input set is a **generalized star** ``x = c + Σ αᵢ vᵢ, C·α ≤ d`` —
+  one representation that covers boxes, zonotopes, and convex polytopes.
 
-Verification then propagates the input set symbolically per cell, combines cells,
-and certifies the classification margin. Tight symbolic relaxation plus
-**adaptive latency splitting** avoids enumerating every firing schedule while
-keeping the certificate sound.
+The reachable output is the **union** of these per-pattern affine images. The
+verifier encloses it with per-class score bounds and certifies a strict
+classification margin. To avoid enumerating the exponentially many patterns, it
+keeps **one symbolic relaxation** of the ambiguous spike decisions and refines by
+**adaptive latency splitting** only where the margin is not yet certified — sound
+at every depth.
 
 .. note::
    Walk through this decomposition interactively on the
