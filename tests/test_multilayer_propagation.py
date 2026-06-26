@@ -168,7 +168,6 @@ class TestMultiLayerPropagation:
             traceback.print_exc()
             pytest.fail(f"Multi-layer propagation failed: {e}")
 
-    @pytest.mark.xfail(reason="TODO(phase2): SOUNDNESS — symbolic lb not <= explicit min", strict=False)
     def test_explicit_vs_symbolic_multilayer(self):
         """
         Test that symbolic propagation matches explicit enumeration for 2-layer MLP.
