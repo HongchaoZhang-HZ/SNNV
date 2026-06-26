@@ -62,4 +62,6 @@ SNNV
 
    core_idea
    spike_star
+   playground
+   results
    setup
