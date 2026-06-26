@@ -8,9 +8,12 @@ output neurons integrate current, and the predicted class is whichever output
 cells (the temporal spike pattern); within each cell the membranes are affine in
 the input, so their range over the box is exact at the corners.
 
-Three linked views update as you drag:
+Four linked views update as you drag:
 
 - **Input box & latency cells** — the perturbation box and the latency-cell grid it straddles.
+- **Output decision** — the reachable :math:`(\text{out}_0, \text{out}_1)` first-spike-time
+  region over the box, with the tie diagonal as the decision boundary. The region stays on one
+  side when the verdict is robust and crosses the diagonal when the order can change.
 - **Membrane potentials + envelope** — each output's membrane as a band (min/max over the
   whole :math:`\epsilon`-box) with the center trace, the threshold :math:`\theta`, and the
   first-spike marker. The band widens as :math:`\epsilon` grows.

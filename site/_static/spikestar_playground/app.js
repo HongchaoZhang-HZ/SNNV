@@ -1,4 +1,4 @@
-import { NET, latencyOf, analyze } from "./spikestar_core.mjs";
+import { NET, latencyOf, membrane, firstSpike, analyze } from "./spikestar_core.mjs";
 
 const root = document.getElementById("snnv-playground");
 
@@ -26,23 +26,26 @@ function setup() {
       <span id="pg-eps-val"></span>
       <span id="pg-verdict" class="pg-verdict">—</span>
     </div>
-    <div class="pg-layout">
+    <div class="pg-grid2">
       <div class="pg-panel">
         <h4>Input box &amp; first-to-fire latency cells</h4>
         <canvas id="pg-input"></canvas>
         <p class="pg-sub">drag to move the input &middot; box = &epsilon;-perturbation</p>
       </div>
-      <div class="pg-right">
-        <div class="pg-panel">
-          <h4>Output membrane potentials + envelope</h4>
-          <canvas id="pg-mem"></canvas>
-          <p class="pg-sub">band = min/max over the &epsilon;-box &middot; line = center &middot; θ = threshold &middot; ● first spike</p>
-        </div>
-        <div class="pg-panel">
-          <h4>Spike raster + could-fire envelope</h4>
-          <canvas id="pg-raster"></canvas>
-          <p class="pg-sub">bar = timesteps the neuron could fire across the box &middot; ● center spike</p>
-        </div>
+      <div class="pg-panel">
+        <h4>Output decision: first-spike times</h4>
+        <canvas id="pg-output"></canvas>
+        <p class="pg-sub">reachable (out0, out1) first-spike steps over the box &middot; diagonal = tie</p>
+      </div>
+      <div class="pg-panel">
+        <h4>Membrane potentials + envelope</h4>
+        <canvas id="pg-mem"></canvas>
+        <p class="pg-sub">band = min/max over the &epsilon;-box &middot; line = center &middot; θ = threshold &middot; ● first spike</p>
+      </div>
+      <div class="pg-panel">
+        <h4>Spike raster + could-fire envelope</h4>
+        <canvas id="pg-raster"></canvas>
+        <p class="pg-sub">bar = timesteps the neuron could fire across the box &middot; ● center spike</p>
       </div>
     </div>
     <p class="pg-note">A first-to-fire LIF <b>toy</b> (2 inputs &rarr; 2 output neurons): each
@@ -105,6 +108,52 @@ function drawInput(res, ctx, w, h) {
   ctx.save(); ctx.translate(11, 64); ctx.rotate(-Math.PI / 2); ctx.fillText("input 1 →", 0, 0); ctx.restore();
 }
 
+// --- output decision panel: reachable (out0,out1) first-spike-time plane + tie diagonal
+function drawOutput(res, ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  const { T, centerSpike } = res;
+  const N = T + 1;                       // indices 0..T-1 plus an "∞ / no spike" slot at T
+  const pad = 24, padT = 12, padB = 22;
+  const x0 = pad, y0 = padT, pw = w - pad - 10, ph = h - padT - padB;
+  const gx = (i) => x0 + (i / (N - 1)) * pw;
+  const gy = (j) => y0 + (1 - j / (N - 1)) * ph;
+  const BL = [gx(0), gy(0)], TR = [gx(N - 1), gy(N - 1)];
+  // decision-region tints (out0 wins where t0 < t1: upper-left)
+  ctx.fillStyle = C.out[0] + "12";
+  ctx.beginPath(); ctx.moveTo(BL[0], BL[1]); ctx.lineTo(x0, y0); ctx.lineTo(TR[0], TR[1]); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.out[1] + "12";
+  ctx.beginPath(); ctx.moveTo(BL[0], BL[1]); ctx.lineTo(x0 + pw, y0 + ph); ctx.lineTo(TR[0], TR[1]); ctx.closePath(); ctx.fill();
+  // reachable first-spike-time set, sampled over the eps-box (illustrative)
+  const reach = new Set();
+  const Ns = 25;
+  for (let a = 0; a < Ns; a++) for (let b = 0; b < Ns; b++) {
+    const x = [clamp01(center[0] - eps + (2 * eps * a) / (Ns - 1)),
+               clamp01(center[1] - eps + (2 * eps * b) / (Ns - 1))];
+    let t0 = firstSpike(membrane(x, 0)), t1 = firstSpike(membrane(x, 1));
+    reach.add((t0 === Infinity ? T : t0) * N + (t1 === Infinity ? T : t1));
+  }
+  const sq = Math.min(pw, ph) / N * 0.82;
+  for (const key of reach) {
+    const i = Math.floor(key / N), j = key % N;
+    ctx.fillStyle = (i < j ? C.out[0] : i > j ? C.out[1] : "#c62828") + "66";
+    ctx.fillRect(gx(i) - sq / 2, gy(j) - sq / 2, sq, sq);
+  }
+  // tie diagonal
+  ctx.strokeStyle = "#cbd5e1"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(BL[0], BL[1]); ctx.lineTo(TR[0], TR[1]); ctx.stroke(); ctx.setLineDash([]);
+  // center marker
+  const c0 = centerSpike[0] === null ? T : centerSpike[0], c1 = centerSpike[1] === null ? T : centerSpike[1];
+  ctx.strokeStyle = C.dot; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(gx(c0), gy(c1), 4.5, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+  // ticks + titles
+  ctx.fillStyle = C.axis; ctx.font = "9px sans-serif"; ctx.textAlign = "center";
+  for (let i = 0; i < N; i++) ctx.fillText(i === T ? "∞" : i, gx(i), y0 + ph + 11);
+  ctx.textAlign = "left";
+  for (let j = 0; j < N; j++) ctx.fillText(j === T ? "∞" : j, 4, gy(j) + 3);
+  ctx.fillStyle = C.out[0]; ctx.font = "9px sans-serif"; ctx.fillText("out0 first", x0 + 4, y0 + 9);
+  ctx.fillStyle = C.out[1]; ctx.fillText("out1 first", x0 + pw - 50, y0 + ph - 4);
+}
+
 // --- membrane panel: per-output band [lo,hi] over time + center trace + theta + spike
 function drawMembrane(res, ctx, w, h) {
   ctx.clearRect(0, 0, w, h);
@@ -162,11 +211,11 @@ function drawRaster(res, ctx, w, h) {
     ctx.fillText(r.label, 4, y + 3);
     if (r.tmin !== null) {
       const end = r.mayNotFire ? T - 1 : r.tmax;
-      const x0 = X(r.tmin), bw = Math.max(3, X(end) - x0);
-      ctx.fillStyle = r.col + "3a"; ctx.fillRect(x0, y - rowH * 0.3, bw, rowH * 0.6);
+      const bx = X(r.tmin), bw = Math.max(3, X(end) - bx);
+      ctx.fillStyle = r.col + "3a"; ctx.fillRect(bx, y - rowH * 0.3, bw, rowH * 0.6);
       if (r.mayNotFire) {
         ctx.strokeStyle = r.col + "80"; ctx.setLineDash([2, 2]);
-        ctx.strokeRect(x0, y - rowH * 0.3, bw, rowH * 0.6); ctx.setLineDash([]);
+        ctx.strokeRect(bx, y - rowH * 0.3, bw, rowH * 0.6); ctx.setLineDash([]);
       }
     }
     if (r.center !== null && r.center !== undefined) {
@@ -184,6 +233,7 @@ function drawRaster(res, ctx, w, h) {
 function render() {
   const res = analyze(center, eps);
   const i = fit("#pg-input"); drawInput(res, i.ctx, i.w, i.h);
+  const o = fit("#pg-output"); drawOutput(res, o.ctx, o.w, o.h);
   const m = fit("#pg-mem"); drawMembrane(res, m.ctx, m.w, m.h);
   const r = fit("#pg-raster"); drawRaster(res, r.ctx, r.w, r.h);
   root.querySelector("#pg-eps-val").textContent = "ε=" + eps.toFixed(3);
