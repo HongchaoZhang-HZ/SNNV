@@ -1,0 +1,12 @@
+#snnv-playground { font-size: .9rem; }
+#snnv-playground .pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  gap: 1rem; align-items: start; }
+#snnv-playground .pg-panel { border: 1px solid #e7e0f3; border-radius: 10px; padding: .7rem; }
+#snnv-playground .pg-panel h4 { margin: 0 0 .5rem; font-size: .85rem; text-transform: uppercase;
+  letter-spacing: .04em; opacity: .7; }
+#snnv-playground canvas { width: 100%; height: auto; touch-action: none; display: block; }
+#snnv-playground .pg-controls { display: flex; align-items: center; gap: .8rem; margin: .6rem 0; }
+#snnv-playground .pg-verdict { font-weight: 700; padding: .3rem .7rem; border-radius: 8px; display: inline-block; }
+#snnv-playground .pg-verdict.ok  { background: #e8f5e9; color: #2e7d32; }
+#snnv-playground .pg-verdict.bad { background: #ffebee; color: #c62828; }
+#snnv-playground .pg-note { font-size: .82rem; opacity: .75; margin-top: .8rem; }
