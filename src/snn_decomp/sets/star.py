@@ -796,14 +796,18 @@ class Star:
             self.num_pred == other.num_pred
             and self.num_constraints == other.num_constraints
         ):
-            # Check constraint matrices and bounds
-            C_diff = np.linalg.norm(self.C - other.C)
-            d_diff = np.linalg.norm(self.d - other.d)
-            pred_lb_diff = np.linalg.norm(self.pred_lb - other.pred_lb)
-            pred_ub_diff = np.linalg.norm(self.pred_ub - other.pred_ub)
-
-            if (C_diff + d_diff + pred_lb_diff + pred_ub_diff) < tolerance:
-                identical_constraints = True
+            # Check constraint matrices and bounds. Use np.allclose (not a norm
+            # of the difference): predicate bounds are routinely +-inf for
+            # unbounded predicates, and inf - inf = nan would make the norm nan,
+            # so identical (both-inf) bounds were never detected as identical and
+            # the optimization was silently skipped. np.allclose treats matching
+            # infinities as equal and compares finite entries within tolerance.
+            identical_constraints = (
+                np.allclose(self.C, other.C, rtol=0.0, atol=tolerance)
+                and np.allclose(self.d, other.d, rtol=0.0, atol=tolerance)
+                and np.allclose(self.pred_lb, other.pred_lb, rtol=0.0, atol=tolerance)
+                and np.allclose(self.pred_ub, other.pred_ub, rtol=0.0, atol=tolerance)
+            )
 
         if identical_constraints:
             # Optimized case: Same constraints, add generators element-wise
