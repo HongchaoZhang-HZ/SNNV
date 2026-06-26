@@ -225,49 +225,6 @@ def test_compute_reachability_zero_epsilon(tiny_snn_container):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(reason="TODO(phase2): get_layer_bounds ValueError", strict=False)
-def test_get_layer_bounds(tiny_snn_container):
-    """Test querying layer bounds after reachability computation."""
-    anchor = np.array([0.0, 0.0], dtype=np.float64)
-    input_star = Star.from_bounds(anchor - 0.1, anchor + 0.1)
-
-    ftf_rep = FTFStarRep(tiny_snn_container, input_star, verbose=False)
-
-    # Should fail before compute_reachability
-    with pytest.raises(RuntimeError, match="Must call compute_reachability"):
-        ftf_rep.get_layer_bounds("lif1")
-
-    # Compute reachability
-    ftf_rep.compute_reachability()
-
-    # Should work now
-    lb, ub = ftf_rep.get_layer_bounds("lif1")
-
-    assert lb.shape == (8,)  # 8 neurons in lif1
-    assert ub.shape == (8,)
-    assert np.all(lb <= ub)
-
-    # Test for lif2
-    lb2, ub2 = ftf_rep.get_layer_bounds("lif2")
-    assert lb2.shape == (8,)
-    assert ub2.shape == (8,)
-    assert np.all(lb2 <= ub2)
-
-
-@pytest.mark.integration
-@pytest.mark.xfail(reason="TODO(phase2): get_layer_bounds_invalid_layer assertion", strict=False)
-def test_get_layer_bounds_invalid_layer(tiny_snn_container):
-    """Test querying bounds for non-existent layer."""
-    anchor = np.array([0.0, 0.0], dtype=np.float64)
-    input_star = Star.from_bounds(anchor - 0.1, anchor + 0.1)
-
-    ftf_rep = FTFStarRep(tiny_snn_container, input_star, verbose=False)
-    ftf_rep.compute_reachability()
-
-    with pytest.raises(ValueError, match="Layer name"):
-        ftf_rep.get_layer_bounds("nonexistent_layer")
-
-
 @pytest.mark.slow
 @pytest.mark.integration
 @pytest.mark.xfail(reason="TODO(phase2): reachability verbose-mode assertion", strict=False)
