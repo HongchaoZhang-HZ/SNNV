@@ -1,27 +1,37 @@
 Interactive Playground
 =======================
 
-Drag the input point and widen :math:`\epsilon`. The panel runs a small
-first-to-fire LIF **toy** network live: two inputs are encoded to spike times, two
-output neurons integrate current, and the predicted class is whichever output
-**spikes first**. The :math:`\epsilon`-box is split into first-to-fire latency
-cells (the temporal spike pattern); within each cell the membranes are affine in
-the input, so their range over the box is exact at the corners.
+The panel runs a small first-to-fire LIF **toy** network live (2 inputs, 2 output
+neurons). The input set is a **generalized star** (Definition on
+:doc:`spike_star`), :math:`\mathcal{I} = \{\mathbf{x} = \mathbf{c} + V\boldsymbol{\alpha}
+: \boldsymbol{\alpha}\in[-1,1]^m\}` — a **box** when :math:`V` is diagonal, a
+**zonotope** otherwise. Drag :math:`\mathbf{c}`, resize with :math:`\epsilon`, and
+**shear** or **add a generator** to deform the box into a zonotope and watch the
+certificate respond.
+
+Each input fires once at its F2F latency
+:math:`\mathcal{L}(x) = \mathrm{round}((T-1)(1-x)) + 1`; the output neurons integrate
+the (binary) input spikes, and the class score is :math:`y_c = T+1-t_c^{\mathrm{out}}`,
+so the class whose output **spikes first** wins. The star is partitioned into
+**latency cells**; on each cell the spike pattern is fixed, so the output is exact,
+and the reachable scores are the union of the per-cell outcomes.
 
 Four linked views update as you drag:
 
-- **Input box & latency cells** — the perturbation box and the latency-cell grid it straddles.
-- **Output decision** — the reachable :math:`(\text{out}_0, \text{out}_1)` first-spike-time
-  region over the box, with the tie diagonal as the decision boundary. The region stays on one
-  side when the verdict is robust and crosses the diagonal when the order can change.
+- **Input star & latency cells** — the star (box or zonotope) and the latency-cell pieces it
+  is partitioned into, each tinted by its winning class.
+- **Output decision: class-score enclosure** — the reachable :math:`(y_0, y_1)` score points
+  (one per cell), the certified **box enclosure** :math:`[\underline y_c, \overline y_c]`, and
+  the tie diagonal. Robust when the box sits strictly on one side.
 - **Membrane potentials + envelope** — each output's membrane as a band (min/max over the
-  whole :math:`\epsilon`-box) with the center trace, the threshold :math:`\theta`, and the
-  first-spike marker. The band widens as :math:`\epsilon` grows.
-- **Spike raster + envelope** — for each neuron, the *could-fire* range of timesteps across
-  the box (the spike-train envelope) and the center spike.
+  reachable cells), the center trace, the threshold :math:`\theta`, and the first-spike marker.
+- **Spike raster + envelope** — for each neuron, the *could-fire* range of timesteps over the
+  star (the spike-train envelope) and the center spike.
 
-The verdict certifies that the **same output fires strictly first** across the entire
-:math:`\epsilon`-box (a sound check, validated against brute-force sampling).
+The verdict certifies a **strict score margin** :math:`\underline y_{c^*} > \overline y_c`
+over all reachable cells (a sound check, validated against sampling). Deforming the box into a
+zonotope changes which latency cells are reachable — so a skewed star can certify where an
+axis-aligned box cannot.
 
 .. raw:: html
 
