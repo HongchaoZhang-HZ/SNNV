@@ -16,7 +16,7 @@
 - Optional extras: `vision=["torchvision>=0.23.0"]`, `smt=["z3-solver>=4.15.3.0"]`, `test=["pytest>=8.4.2","pytest-cov>=5.0"]`, `all` enumerates all four packages.
 - `snntorch` is **core** (light, broadly imported); only `torchvision` and `z3` are optional/gated.
 - Quarantine mechanism: pytest-style tests → `@pytest.mark.xfail(reason=..., strict=False)`; `unittest.TestCase` methods → `@unittest.expectedFailure`.
-- ruff initial ruleset only: `E9, F, I` (runtime errors, pyflakes, import-sort). No coverage **gate** this phase (report only).
+- ruff initial ruleset only: `E9, F63, F7, F82` (syntax errors, broken asserts, undefined names — pyflakes' genuine-bug subset; style rules like F401/F403/F541/I deferred to a later cleanup pass to keep the gate green with zero churn). No coverage **gate** this phase (report only).
 - Branch: work on `SpikingStar`. Commit after every task.
 
 ---
@@ -67,7 +67,7 @@ target-version = "py313"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E9", "F", "I"]
+select = ["E9", "F63", "F7", "F82"]
 
 [tool.coverage.run]
 source = ["src"]
