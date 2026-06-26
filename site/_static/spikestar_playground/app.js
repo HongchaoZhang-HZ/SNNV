@@ -30,8 +30,8 @@ function setup() {
       <label>shear <input id="pg-shear" type="range" min="-2" max="2" step="0.1" value="${shear}"></label>
       <button id="pg-gen" class="pg-btn">add generator</button>
       <span id="pg-info"></span>
-      <span id="pg-verdict" class="pg-verdict">—</span>
     </div>
+    <div class="pg-verdict-row"><span id="pg-verdict" class="pg-verdict">—</span></div>
     <div class="pg-grid2">
       <div class="pg-panel"><h4>Input star &amp; first-to-fire latency cells</h4>
         <canvas id="pg-input"></canvas>
