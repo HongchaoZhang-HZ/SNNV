@@ -81,11 +81,17 @@ def propagate_exact_if_layer(
             threshold=threshold,
         )
         assert branched.pattern_regions is not None
-        surviving_regions.extend(
-            region
-            for region in branched.pattern_regions
-            if not region.refined_star.is_empty_set()
-        )
+        for region in branched.pattern_regions:
+            if region.refined_star.is_empty_set():
+                continue
+            surviving_regions.append(
+                FixedIFPatternStarRegion(
+                    pattern=region.pattern,
+                    refined_star=_merge_time_slices(region.spike_stars),
+                    pre_reset_membrane_stars=region.pre_reset_membrane_stars,
+                    spike_stars=region.spike_stars,
+                )
+            )
 
     if len(surviving_regions) == 0:
         raise ValueError("Exact IF propagation found no feasible firing patterns")
@@ -162,6 +168,20 @@ def _split_star_into_time_slices(
             )
         )
     return tuple(slices)
+
+
+def _merge_time_slices(stars: tuple[object, ...]) -> object:
+    if len(stars) == 0:
+        raise ValueError("time-indexed stars must contain at least one slice")
+
+    template = stars[0]
+    return type(template)(
+        V=np.vstack([star.V for star in stars]),
+        C=template.C.copy(),
+        d=template.d.copy(),
+        pred_lb=template.pred_lb.copy(),
+        pred_ub=template.pred_ub.copy(),
+    )
 
 
 def _repeat_block_diagonal(base_matrix: np.ndarray, time_horizon: int) -> np.ndarray:

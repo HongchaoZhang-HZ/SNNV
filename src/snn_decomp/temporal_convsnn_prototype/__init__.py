@@ -35,6 +35,7 @@ from .pattern_effective_synapses import (
 )
 from .pattern_enumeration import enumerate_spike_once_patterns
 from .pipeline import propagate_temporal_convsnn_bounds
+from .pipeline_exact import propagate_temporal_convsnn_spiking_stars
 from .properties import (
     FirstSpikeTimeBounds,
     certify_earliest_spike_target,
@@ -115,6 +116,7 @@ __all__ = [
     "propagate_if_layer",
     "propagate_linear_bounds",
     "propagate_linear_layer",
+    "propagate_temporal_convsnn_spiking_stars",
     "select_correctly_classified_indices",
     "summarize_benchmark_rows",
     "verify_case_split_earliest_spike_target",
