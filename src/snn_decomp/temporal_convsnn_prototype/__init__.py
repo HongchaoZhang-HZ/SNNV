@@ -49,6 +49,11 @@ from .semantics import (
     propagate_linear_bounds,
     propagate_linear_layer,
 )
+from .semantics_exact import (
+    ExactAffineLayerResult,
+    propagate_exact_conv2d_layer,
+    propagate_exact_linear_layer,
+)
 from .specs import Conv2DSpec, IFLayerSpec, LinearSpec, TemporalConvSNNSpec
 from .state_exact import (
     ExactSpikingStarState,
@@ -63,6 +68,7 @@ __all__ = [
     "Conv2DSpec",
     "EncodedTemporalInputSet",
     "ExactSpikingStarState",
+    "ExactAffineLayerResult",
     "FirstSpikeTimeBounds",
     "FiringTimePattern",
     "FixedIFPatternConsistency",
@@ -99,6 +105,8 @@ __all__ = [
     "propagate_temporal_convsnn_bounds",
     "propagate_conv2d_bounds",
     "propagate_conv2d_layer",
+    "propagate_exact_conv2d_layer",
+    "propagate_exact_linear_layer",
     "propagate_fixed_if_trace",
     "refine_star_to_fixed_if_pattern",
     "propagate_if_bounds",
