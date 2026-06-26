@@ -1,0 +1,2144 @@
+{
+  "meta": {
+    "epsilon": 0.05,
+    "k": 5,
+    "seed": 0,
+    "source": "experiments/outputs/table1_uniform_k5_eps005_full_depth.json"
+  },
+  "datasets": [
+    {
+      "dataset": "MNIST",
+      "arch": "$28\\times28$-64-10",
+      "summary": {
+        "n": 20,
+        "certified_count": 20,
+        "not_robust_count": 0,
+        "certified_pct": 100.0,
+        "median_gap": 5.0,
+        "median_time_s": 0.022077146102674305,
+        "median_cases": 16.0,
+        "max_cases": 72,
+        "conclusion": "certified"
+      },
+      "rows": [
+        {
+          "sample_id": 0,
+          "image_idx": 0,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            267,
+            271,
+            382,
+            465,
+            629
+          ],
+          "choice_counts": [
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "n_cases": 2,
+          "gap": 8.0,
+          "certified": true,
+          "runtime_s": 0.0033919999841600657,
+          "skipped": false
+        },
+        {
+          "sample_id": 1,
+          "image_idx": 1,
+          "label": 2,
+          "pred": 2,
+          "pixels": [
+            433,
+            543,
+            548,
+            583,
+            610
+          ],
+          "choice_counts": [
+            3,
+            2,
+            3,
+            2,
+            2
+          ],
+          "n_cases": 72,
+          "gap": 10.0,
+          "certified": true,
+          "runtime_s": 0.09777466603554785,
+          "skipped": false
+        },
+        {
+          "sample_id": 2,
+          "image_idx": 2,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            294,
+            433,
+            516,
+            574,
+            627
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 6.0,
+          "certified": true,
+          "runtime_s": 0.021534375147894025,
+          "skipped": false
+        },
+        {
+          "sample_id": 3,
+          "image_idx": 3,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            153,
+            242,
+            540,
+            546,
+            578
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.04341141693294048,
+          "skipped": false
+        },
+        {
+          "sample_id": 4,
+          "image_idx": 4,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            206,
+            316,
+            370,
+            372,
+            400
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 7.0,
+          "certified": true,
+          "runtime_s": 0.042665667133405805,
+          "skipped": false
+        },
+        {
+          "sample_id": 5,
+          "image_idx": 5,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            267,
+            407,
+            463,
+            488,
+            489
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            2,
+            1
+          ],
+          "n_cases": 8,
+          "gap": 10.0,
+          "certified": true,
+          "runtime_s": 0.011151208076626062,
+          "skipped": false
+        },
+        {
+          "sample_id": 6,
+          "image_idx": 6,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            325,
+            409,
+            519,
+            661,
+            662
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            1
+          ],
+          "n_cases": 8,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.011063874932006001,
+          "skipped": false
+        },
+        {
+          "sample_id": 7,
+          "image_idx": 7,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            262,
+            350,
+            431,
+            487,
+            580
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 6.0,
+          "certified": true,
+          "runtime_s": 0.02206525020301342,
+          "skipped": false
+        },
+        {
+          "sample_id": 8,
+          "image_idx": 10,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            153,
+            318,
+            372,
+            549,
+            624
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            3,
+            2
+          ],
+          "n_cases": 24,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.032544916961342096,
+          "skipped": false
+        },
+        {
+          "sample_id": 9,
+          "image_idx": 11,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            322,
+            344,
+            455,
+            468,
+            519
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.022741375025361776,
+          "skipped": false
+        },
+        {
+          "sample_id": 10,
+          "image_idx": 12,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            270,
+            290,
+            317,
+            466,
+            603
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.021813041996210814,
+          "skipped": false
+        },
+        {
+          "sample_id": 11,
+          "image_idx": 13,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            261,
+            289,
+            329,
+            578,
+            599
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "n_cases": 16,
+          "gap": 7.0,
+          "certified": true,
+          "runtime_s": 0.02208904200233519,
+          "skipped": false
+        },
+        {
+          "sample_id": 12,
+          "image_idx": 14,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            209,
+            296,
+            434,
+            490,
+            602
+          ],
+          "choice_counts": [
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "n_cases": 2,
+          "gap": 10.0,
+          "certified": true,
+          "runtime_s": 0.002671541878953576,
+          "skipped": false
+        },
+        {
+          "sample_id": 13,
+          "image_idx": 16,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            206,
+            269,
+            355,
+            434,
+            493
+          ],
+          "choice_counts": [
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 8,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.011151292128488421,
+          "skipped": false
+        },
+        {
+          "sample_id": 14,
+          "image_idx": 17,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            267,
+            440,
+            468,
+            659,
+            683
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 8,
+          "gap": 10.0,
+          "certified": true,
+          "runtime_s": 0.010773750022053719,
+          "skipped": false
+        },
+        {
+          "sample_id": 15,
+          "image_idx": 18,
+          "label": 3,
+          "pred": 3,
+          "pixels": [
+            150,
+            201,
+            345,
+            468,
+            632
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.04221895802766085,
+          "skipped": false
+        },
+        {
+          "sample_id": 16,
+          "image_idx": 19,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            289,
+            380,
+            400,
+            404,
+            659
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.04193083290010691,
+          "skipped": false
+        },
+        {
+          "sample_id": 17,
+          "image_idx": 20,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            320,
+            404,
+            405,
+            681,
+            710
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 2.0,
+          "certified": true,
+          "runtime_s": 0.02167237503454089,
+          "skipped": false
+        },
+        {
+          "sample_id": 18,
+          "image_idx": 21,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            262,
+            382,
+            401,
+            411,
+            433
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.04344499995931983,
+          "skipped": false
+        },
+        {
+          "sample_id": 19,
+          "image_idx": 23,
+          "label": 5,
+          "pred": 5,
+          "pixels": [
+            548,
+            550,
+            571,
+            651,
+            653
+          ],
+          "choice_counts": [
+            2,
+            2,
+            3,
+            2,
+            1
+          ],
+          "n_cases": 24,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.03223125007934868,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "dataset": "Fashion-MNIST",
+      "arch": "$28\\times28$-128-10",
+      "summary": {
+        "n": 20,
+        "certified_count": 19,
+        "not_robust_count": 1,
+        "certified_pct": 95.0,
+        "median_gap": 4.0,
+        "median_time_s": 0.021013207966461778,
+        "median_cases": 16.0,
+        "max_cases": 48,
+        "conclusion": "not robust"
+      },
+      "rows": [
+        {
+          "sample_id": 0,
+          "image_idx": 0,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            387,
+            408,
+            475,
+            511,
+            566
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            1,
+            1
+          ],
+          "n_cases": 4,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.005630417028442025,
+          "skipped": false
+        },
+        {
+          "sample_id": 1,
+          "image_idx": 1,
+          "label": 2,
+          "pred": 2,
+          "pixels": [
+            411,
+            484,
+            511,
+            620,
+            686
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04361683293245733,
+          "skipped": false
+        },
+        {
+          "sample_id": 2,
+          "image_idx": 2,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            185,
+            401,
+            492,
+            627,
+            716
+          ],
+          "choice_counts": [
+            2,
+            1,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 8,
+          "gap": 7.0,
+          "certified": true,
+          "runtime_s": 0.011061458848416805,
+          "skipped": false
+        },
+        {
+          "sample_id": 3,
+          "image_idx": 3,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            17,
+            103,
+            494,
+            522,
+            606
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "n_cases": 16,
+          "gap": 7.0,
+          "certified": true,
+          "runtime_s": 0.02215687488205731,
+          "skipped": false
+        },
+        {
+          "sample_id": 4,
+          "image_idx": 4,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            78,
+            248,
+            325,
+            342,
+            380
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04262187494896352,
+          "skipped": false
+        },
+        {
+          "sample_id": 5,
+          "image_idx": 5,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            182,
+            356,
+            434,
+            458,
+            466
+          ],
+          "choice_counts": [
+            2,
+            2,
+            3,
+            1,
+            2
+          ],
+          "n_cases": 24,
+          "gap": 6.0,
+          "certified": true,
+          "runtime_s": 0.031293457839637995,
+          "skipped": false
+        },
+        {
+          "sample_id": 6,
+          "image_idx": 6,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            321,
+            526,
+            605,
+            706,
+            749
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 8,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.010673332959413528,
+          "skipped": false
+        },
+        {
+          "sample_id": 7,
+          "image_idx": 7,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            155,
+            346,
+            483,
+            576,
+            682
+          ],
+          "choice_counts": [
+            2,
+            3,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 48,
+          "gap": 2.0,
+          "certified": true,
+          "runtime_s": 0.06302283401601017,
+          "skipped": false
+        },
+        {
+          "sample_id": 8,
+          "image_idx": 8,
+          "label": 5,
+          "pred": 5,
+          "pixels": [
+            322,
+            397,
+            411,
+            436,
+            456
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.02077804203145206,
+          "skipped": false
+        },
+        {
+          "sample_id": 9,
+          "image_idx": 9,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            357,
+            378,
+            438,
+            446,
+            478
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "n_cases": 48,
+          "gap": 2.0,
+          "certified": true,
+          "runtime_s": 0.062511625001207,
+          "skipped": false
+        },
+        {
+          "sample_id": 10,
+          "image_idx": 10,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            191,
+            217,
+            265,
+            518,
+            640
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 6.0,
+          "certified": true,
+          "runtime_s": 0.02114166598767042,
+          "skipped": false
+        },
+        {
+          "sample_id": 11,
+          "image_idx": 11,
+          "label": 5,
+          "pred": 5,
+          "pixels": [
+            354,
+            385,
+            412,
+            535,
+            544
+          ],
+          "choice_counts": [
+            1,
+            1,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 4,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.005386084085330367,
+          "skipped": false
+        },
+        {
+          "sample_id": 12,
+          "image_idx": 12,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            342,
+            397,
+            455,
+            477,
+            524
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.04212720808573067,
+          "skipped": false
+        },
+        {
+          "sample_id": 13,
+          "image_idx": 13,
+          "label": 3,
+          "pred": 3,
+          "pixels": [
+            73,
+            237,
+            380,
+            494,
+            629
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.020861292025074363,
+          "skipped": false
+        },
+        {
+          "sample_id": 14,
+          "image_idx": 14,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            275,
+            480,
+            508,
+            691,
+            695
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 2.0,
+          "certified": true,
+          "runtime_s": 0.020884749945253134,
+          "skipped": false
+        },
+        {
+          "sample_id": 15,
+          "image_idx": 15,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            45,
+            94,
+            263,
+            459,
+            716
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 5.0,
+          "certified": true,
+          "runtime_s": 0.02075000014156103,
+          "skipped": false
+        },
+        {
+          "sample_id": 16,
+          "image_idx": 16,
+          "label": 2,
+          "pred": 2,
+          "pixels": [
+            178,
+            329,
+            353,
+            379,
+            741
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.020841583842411637,
+          "skipped": false
+        },
+        {
+          "sample_id": 17,
+          "image_idx": 18,
+          "label": 8,
+          "pred": 8,
+          "pixels": [
+            348,
+            462,
+            467,
+            622,
+            639
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04327316698618233,
+          "skipped": false
+        },
+        {
+          "sample_id": 18,
+          "image_idx": 19,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            180,
+            293,
+            300,
+            372,
+            400
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            1
+          ],
+          "n_cases": 8,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.011086083948612213,
+          "skipped": false
+        },
+        {
+          "sample_id": 19,
+          "image_idx": 22,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            497,
+            502,
+            507,
+            563,
+            566
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            3,
+            2
+          ],
+          "n_cases": 48,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.06403800006955862,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "dataset": "CIFAR-10",
+      "arch": "$32\\times32\\times3$-256-10",
+      "summary": {
+        "n": 20,
+        "certified_count": 14,
+        "not_robust_count": 6,
+        "certified_pct": 70.0,
+        "median_gap": 1.0,
+        "median_time_s": 0.04566972947213799,
+        "median_cases": 32.0,
+        "max_cases": 32,
+        "conclusion": "not robust"
+      },
+      "rows": [
+        {
+          "sample_id": 0,
+          "image_idx": 1,
+          "label": 8,
+          "pred": 8,
+          "pixels": [
+            826,
+            944,
+            1560,
+            1954,
+            2602
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04733525007031858,
+          "skipped": false
+        },
+        {
+          "sample_id": 1,
+          "image_idx": 4,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            1546,
+            1863,
+            1993,
+            2495,
+            2802
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04696716694161296,
+          "skipped": false
+        },
+        {
+          "sample_id": 2,
+          "image_idx": 11,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            851,
+            1717,
+            2060,
+            2505,
+            2869
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.023444500053301454,
+          "skipped": false
+        },
+        {
+          "sample_id": 3,
+          "image_idx": 14,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            102,
+            539,
+            2240,
+            2348,
+            2600
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.023799125105142593,
+          "skipped": false
+        },
+        {
+          "sample_id": 4,
+          "image_idx": 18,
+          "label": 8,
+          "pred": 8,
+          "pixels": [
+            246,
+            919,
+            1237,
+            1297,
+            1475
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04761245800182223,
+          "skipped": false
+        },
+        {
+          "sample_id": 5,
+          "image_idx": 20,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            790,
+            1613,
+            1890,
+            1986,
+            2057
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.046692208154127,
+          "skipped": false
+        },
+        {
+          "sample_id": 6,
+          "image_idx": 21,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            1160,
+            2106,
+            2463,
+            2925,
+            3012
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.048156708013266325,
+          "skipped": false
+        },
+        {
+          "sample_id": 7,
+          "image_idx": 25,
+          "label": 2,
+          "pred": 2,
+          "pixels": [
+            414,
+            1193,
+            1777,
+            2216,
+            2685
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.024442542111501098,
+          "skipped": false
+        },
+        {
+          "sample_id": 8,
+          "image_idx": 29,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            224,
+            1297,
+            1491,
+            2206,
+            2731
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.046106499852612615,
+          "skipped": false
+        },
+        {
+          "sample_id": 9,
+          "image_idx": 30,
+          "label": 6,
+          "pred": 6,
+          "pixels": [
+            780,
+            987,
+            1752,
+            1824,
+            2208
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.04658291605301201,
+          "skipped": false
+        },
+        {
+          "sample_id": 10,
+          "image_idx": 33,
+          "label": 5,
+          "pred": 5,
+          "pixels": [
+            697,
+            810,
+            1006,
+            2193,
+            2732
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.047312541864812374,
+          "skipped": false
+        },
+        {
+          "sample_id": 11,
+          "image_idx": 39,
+          "label": 5,
+          "pred": 5,
+          "pixels": [
+            735,
+            971,
+            1230,
+            2416,
+            2554
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "n_cases": 16,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.023015875136479735,
+          "skipped": false
+        },
+        {
+          "sample_id": 12,
+          "image_idx": 44,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            461,
+            1031,
+            1760,
+            2059,
+            2641
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.022726292023435235,
+          "skipped": false
+        },
+        {
+          "sample_id": 13,
+          "image_idx": 46,
+          "label": 3,
+          "pred": 3,
+          "pixels": [
+            159,
+            707,
+            1242,
+            1750,
+            2353
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.04580954182893038,
+          "skipped": false
+        },
+        {
+          "sample_id": 14,
+          "image_idx": 51,
+          "label": 8,
+          "pred": 8,
+          "pixels": [
+            917,
+            1781,
+            1911,
+            2759,
+            2771
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            3
+          ],
+          "n_cases": 24,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.03395049995742738,
+          "skipped": false
+        },
+        {
+          "sample_id": 15,
+          "image_idx": 55,
+          "label": 8,
+          "pred": 8,
+          "pixels": [
+            149,
+            324,
+            1120,
+            1954,
+            2890
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 2.0,
+          "certified": true,
+          "runtime_s": 0.045979290967807174,
+          "skipped": false
+        },
+        {
+          "sample_id": 16,
+          "image_idx": 61,
+          "label": 3,
+          "pred": 3,
+          "pixels": [
+            601,
+            1257,
+            1351,
+            1455,
+            2931
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.045009874971583486,
+          "skipped": false
+        },
+        {
+          "sample_id": 17,
+          "image_idx": 69,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            1072,
+            1854,
+            1902,
+            2915,
+            3054
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.0455299171153456,
+          "skipped": false
+        },
+        {
+          "sample_id": 18,
+          "image_idx": 73,
+          "label": 8,
+          "pred": 8,
+          "pixels": [
+            707,
+            1250,
+            1290,
+            1526,
+            1625
+          ],
+          "choice_counts": [
+            1,
+            1,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 4,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.006353624863550067,
+          "skipped": false
+        },
+        {
+          "sample_id": 19,
+          "image_idx": 74,
+          "label": 0,
+          "pred": 0,
+          "pixels": [
+            2183,
+            2253,
+            2299,
+            2839,
+            2863
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.02317499998025596,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "dataset": "GTSRB",
+      "arch": "$32\\times32\\times3$-256-43",
+      "summary": {
+        "n": 20,
+        "certified_count": 17,
+        "not_robust_count": 3,
+        "certified_pct": 85.0,
+        "median_gap": 3.0,
+        "median_time_s": 0.036941499914973974,
+        "median_cases": 24.0,
+        "max_cases": 48,
+        "conclusion": "not robust"
+      },
+      "rows": [
+        {
+          "sample_id": 0,
+          "image_idx": 0,
+          "label": 16,
+          "pred": 16,
+          "pixels": [
+            828,
+            945,
+            1569,
+            1954,
+            2609
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.025149374967440963,
+          "skipped": false
+        },
+        {
+          "sample_id": 1,
+          "image_idx": 1,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            1546,
+            1863,
+            1993,
+            2495,
+            2802
+          ],
+          "choice_counts": [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.026010124944150448,
+          "skipped": false
+        },
+        {
+          "sample_id": 2,
+          "image_idx": 2,
+          "label": 38,
+          "pred": 38,
+          "pixels": [
+            851,
+            1717,
+            2060,
+            2505,
+            2869
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 8.0,
+          "certified": true,
+          "runtime_s": 0.04903170815669,
+          "skipped": false
+        },
+        {
+          "sample_id": 3,
+          "image_idx": 4,
+          "label": 11,
+          "pred": 11,
+          "pixels": [
+            103,
+            539,
+            2240,
+            2347,
+            2599
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.050660291919484735,
+          "skipped": false
+        },
+        {
+          "sample_id": 4,
+          "image_idx": 5,
+          "label": 38,
+          "pred": 38,
+          "pixels": [
+            246,
+            919,
+            1238,
+            1298,
+            1476
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            2,
+            1
+          ],
+          "n_cases": 8,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.013265625108033419,
+          "skipped": false
+        },
+        {
+          "sample_id": 5,
+          "image_idx": 6,
+          "label": 18,
+          "pred": 18,
+          "pixels": [
+            790,
+            1613,
+            1890,
+            1986,
+            2057
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "n_cases": 16,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.024613665882498026,
+          "skipped": false
+        },
+        {
+          "sample_id": 6,
+          "image_idx": 7,
+          "label": 12,
+          "pred": 12,
+          "pixels": [
+            1165,
+            2105,
+            2469,
+            2918,
+            3010
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 6.0,
+          "certified": true,
+          "runtime_s": 0.0493581669870764,
+          "skipped": false
+        },
+        {
+          "sample_id": 7,
+          "image_idx": 8,
+          "label": 25,
+          "pred": 25,
+          "pixels": [
+            414,
+            1193,
+            1777,
+            2216,
+            2685
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 8.0,
+          "certified": true,
+          "runtime_s": 0.0498817500192672,
+          "skipped": false
+        },
+        {
+          "sample_id": 8,
+          "image_idx": 10,
+          "label": 12,
+          "pred": 12,
+          "pixels": [
+            224,
+            1297,
+            1491,
+            2206,
+            2731
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.025642958004027605,
+          "skipped": false
+        },
+        {
+          "sample_id": 9,
+          "image_idx": 11,
+          "label": 7,
+          "pred": 7,
+          "pixels": [
+            781,
+            988,
+            1753,
+            1825,
+            2209
+          ],
+          "choice_counts": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.025071291020140052,
+          "skipped": false
+        },
+        {
+          "sample_id": 10,
+          "image_idx": 12,
+          "label": 23,
+          "pred": 23,
+          "pixels": [
+            697,
+            810,
+            1006,
+            2193,
+            2732
+          ],
+          "choice_counts": [
+            2,
+            2,
+            3,
+            2,
+            2
+          ],
+          "n_cases": 48,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.07412929111160338,
+          "skipped": false
+        },
+        {
+          "sample_id": 11,
+          "image_idx": 15,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            735,
+            971,
+            1230,
+            2416,
+            2554
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 4.0,
+          "certified": true,
+          "runtime_s": 0.05040612514130771,
+          "skipped": false
+        },
+        {
+          "sample_id": 12,
+          "image_idx": 19,
+          "label": 38,
+          "pred": 38,
+          "pixels": [
+            461,
+            1031,
+            1761,
+            2059,
+            2642
+          ],
+          "choice_counts": [
+            2,
+            1,
+            1,
+            2,
+            2
+          ],
+          "n_cases": 8,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.012916582869365811,
+          "skipped": false
+        },
+        {
+          "sample_id": 13,
+          "image_idx": 20,
+          "label": 4,
+          "pred": 4,
+          "pixels": [
+            159,
+            707,
+            1242,
+            1750,
+            2353
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 2.0,
+          "certified": true,
+          "runtime_s": 0.048815707908943295,
+          "skipped": false
+        },
+        {
+          "sample_id": 14,
+          "image_idx": 21,
+          "label": 33,
+          "pred": 33,
+          "pixels": [
+            917,
+            1781,
+            1911,
+            2759,
+            2771
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.04933929210528731,
+          "skipped": false
+        },
+        {
+          "sample_id": 15,
+          "image_idx": 22,
+          "label": 9,
+          "pred": 9,
+          "pixels": [
+            149,
+            324,
+            1120,
+            1954,
+            2890
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 1.0,
+          "certified": true,
+          "runtime_s": 0.02450137515552342,
+          "skipped": false
+        },
+        {
+          "sample_id": 16,
+          "image_idx": 24,
+          "label": 1,
+          "pred": 1,
+          "pixels": [
+            601,
+            1257,
+            1351,
+            1455,
+            2931
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 6.0,
+          "certified": true,
+          "runtime_s": 0.04839745908975601,
+          "skipped": false
+        },
+        {
+          "sample_id": 17,
+          "image_idx": 25,
+          "label": 11,
+          "pred": 11,
+          "pixels": [
+            1072,
+            1854,
+            1902,
+            2915,
+            3054
+          ],
+          "choice_counts": [
+            1,
+            1,
+            2,
+            1,
+            2
+          ],
+          "n_cases": 4,
+          "gap": 8.0,
+          "certified": true,
+          "runtime_s": 0.006122458027675748,
+          "skipped": false
+        },
+        {
+          "sample_id": 18,
+          "image_idx": 26,
+          "label": 13,
+          "pred": 13,
+          "pixels": [
+            707,
+            1250,
+            1290,
+            1526,
+            1625
+          ],
+          "choice_counts": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 16,
+          "gap": 3.0,
+          "certified": true,
+          "runtime_s": 0.02410695911385119,
+          "skipped": false
+        },
+        {
+          "sample_id": 19,
+          "image_idx": 27,
+          "label": 10,
+          "pred": 10,
+          "pixels": [
+            2183,
+            2253,
+            2299,
+            2839,
+            2863
+          ],
+          "choice_counts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "n_cases": 32,
+          "gap": 0.0,
+          "certified": false,
+          "runtime_s": 0.0478728748857975,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "baselines": [
+    {
+      "method": "banerjee_smt",
+      "samples": 1,
+      "resolved": 1,
+      "resolved_pct": 100.0,
+      "certified": 1,
+      "certified_pct": 100.0,
+      "counterexample": 0,
+      "timeout": 0,
+      "unknown": 0,
+      "error": 0,
+      "median_runtime_s": 235.3339611669071,
+      "max_runtime_s": 235.3339611669071,
+      "dataset_key": "mnist_table1_uniform_k5_eps005_seed0",
+      "timeout_s": 600
+    },
+    {
+      "method": "seong_smt",
+      "samples": 1,
+      "resolved": 1,
+      "resolved_pct": 100.0,
+      "certified": 1,
+      "certified_pct": 100.0,
+      "counterexample": 0,
+      "timeout": 0,
+      "unknown": 0,
+      "error": 0,
+      "median_runtime_s": 66.2901082909666,
+      "max_runtime_s": 66.2901082909666,
+      "dataset_key": "mnist_table1_uniform_k5_eps005_seed0",
+      "timeout_s": 600
+    },
+    {
+      "method": "banerjee_smt",
+      "samples": 1,
+      "resolved": 1,
+      "resolved_pct": 100.0,
+      "certified": 1,
+      "certified_pct": 100.0,
+      "counterexample": 0,
+      "timeout": 0,
+      "unknown": 0,
+      "error": 0,
+      "median_runtime_s": 0.8632072089239955,
+      "max_runtime_s": 0.8632072089239955,
+      "dataset_key": "mnist_uniform_k5_eps005",
+      "timeout_s": 600
+    },
+    {
+      "method": "seong_smt",
+      "samples": 1,
+      "resolved": 1,
+      "resolved_pct": 100.0,
+      "certified": 1,
+      "certified_pct": 100.0,
+      "counterexample": 0,
+      "timeout": 0,
+      "unknown": 0,
+      "error": 0,
+      "median_runtime_s": 1.2992860411759466,
+      "max_runtime_s": 1.2992860411759466,
+      "dataset_key": "mnist_uniform_k5_eps005",
+      "timeout_s": 600
+    }
+  ]
+}
