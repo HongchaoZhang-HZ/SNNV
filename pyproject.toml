@@ -20,12 +20,13 @@ dependencies = [
 [project.optional-dependencies]
 vision = ["torchvision>=0.23.0"]
 smt = ["z3-solver>=4.15.3.0"]
-test = ["pytest>=8.4.2", "pytest-cov>=5.0"]
+test = ["pytest>=8.4.2", "pytest-cov>=5.0", "ruff>=0.6"]
 all = [
     "torchvision>=0.23.0",
     "z3-solver>=4.15.3.0",
     "pytest>=8.4.2",
     "pytest-cov>=5.0",
+    "ruff>=0.6",
 ]
 
 [dependency-groups]
