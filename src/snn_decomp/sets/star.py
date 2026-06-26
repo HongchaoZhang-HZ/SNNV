@@ -440,6 +440,11 @@ class Star:
         if lp_solver not in ["default", "scipy", "scipy-highs"]:
             raise NotImplementedError(f"LP solver '{lp_solver}' not implemented")
 
+        if self.num_pred == 0:
+            if np.any(self.d < -1e-9):
+                return None
+            return 0.0
+
         c = f if minimize else -f
 
         # Bounds: pred_lb <= α <= pred_ub

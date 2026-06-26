@@ -26,6 +26,16 @@ def compile_temporal_bounds_to_input_star(bounds: TemporalBounds) -> Star:
     _validate_temporal_input_bounds(bounds)
     lower = _flatten_time_major(bounds.lower[0])
     upper = _flatten_time_major(bounds.upper[0])
+    if np.allclose(lower, upper):
+        return Star(
+            V=lower.reshape(-1, 1),
+            C=np.zeros((0, 0), dtype=np.float64),
+            d=np.zeros((0,), dtype=np.float64),
+            pred_lb=np.zeros((0,), dtype=np.float64),
+            pred_ub=np.zeros((0,), dtype=np.float64),
+            state_lb=lower.copy(),
+            state_ub=upper.copy(),
+        )
     return Star.from_bounds(lb=lower, ub=upper)
 
 

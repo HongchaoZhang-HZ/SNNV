@@ -53,6 +53,20 @@ def test_compile_temporal_bounds_to_input_star_uses_time_major_flattening():
     np.testing.assert_allclose(star.state_ub, np.array([1.5, 4.5, 2.5, 5.5, 3.5, 6.5]))
 
 
+def test_compile_temporal_bounds_to_input_star_collapses_exact_point_to_constant_star():
+    bounds = TemporalBounds(
+        lower=torch.tensor([[[[[1.0, 2.0]]]]]),
+        upper=torch.tensor([[[[[1.0, 2.0]]]]]),
+    )
+
+    star = compile_temporal_bounds_to_input_star(bounds)
+
+    assert star.V.shape == (2, 1)
+    np.testing.assert_allclose(star.V[:, 0], np.array([1.0, 2.0]))
+    assert star.C.shape == (0, 0)
+    assert star.d.shape == (0,)
+
+
 def test_compile_temporal_bounds_to_input_spiking_star_builds_single_seed_pattern():
     bounds = TemporalBounds(
         lower=torch.zeros((1, 1, 2, 1, 3)),

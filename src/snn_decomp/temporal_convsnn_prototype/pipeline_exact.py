@@ -48,3 +48,17 @@ def propagate_temporal_convsnn_spiking_stars(
         )
 
     return state
+
+
+def summarize_exact_spiking_star_trace(
+    state: ExactSpikingStarState,
+) -> tuple[dict[str, object], ...]:
+    return tuple(
+        {
+            "layer_name": layer.layer_name,
+            "layer_kind": layer.layer_kind,
+            "branch_count": layer.spiking_star_set.num_patterns,
+            "pattern_time_horizon": layer.spiking_star_set.time_horizon,
+        }
+        for layer in state.layer_sets
+    )

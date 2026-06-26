@@ -7,6 +7,7 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
+SNN_PACK_TEMPORAL = ROOT / "src" / "snn_pack" / "temporal_convsnn_prototype"
 SNN_DECOMP_TEMPORAL_PARENT = ROOT / "src" / "snn_decomp"
 
 sys.path.insert(0, str(SNN_DECOMP_TEMPORAL_PARENT))
@@ -17,8 +18,12 @@ from temporal_convsnn_prototype import (
     IFLayerSpec,
     LinearSpec,
     SpikingStarSet,
+    TemporalBounds,
     TemporalConvSNNSpec,
+    compile_temporal_bounds_to_input_spiking_star,
+    extract_temporal_convsnn_spec,
     propagate_temporal_convsnn_spiking_stars,
+    summarize_exact_spiking_star_trace,
 )
 
 
@@ -33,6 +38,27 @@ def _load_star_class():
 
 
 Star = _load_star_class()
+
+
+def _load_model_package():
+    package_name = "model_side_temporal_convsnn_prototype_for_exact_pipeline"
+    if package_name in sys.modules:
+        return sys.modules[package_name]
+
+    spec = importlib.util.spec_from_file_location(
+        package_name,
+        SNN_PACK_TEMPORAL / "__init__.py",
+        submodule_search_locations=[str(SNN_PACK_TEMPORAL)],
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[package_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+model_pkg = _load_model_package()
+TemporalConvSNNPrototype = model_pkg.TemporalConvSNNPrototype
+TemporalConvSNNPrototypeConfig = model_pkg.TemporalConvSNNPrototypeConfig
 
 
 def _make_tiny_exact_spec() -> TemporalConvSNNSpec:
@@ -112,3 +138,29 @@ def test_exact_pipeline_rejects_unknown_layer_kind():
 
     with pytest.raises(ValueError, match="Unsupported layer kind"):
         propagate_temporal_convsnn_spiking_stars(spec, input_spiking_star)
+
+
+def test_exact_pipeline_runs_full_mnist_prototype_smoke_trace():
+    config = TemporalConvSNNPrototypeConfig.mnist_paper_prototype(time_horizon=2)
+    model = TemporalConvSNNPrototype(config)
+    with torch.no_grad():
+        model.scnn1.weight.fill_(0.0)
+        model.scnn1.bias.fill_(0.0)
+        model.scnn2.weight.fill_(0.0)
+        model.scnn2.bias.fill_(0.0)
+        model.fc.weight.fill_(0.0)
+        model.fc.bias.fill_(0.0)
+
+    spec = extract_temporal_convsnn_spec(model)
+    input_bounds = TemporalBounds(
+        lower=torch.zeros((1, *spec.input_shape, spec.time_horizon)),
+        upper=torch.zeros((1, *spec.input_shape, spec.time_horizon)),
+    )
+    input_spiking_star = compile_temporal_bounds_to_input_spiking_star(input_bounds)
+
+    propagated = propagate_temporal_convsnn_spiking_stars(spec, input_spiking_star)
+    trace = summarize_exact_spiking_star_trace(propagated)
+
+    assert [row["layer_name"] for row in trace] == ["scnn1", "if1", "scnn2", "if2", "fc"]
+    assert [row["branch_count"] for row in trace] == [1, 1, 1, 1, 1]
+    assert [row["pattern_time_horizon"] for row in trace] == [2, 2, 2, 2, 2]

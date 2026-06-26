@@ -44,7 +44,10 @@ from .pattern_enumeration import (
     feasible_spike_times_from_star_currents,
 )
 from .pipeline import propagate_temporal_convsnn_bounds
-from .pipeline_exact import propagate_temporal_convsnn_spiking_stars
+from .pipeline_exact import (
+    propagate_temporal_convsnn_spiking_stars,
+    summarize_exact_spiking_star_trace,
+)
 from .properties import (
     FirstSpikeTimeBounds,
     certify_earliest_spike_target,
@@ -141,6 +144,7 @@ __all__ = [
     "propagate_linear_layer",
     "propagate_temporal_convsnn_spiking_stars",
     "select_correctly_classified_indices",
+    "summarize_exact_spiking_star_trace",
     "summarize_benchmark_rows",
     "verify_case_split_earliest_spike_target",
     "verify_exact_temporal_bounds_earliest_spike_target",
