@@ -1,11 +1,24 @@
 Interactive Playground
 =======================
 
-Drag the input point and adjust :math:`\epsilon`. The panel runs the
-spike-star decomposition live on a small first-to-fire LIF **toy** network: the
-input box is split into latency cells (the temporal spike pattern), each cell is
-propagated by its affine star map to a parallelogram in the output plane, and the
-classification margin is certified over the union.
+Drag the input point and widen :math:`\epsilon`. The panel runs a small
+first-to-fire LIF **toy** network live: two inputs are encoded to spike times, two
+output neurons integrate current, and the predicted class is whichever output
+**spikes first**. The :math:`\epsilon`-box is split into first-to-fire latency
+cells (the temporal spike pattern); within each cell the membranes are affine in
+the input, so their range over the box is exact at the corners.
+
+Three linked views update as you drag:
+
+- **Input box & latency cells** — the perturbation box and the latency-cell grid it straddles.
+- **Membrane potentials + envelope** — each output's membrane as a band (min/max over the
+  whole :math:`\epsilon`-box) with the center trace, the threshold :math:`\theta`, and the
+  first-spike marker. The band widens as :math:`\epsilon` grows.
+- **Spike raster + envelope** — for each neuron, the *could-fire* range of timesteps across
+  the box (the spike-train envelope) and the center spike.
+
+The verdict certifies that the **same output fires strictly first** across the entire
+:math:`\epsilon`-box (a sound check, validated against brute-force sampling).
 
 .. raw:: html
 
