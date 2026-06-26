@@ -61,3 +61,4 @@ SNNV
    :maxdepth: 1
 
    core_idea
+   spike_star
