@@ -210,4 +210,5 @@ examples/trained_models/
 
 # Large files and experiment outputs
 *.json
+!site/_static/results_viz/data/*.json
 experiments/outputs/
