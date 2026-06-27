@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNNV × NIR support — investigation, plan & status</title>
+<style>
+  :root { --ink:#1f2430; --muted:#5b6472; --accent:#5e35b1; --accent2:#e08a00;
+          --line:#e7e0f3; --bg:#fbfafe; --code:#f4f1fb; --ok:#2e7d32; --warn:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:920px; margin:0 auto; padding:2rem 1.2rem 4rem; }
+  h1 { font-size:1.8rem; margin:0 0 .2rem; }
+  h2 { font-size:1.15rem; margin:0; }
+  .sub { color:var(--muted); margin:.1rem 0 1.4rem; }
+  .hero { background:linear-gradient(135deg,#5e35b1,#7e57c2); color:#fff;
+          border-radius:14px; padding:1.4rem 1.5rem; margin-bottom:1.4rem; }
+  .hero h1 { color:#fff; }
+  .badges { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.7rem; }
+  .badge { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3);
+           border-radius:999px; padding:.15rem .65rem; font-size:.78rem; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.8rem; margin:1rem 0 1.4rem; }
+  .card { border:1px solid var(--line); border-radius:11px; padding:.8rem 1rem; background:#fff; }
+  .card .k { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .card .v { font-weight:700; margin-top:.2rem; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .accent { color:var(--accent); }
+  details { border:1px solid var(--line); border-radius:11px; background:#fff; margin:.7rem 0; overflow:hidden; }
+  details[open] { box-shadow:0 2px 14px rgba(94,53,177,.06); }
+  summary { cursor:pointer; padding:.85rem 1.1rem; font-weight:700; list-style:none;
+            display:flex; align-items:center; gap:.6rem; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"▸"; color:var(--accent); font-size:.9rem; transition:transform .15s; }
+  details[open] summary::before { transform:rotate(90deg); }
+  summary .tag { margin-left:auto; font-weight:600; font-size:.72rem; color:var(--muted);
+                 border:1px solid var(--line); border-radius:999px; padding:.05rem .55rem; }
+  .body { padding:0 1.1rem 1.1rem; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  code { background:var(--code); padding:.05rem .35rem; border-radius:5px; font-size:.88em; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:9px; padding:.8rem 1rem;
+        overflow:auto; font-size:.82rem; line-height:1.5; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; margin:.4rem 0; }
+  th,td { border-bottom:1px solid var(--line); padding:.4rem .55rem; text-align:left; vertical-align:top; }
+  th { background:#f3eefb; }
+  ol.q { padding-left:1.2rem; } ol.q li { margin:.55rem 0; }
+  .q b { color:var(--accent); }
+  .pill { display:inline-block; font-size:.72rem; font-weight:700; border-radius:999px; padding:.05rem .55rem; }
+  .pill.done { background:#e8f5e9; color:var(--ok); }
+  .pill.partial { background:#fff4e5; color:var(--warn); }
+  .pill.todo { background:#fdeaea; color:#c62828; }
+  a { color:var(--accent); }
+  .note { background:#fff8ed; border:1px solid #f3d9ad; border-radius:9px; padding:.7rem .9rem; margin:.6rem 0; font-size:.92rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>SNNV × NIR support</h1>
+    <div>Making SNNV verify models from the open-neuromorphic ecosystem via the
+      <b>Neuromorphic Intermediate Representation</b> (NIR). Autonomous investigation,
+      plan, and a working MVP — with the decisions I need from you.</div>
+    <div class="badges">
+      <span class="badge">branch: nir-support</span>
+      <span class="badge">MVP importer ✓</span>
+      <span class="badge">tests 5/5 ✓</span>
+      <span class="badge">import → verify ✓ (legacy path)</span>
+      <span class="badge">nir 1.0.7 · nirtorch 2.6</span>
+    </div>
+  </div>
+
+  <h2>Overview</h2>
+  <p class="sub">What I did while you were away, in one screen. Expand any section for detail.</p>
+  <p><b>Goal.</b> “Make SNNV support this” → support <b>NIR</b>, the framework-agnostic graph
+  format that the open-neuromorphic community uses to exchange SNN models (snnTorch, Norse,
+  Sinabs, Lava, Loihi…). A NIR importer lets any of those models be fed into SNNV’s
+  first-to-fire (F2F) LIF robustness verifier.</p>
+
+  <div class="grid">
+    <div class="card"><div class="k">Branch</div><div class="v accent">nir-support</div></div>
+    <div class="card"><div class="k">New code</div><div class="v">nir_import.py + tests</div></div>
+    <div class="card"><div class="k">Tests</div><div class="v ok">5 / 5 passing</div></div>
+    <div class="card"><div class="k">End-to-end</div><div class="v ok">import → verify runs</div></div>
+    <div class="card"><div class="k">Scope (MVP)</div><div class="v">MLP: Affine/Linear + LIF/IF</div></div>
+    <div class="card"><div class="k">Needs your call</div><div class="v warn">7 decisions ↓</div></div>
+  </div>
+
+  <div class="note"><b>Top decision first:</b> SNNV has <b>two verifiers</b> — the
+  <b>paper version</b> (LP-relaxation + adaptive latency splitting in
+  <code>experiments/ftf_mlp_benchmark.py</code>, the one that produces the results) and a
+  <b>legacy</b> symbolic path (<code>SNNContainer</code>/<code>FTFStarRep</code>, deselected in
+  CI). My MVP imports into the <b>legacy</b> path because it has a clean model-ingestion API.
+  <b>Which verifier should NIR feed?</b> (Q1 below.) I recommend the paper version and have a
+  concrete plan for it.</div>
+
+  <!-- ===================== QUESTIONS ===================== -->
+  <details open>
+    <summary>Questions / decisions I need from you <span class="tag">7</span></summary>
+    <div class="body">
+      <ol class="q">
+        <li><b>Which verifier consumes NIR?</b> Paper version (<code>F2FMLP</code> + LP relaxation —
+          recommended, it’s what the paper uses) or the legacy <code>SNNContainer</code>/<code>FTFStarRep</code>
+          path (what the MVP targets today)? The paper path needs a small generalization (it hardcodes a
+          2-layer MLP with a single shared β/θ).</li>
+        <li><b>Discretization dt / β.</b> NIR LIF is continuous (<code>tau</code>); SNNV needs a discrete
+          decay. I use <code>β = 1 − dt/tau</code> with <code>dt</code> as a parameter (default 1e-3 → β≈0.95).
+          snnTorch hardcodes <code>dt = 1e-4</code> (β≈0.995, almost non-leaky). <b>What dt/β convention?</b>
+          Fixed dt, expose β directly, or read it from a config? And forward-Euler (<code>1−dt/tau</code>) vs
+          exact (<code>exp(−dt/tau)</code>)?</li>
+        <li><b>Reset semantics.</b> NIR and snnTorch’s NIR import use <b>hard/zero reset</b>; SNNV and the
+          paper use <b>subtract reset</b>. For F2F (≤1 spike/neuron) the first spike is identical, so I
+          defaulted to subtract. OK to standardize on subtract, or should the verifier also support zero reset?</li>
+        <li><b>F2F semantics for imported nets.</b> NIR does <i>not</i> include input encoding or readout.
+          SNNV wraps the imported network with its F2F latency encoder + first-spike decoder. Is verifying an
+          arbitrary NIR net (which may have been trained for rate coding) under F2F intended — or should we
+          only import nets known to be F2F? (See the “firing-scale” comment.)</li>
+        <li><b>Node-type scope.</b> MVP supports MLPs (Affine/Linear + LIF/IF). Priority for <code>Conv2d</code>
+          (SNNV already has a CNN star path), <code>SumPool2d</code>, and <code>CubaLIF</code> (2nd-order — needs
+          2-state <code>Synaptic</code> support in the verifier)?</li>
+        <li><b>Per-neuron heterogeneity.</b> NIR allows per-neuron <code>tau</code>/<code>v_threshold</code>;
+          SNNV stores one β/θ per layer (<code>beta.item()</code>). I require (near-)uniform per layer (mean +
+          warning). Keep that, or extend the verifier to per-neuron parameters?</li>
+        <li><b>Export too?</b> Do you also want <b>SNNV → NIR</b> export (so others can consume SNNV/F2F
+          models), or is import-only enough for now?</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== COMMENTS ===================== -->
+  <details open>
+    <summary>Comments / observations <span class="tag">read me</span></summary>
+    <div class="body">
+      <ul>
+        <li><b>NIR is a clean fit conceptually but lossy in practice.</b> It’s an idealized continuous-time
+          ODE graph; every backend re-discretizes differently. snnTorch itself “deviates… due to its
+          discretization choices.” So a faithful import is a set of explicit modeling choices (dt, reset,
+          F2F), not a mechanical conversion. That’s why I’m surfacing decisions rather than silently picking.</li>
+        <li><b>Reusing snnTorch’s <code>import_from_nir</code> directly does not fit SNNV.</b> It yields
+          per-neuron β tensors (SNNV’s <code>beta.item()</code> crashes), <code>threshold≈200</code> with
+          weight rescaling, and <code>reset="zero"</code>. I instead wrote a direct NIR→SNNV builder that
+          produces SNNV-native layers (scalar β, θ=v_threshold, subtract reset) by folding the
+          <code>(1−β)·r</code> input gain into the preceding linear layer — mathematically equivalent firing,
+          but clean for the verifier.</li>
+        <li><b>“Firing-scale” gotcha.</b> With the faithful discretization (<code>w_scale = (1−β)·r ≈ 0.05</code>)
+          and θ=1, a generic NIR net fed binary F2F spikes may not reach threshold within the horizon → all
+          scores 0 (I saw exactly this on a random toy). This is correct math, but it means a NIR net trained
+          for rate/continuous input can be <i>degenerate</i> under F2F. Ties into Q2/Q4.</li>
+        <li><b>open-neuromorphic.org beyond NIR.</b> Two non-code opportunities worth a separate decision: the
+          <b>ONR community peer-review program</b> (submit SNNV as an open-source project) and a <b>blog/workshop</b>
+          (verification is largely absent there). Say the word and I’ll draft either.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ===================== WHAT'S IMPLEMENTED ===================== -->
+  <details>
+    <summary>What I implemented <span class="tag">code</span></summary>
+    <div class="body">
+      <table>
+        <tr><th>File</th><th>What</th><th>Status</th></tr>
+        <tr><td><code>src/snn_decomp/nir_import.py</code></td><td>NIR→SNNV importer (new module)</td><td><span class="pill done">done</span></td></tr>
+        <tr><td><code>tests/test_nir_import.py</code></td><td>5 tests (params, forward, .nir round-trip, unsupported Conv/branch)</td><td><span class="pill done">5/5</span></td></tr>
+        <tr><td><code>pyproject.toml</code></td><td><code>[nir]</code> optional extra (<code>nir</code>, <code>nirtorch</code>)</td><td><span class="pill done">done</span></td></tr>
+      </table>
+      <p><b>Public API:</b></p>
+<pre>from snn_decomp.nir_import import from_nir, nir_to_torch_module
+
+# .nir file or in-memory nir.NIRGraph  ->  SNNContainer (ready for FTFStarRep)
+container = from_nir("model.nir", dt=1e-3, time_steps=25)
+
+# or just the snnTorch nn.Module (structurally identical to benchmark F2FMLP)
+module = nir_to_torch_module(graph, dt=1e-3, num_steps=25)</pre>
+      <p><b>Verified end-to-end</b> on the legacy path: <code>from_nir → Star.from_bounds →
+      FTFStarRep(container, input_star).compute_reachability()</code> runs and returns sound
+      per-class score bounds (no errors).</p>
+      <p><b>Mapping implemented</b> (NIR node → SNNV):</p>
+      <table>
+        <tr><th>NIR</th><th>→ SNNV</th><th>Notes</th></tr>
+        <tr><td><code>Affine(weight,bias)</code></td><td><code>nn.Linear</code></td><td>weight/bias × <code>(1−β)·r</code> (input-gain fold)</td></tr>
+        <tr><td><code>Linear(weight)</code></td><td><code>nn.Linear</code> (bias 0)</td><td>same scaling</td></tr>
+        <tr><td><code>LIF(tau,r,v_leak,v_threshold)</code></td><td><code>snn.Leaky(β,θ,subtract)</code></td><td>β=1−dt/tau; v_leak must be 0</td></tr>
+        <tr><td><code>IF(r,v_threshold)</code></td><td><code>snn.Leaky(β=1,θ)</code></td><td>no leak (integrate)</td></tr>
+        <tr><td><code>Input / Output / Flatten</code></td><td>(skipped)</td><td>F2F handled by SNNV</td></tr>
+        <tr><td><code>Conv2d, SumPool2d, CubaLIF, Scale, Threshold, LI</code></td><td>—</td><td><span class="pill todo">NotImplementedError</span></td></tr>
+      </table>
+    </div>
+  </details>
+
+  <!-- ===================== PLAN ===================== -->
+  <details>
+    <summary>Plan &amp; design <span class="tag">how</span></summary>
+    <div class="body">
+      <p><b>Architecture.</b> NIR graph → (linearize feed-forward chain) → build an snnTorch
+      <code>nn.Module</code> whose structure/forward matches the benchmark <code>F2FMLP</code> (interleaved
+      <code>fc/lif</code>, temporal loop, has-fired mask, F2F score) → wrap in <code>SNNContainer</code>.</p>
+      <p><b>Discretization (forward-Euler, v_leak=0):</b></p>
+<pre>τ·dV/dt = −V + r·I      ⇒   V[t] = β·V[t−1] + (1−β)·r·I[t]
+β = 1 − dt/τ            w_scale = (1−β)·r = (dt/τ)·r
+SNNV form: V[t] = β·V[t−1] + (W' s[t] + b') − θ·s[t−1],   W' = w_scale·W,  b' = w_scale·b</pre>
+      <p><b>Roadmap (after your answers):</b></p>
+      <ol>
+        <li>Q1 → if paper verifier: generalize <code>F2FMLP</code> to N layers + per-layer β/θ, and add a
+          <code>to_f2fmlp()</code> producing its <code>(config, state_dict)</code>; wire to
+          <code>build_symbolic_relaxation_lp_split</code>.</li>
+        <li>Q5 → <code>Conv2d</code>/<code>SumPool2d</code> via SNNV’s CNN star path (<code>ftf_star_rep_cnn</code>).</li>
+        <li>Q5 → <code>CubaLIF</code> → <code>snn.Synaptic</code> (needs 2-state support in the verifier).</li>
+        <li>Q8 → numerical equivalence test: NIR/snnTorch sim vs SNNV’s discrete model on shared inputs.</li>
+        <li>A docs page + a runnable example (<code>examples/nir_import_demo.py</code>) once conventions are fixed.</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== INVESTIGATION ===================== -->
+  <details>
+    <summary>Investigation findings (NIR spec &amp; the discretization) <span class="tag">deep</span></summary>
+    <div class="body">
+      <p><b>What NIR is.</b> A directed graph of computational primitives (nodes) + edges, defined as
+      idealized continuous-time hybrid ODEs. Purpose: define a model once, translate to any backend
+      (simulators + neuromorphic hardware). On disk it’s HDF5 (<code>.nir</code>); load with
+      <code>nir.read(path)</code> → <code>NIRGraph(nodes: dict, edges: list)</code>.</p>
+      <p><b>What NIR deliberately omits</b> (all decisions for the importer): the simulation timestep
+      <code>dt</code>, the input encoding, and the output decoding/readout.</p>
+      <p><b>Key node fields.</b> <code>Affine(weight,bias)</code>, <code>Linear(weight)</code>,
+      <code>LIF(tau,r,v_leak,v_threshold,v_reset)</code>, <code>CubaLIF(tau_syn,tau_mem,r,v_leak,v_threshold,
+      v_reset,w_in)</code>, <code>IF(r,v_threshold,v_reset)</code>, <code>Conv2d(input_shape,weight,stride,
+      padding,dilation,groups,bias)</code>. Parameters are per-neuron arrays. Weight convention is
+      <code>(out,in)</code>.</p>
+      <p><b>Discretization (snnTorch convention, confirmed in its source):</b> <code>β = 1 − dt/tau</code>,
+      <code>dt = 1e-4</code> hardcoded; input gain <code>w_scale = r·dt/tau</code>; <code>v_leak</code> must be
+      0; <code>v_threshold</code> assumed uniform; reset forced to <code>"zero"</code>. The exact ODE solution
+      would use <code>β = exp(−dt/tau)</code> (agrees only for dt≪tau).</p>
+      <p><b>Empirical probes</b> (this repo, <code>.venv</code>): <code>snntorch.import_nir.import_from_nir</code>
+      on a toy graph produced per-neuron β=0.995, θ=200 (with weight rescaling), reset=zero, and feeding it to
+      <code>SNNContainer</code> crashed at <code>beta.item()</code> — motivating the direct builder.</p>
+      <p><b>Two verifiers</b> (from <code>tests/conftest.py</code>): the paper LP verifier vs. the legacy
+      symbolic <code>SNNContainer</code>/<code>FTFStarRep</code> path (CI-deselected). The MVP targets the
+      legacy path; Q1 decides the final target.</p>
+      <p><b>Ecosystem.</b> NIR is supported by Lava, Nengo, Norse, Rockpool, Sinabs, snnTorch, Spyx, and
+      hardware (Loihi 2, SpiNNaker 2, Speck, Xylo) — so one importer reaches all of them.</p>
+    </div>
+  </details>
+
+  <!-- ===================== SOURCES ===================== -->
+  <details>
+    <summary>Sources <span class="tag">links</span></summary>
+    <div class="body">
+      <ul>
+        <li>NIR docs — <a href="https://neuroir.org/docs/">neuroir.org/docs</a></li>
+        <li>NIR repo (node source) — <a href="https://github.com/neuromorphs/NIR">github.com/neuromorphs/NIR</a></li>
+        <li>NIR paper (Nat. Commun. 2024) — <a href="https://www.nature.com/articles/s41467-024-52259-9">nature.com/articles/s41467-024-52259-9</a></li>
+        <li>NIRTorch — <a href="https://github.com/neuromorphs/NIRTorch">github.com/neuromorphs/NIRTorch</a></li>
+        <li>snnTorch NIR import/export — <a href="https://github.com/jeshraghian/snntorch/blob/master/snntorch/import_nir.py">import_nir.py</a>, <a href="https://github.com/jeshraghian/snntorch/blob/master/snntorch/export_nir.py">export_nir.py</a></li>
+        <li>open-neuromorphic NIR overview — <a href="https://open-neuromorphic.org/neuromorphic-computing/software/data-tools/neuromorphic-intermediate-representation/">open-neuromorphic.org</a></li>
+      </ul>
+    </div>
+  </details>
+
+  <p class="sub" style="margin-top:1.4rem">Generated autonomously on the <code>nir-support</code> branch.
+  Open questions are the gate to the next phase — answer Q1–Q7 and I’ll continue.</p>
+
+</div>
+</body>
+</html>
