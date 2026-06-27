@@ -6,9 +6,21 @@ release   = "0.1"
 extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
+    "sphinx.ext.mathjax",
     "sphinx_design",
     "myst_parser",
 ]
+
+# Define the semantic-brackets macros MathJax does not ship by default
+# (used as the "denotation" brackets in the method page, e.g. [[ Theta ]]).
+mathjax3_config = {
+    "tex": {
+        "macros": {
+            "llbracket": "[\\![",
+            "rrbracket": "]\\!]",
+        }
+    }
+}
 
 myst_enable_extensions = [
     "colon_fence",
