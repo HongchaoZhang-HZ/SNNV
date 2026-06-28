@@ -244,6 +244,34 @@ class _ImportedF2FNet(nn.Module):
             scores = scores + float(self.num_steps - t) * x
         return scores
 
+    @torch.no_grad()
+    def simulate_with_patterns(self, spike_train: torch.Tensor):
+        """Exact F2F scores + (first-hidden, output) spike patterns for one sample.
+
+        Matches benchmark ``F2FMLP.simulate_with_patterns`` so the imported network
+        can be verified by the paper LP verifier (which reads ``_linears``/``_lifs``
+        and calls this on the full-split path).
+        """
+        if spike_train.ndim == 2:
+            spike_train = spike_train.unsqueeze(0)
+        b = spike_train.shape[0]
+        device = spike_train.device
+        mems = [lif.init_leaky() for lif in self._lifs]
+        fired = [torch.zeros(b, lin.out_features, device=device) for lin in self._linears]
+        scores = torch.zeros(b, self.num_classes, device=device)
+        layer_spikes = [[] for _ in self._lifs]
+        for t in range(self.num_steps):
+            x = spike_train[:, :, t]
+            for i, (lin, lif) in enumerate(zip(self._linears, self._lifs)):
+                spk_raw, mems[i] = lif(lin(x), mems[i])
+                spk = spk_raw * (1.0 - fired[i])
+                fired[i] = torch.clamp(fired[i] + spk, 0.0, 1.0)
+                layer_spikes[i].append(spk.detach().cpu().numpy()[0])
+                x = spk
+            scores = scores + float(self.num_steps - t) * x
+        stacked = [np.stack(s, axis=0).astype(np.uint8) for s in layer_spikes]
+        return scores.detach().cpu().numpy()[0], stacked[0], stacked[-1]
+
 
 def from_nir(
     source: NIRSource,
