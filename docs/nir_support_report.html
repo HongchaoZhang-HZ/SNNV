@@ -82,47 +82,59 @@
     <div class="card"><div class="k">Tests</div><div class="v ok">5 / 5 passing</div></div>
     <div class="card"><div class="k">End-to-end</div><div class="v ok">import → verify runs</div></div>
     <div class="card"><div class="k">Scope (MVP)</div><div class="v">MLP: Affine/Linear + LIF/IF</div></div>
-    <div class="card"><div class="k">Needs your call</div><div class="v warn">7 decisions ↓</div></div>
+    <div class="card"><div class="k">Open questions</div><div class="v warn">1 of 7 (export)</div></div>
   </div>
 
-  <div class="note"><b>Top decision first:</b> SNNV has <b>two verifiers</b> — the
-  <b>paper version</b> (LP-relaxation + adaptive latency splitting in
-  <code>experiments/ftf_mlp_benchmark.py</code>, the one that produces the results) and a
-  <b>legacy</b> symbolic path (<code>SNNContainer</code>/<code>FTFStarRep</code>, deselected in
-  CI). My MVP imports into the <b>legacy</b> path because it has a clean model-ingestion API.
-  <b>Which verifier should NIR feed?</b> (Q1 below.) I recommend the paper version and have a
-  concrete plan for it.</div>
+  <div class="note"><b>Resolved scope:</b> SNNV verifies <b>only first-to-fire (F2F) LIF</b>
+  SNNs. So we import only the F2F-LIF subset and <b>leave rate-based / current-based
+  (CubaLIF) / other-encoding models out of scope (unchecked)</b> — we never silently
+  approximate them. Given that principle (and the code), <b>6 of the 7 questions are now
+  answered</b>; the one still open is whether to also <b>export</b> SNNV→NIR (Q7). Details below.</div>
 
   <!-- ===================== QUESTIONS ===================== -->
   <details open>
-    <summary>Questions / decisions I need from you <span class="tag">7</span></summary>
+    <summary>Questions &amp; answers <span class="tag">6 answered · 1 open</span></summary>
     <div class="body">
-      <ol class="q">
-        <li><b>Which verifier consumes NIR?</b> Paper version (<code>F2FMLP</code> + LP relaxation —
-          recommended, it’s what the paper uses) or the legacy <code>SNNContainer</code>/<code>FTFStarRep</code>
-          path (what the MVP targets today)? The paper path needs a small generalization (it hardcodes a
-          2-layer MLP with a single shared β/θ).</li>
-        <li><b>Discretization dt / β.</b> NIR LIF is continuous (<code>tau</code>); SNNV needs a discrete
-          decay. I use <code>β = 1 − dt/tau</code> with <code>dt</code> as a parameter (default 1e-3 → β≈0.95).
-          snnTorch hardcodes <code>dt = 1e-4</code> (β≈0.995, almost non-leaky). <b>What dt/β convention?</b>
-          Fixed dt, expose β directly, or read it from a config? And forward-Euler (<code>1−dt/tau</code>) vs
-          exact (<code>exp(−dt/tau)</code>)?</li>
-        <li><b>Reset semantics.</b> NIR and snnTorch’s NIR import use <b>hard/zero reset</b>; SNNV and the
-          paper use <b>subtract reset</b>. For F2F (≤1 spike/neuron) the first spike is identical, so I
-          defaulted to subtract. OK to standardize on subtract, or should the verifier also support zero reset?</li>
-        <li><b>F2F semantics for imported nets.</b> NIR does <i>not</i> include input encoding or readout.
-          SNNV wraps the imported network with its F2F latency encoder + first-spike decoder. Is verifying an
-          arbitrary NIR net (which may have been trained for rate coding) under F2F intended — or should we
-          only import nets known to be F2F? (See the “firing-scale” comment.)</li>
-        <li><b>Node-type scope.</b> MVP supports MLPs (Affine/Linear + LIF/IF). Priority for <code>Conv2d</code>
-          (SNNV already has a CNN star path), <code>SumPool2d</code>, and <code>CubaLIF</code> (2nd-order — needs
-          2-state <code>Synaptic</code> support in the verifier)?</li>
-        <li><b>Per-neuron heterogeneity.</b> NIR allows per-neuron <code>tau</code>/<code>v_threshold</code>;
-          SNNV stores one β/θ per layer (<code>beta.item()</code>). I require (near-)uniform per layer (mean +
-          warning). Keep that, or extend the verifier to per-neuron parameters?</li>
-        <li><b>Export too?</b> Do you also want <b>SNNV → NIR</b> export (so others can consume SNNV/F2F
-          models), or is import-only enough for now?</li>
-      </ol>
+      <p style="color:var(--muted);margin-top:0">Answered from the code + the F2F-only principle
+        (“SNNV verifies first-to-fire LIF; everything else is out of scope and left unchecked, never
+        silently approximated”). Only <b>Q7</b> still needs your decision.</p>
+
+      <p><b>Q1 — Which verifier consumes NIR?</b> <span class="pill done">answered · confirm to act</span><br>
+        Target the <b>paper LP verifier</b> (<code>F2FMLP</code> + adaptive latency splitting) — it makes the F2F
+        claim and produces the results; the legacy <code>SNNContainer</code>/<code>FTFStarRep</code> path the MVP
+        uses today is secondary and CI-deselected. <i>Needs a one-word ✓ before I refactor the benchmark to
+        N layers + per-layer β/θ.</i></p>
+
+      <p><b>Q2 — Discretization dt / β.</b> <span class="pill done">answered (implemented)</span><br>
+        <code>β = 1 − dt/τ</code> (forward-Euler, snnTorch convention); default <code>dt = 1e-4</code> so a
+        snnTorch-exported F2F model round-trips, and set <code>dt</code> to the source framework’s step otherwise.
+        Use exact <code>exp(−dt/τ)</code> only for a backend that did. (Default updated to 1e-4; <code>dt</code> exposed.)</p>
+
+      <p><b>Q3 — Reset semantics.</b> <span class="pill done">answered — moot under F2F</span><br>
+        In first-to-fire every neuron fires <b>at most once</b> (has-fired mask), so subtract vs zero reset
+        <b>never changes the verified output</b>. Keep SNNV’s subtract reset. (Confirmed in <code>F2FMLP</code> and
+        the importer’s forward.)</p>
+
+      <p><b>Q4 — Verify arbitrary (rate-trained) NIR nets under F2F?</b> <span class="pill done">answered — F2F only</span><br>
+        <b>No.</b> SNNV verifies only F2F. We import the network but make <b>no soundness claim</b> for
+        rate-/current-based models — out of scope, left unchecked, never silently wrapped. NIR doesn’t tag the
+        encoding, so the user asserts the model is F2F; the importer documents this and rejects non-F2F neuron
+        types. (Also explains the “firing-scale” note: a rate-trained net being silent under F2F is simply out of scope.)</p>
+
+      <p><b>Q5 — Node-type scope.</b> <span class="pill done">answered</span><br>
+        <b>In scope:</b> first-order LIF/IF MLPs (now); F2F <b>CNN</b> (Conv2d/SumPool2d) is within the F2F family
+        and is the next step (SNNV has a CNN star path). <b>Out of scope:</b> <code>CubaLIF</code>/<code>LI</code>
+        (current-/2nd-order), <code>Threshold</code>/<code>Scale</code>, any rate model — rejected with
+        <code>NotImplementedError</code>.</p>
+
+      <p><b>Q6 — Per-neuron heterogeneity.</b> <span class="pill done">answered</span><br>
+        SNNV’s type is <b>one β/θ per layer</b> (<code>beta.item()</code>). Require (near-)uniform per layer;
+        per-neuron-heterogeneous models are out of scope (collapsed to the mean with a warning, not claimed).</p>
+
+      <p><b>Q7 — Also export SNNV → NIR?</b> <span class="pill todo">OPEN — needs your decision</span><br>
+        A product preference, not derivable from the code or the F2F principle. Import-only already satisfies
+        “SNNV supports NIR” (verify others’ F2F models); export would also let other tools consume SNNV/F2F
+        models. <b>Do you want export too, or import-only for now?</b></p>
     </div>
   </details>
 

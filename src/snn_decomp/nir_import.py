@@ -6,9 +6,17 @@ to SNNV's first-to-fire (F2F) LIF verifier: a NIR ``.nir`` graph (or an in-memor
 structure/forward convention as ``experiments/ftf_mlp_benchmark.F2FMLP``, then
 wrapped in an :class:`SNNContainer` ready for ``FTFStarRep`` / verification.
 
+Verifiable scope. SNNV only verifies **first-to-fire (F2F) LIF** SNNs. This importer
+brings in the *network* (linear weights + first-order LIF/IF neurons); SNNV then
+applies its own F2F encode/decode. It does **not** turn a non-F2F model into an F2F
+one: a NIR model trained for rate or current-based dynamics is outside SNNV's
+verifiable type and is *not* soundly certified by importing it. We claim only the
+F2F-LIF subset and leave the rest unsupported (rather than silently approximating).
+``CubaLIF``/``LI`` (current-/2nd-order), ``Threshold``/``Scale``, ``Conv2d``,
+``SumPool2d``, and branching/recurrent graphs raise :class:`NotImplementedError`.
+
 Scope (MVP): feed-forward multilayer perceptrons — ``Input``, ``Affine``/``Linear``,
-``LIF``/``IF``, ``Output``. ``Conv2d``, ``SumPool2d``, ``CubaLIF`` (2nd-order),
-and branching graphs raise :class:`NotImplementedError`.
+``LIF``/``IF``, ``Output``.
 
 Discretization. NIR LIF is continuous-time (``tau, r, v_leak, v_threshold``).
 SNNV is discrete: ``V[t] = beta*V[t-1] + (W s[t] + b) - V_th*s[t-1]``. With
@@ -123,7 +131,7 @@ def _affine_params(node: Any, key: str) -> Tuple[np.ndarray, np.ndarray]:
 def nir_to_torch_module(
     graph: "nir.NIRGraph",
     *,
-    dt: float = 1e-3,
+    dt: float = 1e-4,
     num_steps: int = 25,
     reset_mechanism: str = "subtract",
 ) -> nn.Module:
@@ -240,7 +248,7 @@ class _ImportedF2FNet(nn.Module):
 def from_nir(
     source: NIRSource,
     *,
-    dt: float = 1e-3,
+    dt: float = 1e-4,
     time_steps: int = 25,
     encoding_scheme: str = "first-to-fire",
     reset_mechanism: str = "subtract",
@@ -253,8 +261,10 @@ def from_nir(
         Path to a ``.nir`` file or an in-memory graph.
     dt : float
         Forward-Euler time step used to discretise continuous LIF (``beta = 1 - dt/tau``).
-        NIR does not fix a simulation step, so this is a user choice; smaller ``dt``
-        gives ``beta`` closer to 1 (less leaky).
+        NIR does not fix a simulation step, so set ``dt`` to the source framework's step
+        to reproduce the original F2F model; the default ``1e-4`` matches snnTorch's NIR
+        convention (so a snnTorch-exported F2F model round-trips). Smaller ``dt`` gives
+        ``beta`` closer to 1 (less leaky).
     time_steps : int
         F2F time horizon ``T`` for verification (also not specified by NIR).
     encoding_scheme : str
