@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 try:
     import nir  # noqa: F401
 except ImportError:
-    sys.exit("This demo needs the NIR extra:  uv pip install nir nirtorch")
+    sys.exit("This demo needs the NIR extra:  uv pip install nir")
 
 import snntorch as snn
 from snn_decomp.nir_export import write_nir

@@ -122,9 +122,13 @@ def _affine_params(node: Any, key: str) -> Tuple[np.ndarray, np.ndarray]:
     w = np.asarray(node.weight, dtype=np.float64)
     if w.ndim != 2:
         raise NotImplementedError(f"node {key!r}: only 2-D (dense) weights supported")
-    b = np.asarray(getattr(node, "bias", np.zeros(w.shape[0])), dtype=np.float64)
-    if b is None or np.ndim(b) == 0:
+    raw_bias = getattr(node, "bias", None)   # nir.Linear has no bias; Affine.bias may be None
+    if raw_bias is None:
         b = np.zeros(w.shape[0], dtype=np.float64)
+    else:
+        b = np.asarray(raw_bias, dtype=np.float64)
+        if np.ndim(b) == 0:
+            b = np.zeros(w.shape[0], dtype=np.float64)
     return w, b.ravel()
 
 
@@ -169,10 +173,10 @@ def nir_to_torch_module(
             r = _scalar("r", getattr(node, "r", 1.0), key)
             if isinstance(node, nir.LIF):
                 if abs(_scalar("v_leak", getattr(node, "v_leak", 0.0), key)) > 1e-6:
-                    import warnings
-                    warnings.warn(
-                        f"node {key!r}: non-zero v_leak is ignored (SNNV has no leak "
-                        f"bias term).", stacklevel=2,
+                    raise NotImplementedError(
+                        f"node {key!r}: non-zero v_leak (SNNV verifies only v_leak=0 "
+                        f"LIF; a leaky-toward-nonzero model is out of scope, not "
+                        f"silently approximated)."
                     )
                 tau = _scalar("tau", node.tau, key)
                 beta = float(np.clip(1.0 - dt / tau, 0.0, 0.9999))
@@ -296,10 +300,16 @@ def from_nir(
     time_steps : int
         F2F time horizon ``T`` for verification (also not specified by NIR).
     encoding_scheme : str
-        Passed to ``SNNContainer`` (default first-to-fire).
+        Must be ``"first-to-fire"`` — the only scheme SNNV verifies. Any other
+        value is rejected (rate/other encodings are out of scope, left unchecked).
     reset_mechanism : str
         ``"subtract"`` (SNNV/paper default) or ``"zero"``.
     """
+    if encoding_scheme != "first-to-fire":
+        raise NotImplementedError(
+            f"SNNV verifies only first-to-fire networks; got "
+            f"encoding_scheme={encoding_scheme!r} (out of scope, not approximated)."
+        )
     graph = _as_graph(source)
     module = nir_to_torch_module(
         graph, dt=dt, num_steps=time_steps, reset_mechanism=reset_mechanism

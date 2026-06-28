@@ -107,3 +107,25 @@ def test_branching_graph_is_unsupported():
     g = nir.NIRGraph(nodes=nodes, edges=edges)
     with pytest.raises(NotImplementedError):
         nir_to_torch_module(g, dt=1e-3, num_steps=8)
+
+
+def test_nonzero_v_leak_is_rejected():
+    """A leaky-toward-nonzero LIF is a different ODE than SNNV's v_leak=0 model;
+    it must be rejected, not silently imported with v_leak dropped."""
+    W1 = np.random.randn(4, 3).astype(np.float32)
+    W2 = np.random.randn(2, 4).astype(np.float32)
+    g = _toy_mlp(W1, W2)
+    g.nodes["lif1"] = nir.LIF(
+        tau=np.full(4, 0.02), r=np.ones(4), v_leak=np.full(4, 0.3),  # non-zero leak
+        v_threshold=np.ones(4), v_reset=np.zeros(4),
+    )
+    with pytest.raises(NotImplementedError, match="v_leak"):
+        nir_to_torch_module(g, dt=1e-3, num_steps=8)
+
+
+def test_non_f2f_encoding_is_rejected():
+    """SNNV verifies only first-to-fire; from_nir must reject other encodings."""
+    g = _toy_mlp(np.random.randn(4, 3).astype(np.float32),
+                 np.random.randn(2, 4).astype(np.float32))
+    with pytest.raises(NotImplementedError, match="first-to-fire"):
+        from_nir(g, dt=1e-3, time_steps=8, encoding_scheme="rate-coding")
