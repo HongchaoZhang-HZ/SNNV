@@ -59,14 +59,14 @@
     <h1>SNNV × NIR support</h1>
     <div>Making SNNV verify models from the open-neuromorphic ecosystem via the
       <b>Neuromorphic Intermediate Representation</b> (NIR). Autonomous investigation,
-      plan, and a working MVP — with the decisions I need from you.</div>
+      plan, and a working implementation — all questions resolved.</div>
     <div class="badges">
       <span class="badge">branch: nir-support</span>
       <span class="badge">import + export ✓</span>
-      <span class="badge">tests 10/10 ✓</span>
-      <span class="badge">import → verify ✓</span>
-      <span class="badge">export ✓</span>
-      <span class="badge">nir 1.0.7 · nirtorch 2.6</span>
+      <span class="badge">tests 20/20 ✓</span>
+      <span class="badge">NIR → paper verifier ✓</span>
+      <span class="badge">cross-backend ✓</span>
+      <span class="badge">nir 1.0.7 · nirtorch 2.6 · norse 1.1</span>
     </div>
   </div>
 
@@ -79,34 +79,41 @@
 
   <div class="grid">
     <div class="card"><div class="k">Branch</div><div class="v accent">nir-support</div></div>
-    <div class="card"><div class="k">New code</div><div class="v">nir_import.py + tests</div></div>
-    <div class="card"><div class="k">Tests</div><div class="v ok">5 / 5 passing</div></div>
-    <div class="card"><div class="k">End-to-end</div><div class="v ok">import → verify runs</div></div>
-    <div class="card"><div class="k">Scope (MVP)</div><div class="v">MLP: Affine/Linear + LIF/IF</div></div>
-    <div class="card"><div class="k">Open</div><div class="v warn">Q1 ✓ + 1 optional</div></div>
+    <div class="card"><div class="k">New code</div><div class="v">import + export + verifier bridge</div></div>
+    <div class="card"><div class="k">Tests</div><div class="v ok">20 / 20 passing</div></div>
+    <div class="card"><div class="k">End-to-end</div><div class="v ok">NIR → paper verifier (sound)</div></div>
+    <div class="card"><div class="k">Scope</div><div class="v">MLP: Affine/Linear + LIF/IF</div></div>
+    <div class="card"><div class="k">Open</div><div class="v ok">Q1 ✓ · cross-backend ✓</div></div>
   </div>
 
   <div class="note"><b>Resolved scope:</b> SNNV verifies <b>only first-to-fire (F2F) LIF</b>
   SNNs, so we import/export only that subset (rate-/current-based / other encodings stay out of
-  scope, unchecked). <b>Import + export both implemented and tested (10/10)</b>; per your direction
+  scope, unchecked). <b>Import + export both implemented and tested</b>; per your direction
   the settings are kept <b>general (parameterized)</b> and the tags/conventions <b>mirror existing
   SNNV</b> (<code>encoding_scheme</code>, <code>time_steps</code>, <code>reset_mechanism</code>, and the
-  exact latency/score from <code>ftf_mlp_benchmark</code>). Remaining: a one-word ✓ on <b>Q1</b>
-  (point NIR at the paper LP verifier vs the legacy path) and an <i>optional</i> cross-backend numeric check.</div>
+  exact latency/score from <code>ftf_mlp_benchmark</code>). <b>Q1 done</b> (option A): the paper LP
+  verifier is generalized to N layers + per-layer β/θ behind a regression guard, and a NIR-imported
+  net now verifies end-to-end through it with the LP bounds proven to enclose the exact reachable
+  scores. <b>Cross-backend done:</b> our export matches snnTorch’s own exporter exactly and Norse
+  loads + runs it; exact cross-sim equality is left unclaimed (a real NIR dt limitation, not approximated).</div>
 
   <!-- ===================== QUESTIONS ===================== -->
   <details open>
-    <summary>Questions &amp; answers <span class="tag">6 answered · 1 open</span></summary>
+    <summary>Questions &amp; answers <span class="tag">all resolved</span></summary>
     <div class="body">
       <p style="color:var(--muted);margin-top:0">Answered from the code + the F2F-only principle
         (“SNNV verifies first-to-fire LIF; everything else is out of scope and left unchecked, never
-        silently approximated”). Only <b>Q7</b> still needs your decision.</p>
+        silently approximated”). All questions are now resolved and implemented.</p>
 
-      <p><b>Q1 — Which verifier consumes NIR?</b> <span class="pill done">answered · confirm to act</span><br>
-        Target the <b>paper LP verifier</b> (<code>F2FMLP</code> + adaptive latency splitting) — it makes the F2F
-        claim and produces the results; the legacy <code>SNNContainer</code>/<code>FTFStarRep</code> path the MVP
-        uses today is secondary and CI-deselected. <i>Needs a one-word ✓ before I refactor the benchmark to
-        N layers + per-layer β/θ.</i></p>
+      <p><b>Q1 — Which verifier consumes NIR?</b> <span class="pill done">done — option A</span><br>
+        The <b>paper LP verifier</b> now consumes NIR. As you directed (“make the generalization in option A”),
+        <code>build_symbolic_relaxation_lp</code> / <code>F2FMLP</code> were generalized from 2 layers to
+        <b>N layers with per-layer β/θ</b>; the 2-layer single-β path is pinned by a regression test that still
+        reproduces the published numbers exactly (gap/lb/ub identical). A NIR-imported net exposes
+        <code>_linears</code>/<code>_lifs</code>/<code>simulate_with_patterns</code>, so it runs through
+        <code>verify_symbolic_sample</code> directly, and a soundness test proves the LP bounds <b>enclose the
+        exact reachable scores</b> (full latency enumeration). The legacy <code>SNNContainer</code>/<code>FTFStarRep</code>
+        path still works as a secondary route.</p>
 
       <p><b>Q2 — Discretization dt / β.</b> <span class="pill done">answered (implemented)</span><br>
         <code>β = 1 − dt/τ</code> (forward-Euler, snnTorch convention); default <code>dt = 1e-4</code> so a
@@ -166,7 +173,7 @@
   </details>
 
   <details open>
-    <summary>Round-2 questions — resolved: keep general + align with SNNV <span class="tag">1 optional left</span></summary>
+    <summary>Round-2 questions — all resolved: keep general + align with SNNV <span class="tag">done</span></summary>
     <div class="body">
       <p style="color:var(--muted);margin-top:0">Per your direction (“keep it general to these settings and
         faithfully align with our existing SNNV”), the settings are parameterized and the tags mirror SNNV’s own
@@ -182,8 +189,15 @@
           (F2FMLP / imported) or <code>SNNContainer</code> — no special-casing.</li>
         <li><b>dt kept general.</b> <span class="pill done">resolved</span> <code>dt</code> is a parameter
           (default 1e-4); no backend hardcoded. (NIR-wide caveat: a backend with a different dt reinterprets β.)</li>
-        <li><b>Cross-backend numeric validation.</b> <span class="pill partial">optional / later</span> Would add a
-          Norse/Sinabs dependency and only checks the bare LIF, not the F2F decision — deferred unless you want it.</li>
+        <li><b>Cross-backend numeric validation.</b> <span class="pill done">done — included</span> Added
+          <code>tests/test_nir_crossbackend.py</code> (optional <code>norse</code> extra). It asserts the two claims
+          that actually hold: (a) <b>canonical convention</b> — our <code>to_nir</code> matches snnTorch’s <i>own</i>
+          exporter exactly (τ, r, weights), so the SNNV↔snnTorch round-trip is numerically exact; (b) <b>interop</b> —
+          Norse (a different backend) loads our export and runs a time-stepped forward to finite output, mapping
+          <code>NIR.LIF</code> to a single-state box LIF (neuron family preserved). It deliberately does <b>not</b>
+          assert exact membrane equality across <i>arbitrary</i> backends: NIR fixes the ODE but not the simulation
+          step-dt, and Norse’s <code>LIFBox</code> integrates with an internal step-dt decoupled from SNNV’s
+          discretization dt. That divergence is a known NIR limitation — documented, not silently approximated.</li>
       </ol>
     </div>
   </details>
@@ -223,7 +237,12 @@
         <tr><td><code>tests/test_nir_import.py</code></td><td>5 tests (params, forward, .nir round-trip, unsupported Conv/branch)</td><td><span class="pill done">5/5</span></td></tr>
         <tr><td><code>src/snn_decomp/nir_export.py</code></td><td>SNNV→NIR exporter (<code>to_nir</code> / <code>write_nir</code>)</td><td><span class="pill done">done</span></td></tr>
         <tr><td><code>tests/test_nir_export.py</code></td><td>5 tests (LIF fields, file round-trip, export→import identity, IF, unsupported Conv)</td><td><span class="pill done">5/5</span></td></tr>
-        <tr><td><code>pyproject.toml</code></td><td><code>[nir]</code> optional extra (<code>nir</code>, <code>nirtorch</code>)</td><td><span class="pill done">done</span></td></tr>
+        <tr><td><code>experiments/ftf_mlp_benchmark.py</code></td><td><b>Q1/option A:</b> paper verifier generalized to N layers + per-layer β/θ (<code>build_symbolic_relaxation_lp</code>, <code>F2FMLP</code>, split path)</td><td><span class="pill done">done</span></td></tr>
+        <tr><td><code>tests/test_paper_verifier_regression.py</code></td><td>pins the 2-layer published results so the rewrite can’t drift them</td><td><span class="pill done">2/2</span></td></tr>
+        <tr><td><code>tests/test_paper_verifier_nlayer.py</code></td><td>N-layer / per-layer-β soundness (LP encloses exact enumerated scores)</td><td><span class="pill done">3/3</span></td></tr>
+        <tr><td><code>src/snn_decomp/nir_import.py</code> + <code>tests/test_nir_paper_verifier.py</code></td><td>bridge: NIR import gains <code>simulate_with_patterns</code> ⇒ verifies through the paper LP; bounds enclose exact scores</td><td><span class="pill done">2/2</span></td></tr>
+        <tr><td><code>tests/test_nir_crossbackend.py</code></td><td>cross-backend: matches snnTorch’s native exporter; Norse loads + runs the export</td><td><span class="pill done">3/3</span></td></tr>
+        <tr><td><code>pyproject.toml</code></td><td><code>[nir]</code> extra (<code>nir</code>, <code>nirtorch</code>) + <code>[crossbackend]</code> (<code>norse</code>)</td><td><span class="pill done">done</span></td></tr>
       </table>
       <p><b>Public API:</b></p>
 <pre>from snn_decomp.nir_import import from_nir, nir_to_torch_module
@@ -233,9 +252,10 @@ container = from_nir("model.nir", dt=1e-3, time_steps=25)
 
 # or just the snnTorch nn.Module (structurally identical to benchmark F2FMLP)
 module = nir_to_torch_module(graph, dt=1e-3, num_steps=25)</pre>
-      <p><b>Verified end-to-end</b> on the legacy path: <code>from_nir → Star.from_bounds →
-      FTFStarRep(container, input_star).compute_reachability()</code> runs and returns sound
-      per-class score bounds (no errors).</p>
+      <p><b>Verified end-to-end</b> on <i>both</i> paths: the <b>paper LP verifier</b>
+      (<code>nir_to_torch_module → verify_symbolic_sample / build_symbolic_relaxation_lp</code>) returns sound
+      per-class bounds that provably enclose the exact reachable scores, and the legacy
+      <code>from_nir → Star.from_bounds → FTFStarRep(...).compute_reachability()</code> path still runs.</p>
       <p><b>Mapping implemented</b> (NIR node → SNNV):</p>
       <table>
         <tr><th>NIR</th><th>→ SNNV</th><th>Notes</th></tr>
@@ -260,15 +280,14 @@ module = nir_to_torch_module(graph, dt=1e-3, num_steps=25)</pre>
 <pre>τ·dV/dt = −V + r·I      ⇒   V[t] = β·V[t−1] + (1−β)·r·I[t]
 β = 1 − dt/τ            w_scale = (1−β)·r = (dt/τ)·r
 SNNV form: V[t] = β·V[t−1] + (W' s[t] + b') − θ·s[t−1],   W' = w_scale·W,  b' = w_scale·b</pre>
-      <p><b>Roadmap (after your answers):</b></p>
+      <p><b>Roadmap:</b></p>
       <ol>
-        <li>Q1 → if paper verifier: generalize <code>F2FMLP</code> to N layers + per-layer β/θ, and add a
-          <code>to_f2fmlp()</code> producing its <code>(config, state_dict)</code>; wire to
-          <code>build_symbolic_relaxation_lp_split</code>.</li>
-        <li>Q5 → <code>Conv2d</code>/<code>SumPool2d</code> via SNNV’s CNN star path (<code>ftf_star_rep_cnn</code>).</li>
-        <li>Q5 → <code>CubaLIF</code> → <code>snn.Synaptic</code> (needs 2-state support in the verifier).</li>
-        <li>Q8 → numerical equivalence test: NIR/snnTorch sim vs SNNV’s discrete model on shared inputs.</li>
-        <li>A docs page + a runnable example (<code>examples/nir_import_demo.py</code>) once conventions are fixed.</li>
+        <li><span class="pill done">done</span> Q1 (option A) → <code>F2FMLP</code> + <code>build_symbolic_relaxation_lp</code>
+          generalized to N layers + per-layer β/θ behind a regression guard; NIR imports verify through the paper LP.</li>
+        <li><span class="pill done">done</span> Cross-backend numeric check (snnTorch convention match + Norse interop).</li>
+        <li><span class="pill todo">later</span> Q5 → <code>Conv2d</code>/<code>SumPool2d</code> via SNNV’s CNN star path (<code>ftf_star_rep_cnn</code>).</li>
+        <li><span class="pill todo">later</span> Q5 → <code>CubaLIF</code> → <code>snn.Synaptic</code> (needs 2-state support in the verifier).</li>
+        <li><span class="pill todo">later</span> A docs page + a runnable example (<code>examples/nir_demo.py</code> exists for the round-trip).</li>
       </ol>
     </div>
   </details>
@@ -296,8 +315,9 @@ SNNV form: V[t] = β·V[t−1] + (W' s[t] + b') − θ·s[t−1],   W' = w_scale
       on a toy graph produced per-neuron β=0.995, θ=200 (with weight rescaling), reset=zero, and feeding it to
       <code>SNNContainer</code> crashed at <code>beta.item()</code> — motivating the direct builder.</p>
       <p><b>Two verifiers</b> (from <code>tests/conftest.py</code>): the paper LP verifier vs. the legacy
-      symbolic <code>SNNContainer</code>/<code>FTFStarRep</code> path (CI-deselected). The MVP targets the
-      legacy path; Q1 decides the final target.</p>
+      symbolic <code>SNNContainer</code>/<code>FTFStarRep</code> path (CI-deselected). <b>Resolved (Q1, option A):</b>
+      NIR imports now target the <b>paper LP verifier</b>, generalized to N layers + per-layer β/θ; the legacy
+      path remains a secondary route.</p>
       <p><b>Ecosystem.</b> NIR is supported by Lava, Nengo, Norse, Rockpool, Sinabs, snnTorch, Spyx, and
       hardware (Loihi 2, SpiNNaker 2, Speck, Xylo) — so one importer reaches all of them.</p>
     </div>
@@ -319,7 +339,8 @@ SNNV form: V[t] = β·V[t−1] + (W' s[t] + b') − θ·s[t−1],   W' = w_scale
   </details>
 
   <p class="sub" style="margin-top:1.4rem">Generated autonomously on the <code>nir-support</code> branch.
-  Open questions are the gate to the next phase — answer Q1–Q7 and I’ll continue.</p>
+  All questions resolved: import + export + the Q1 (option A) verifier generalization + cross-backend validation
+  are implemented and tested (20/20). Next, on your word: F2F CNN (Conv2d/SumPool2d) and a docs page.</p>
 
 </div>
 </body>
