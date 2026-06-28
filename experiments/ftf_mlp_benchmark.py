@@ -49,77 +49,87 @@ class F2FMLP(nn.Module):
     """One-hidden-layer F2F SNN for flattened image classification."""
 
     def __init__(self, input_size: int = 784, hidden_size: int = 64,
-                 num_classes: int = 10, beta: float = 0.9,
-                 threshold: float = 1.0, num_steps: int = 10):
+                 num_classes: int = 10, beta=0.9,
+                 threshold=1.0, num_steps: int = 10,
+                 hidden_sizes=None):
         super().__init__()
+        # Backward compatible: ``hidden_size`` (int) gives one hidden layer;
+        # ``hidden_sizes`` (list) overrides it for N>=1 hidden layers. ``beta`` and
+        # ``threshold`` may be a scalar (shared) or a per-layer list. Submodules keep
+        # the fc{i}/lif{i} names so existing 2-layer checkpoints load unchanged.
+        if hidden_sizes is None:
+            hidden_sizes = [hidden_size]
+        elif isinstance(hidden_sizes, int):
+            hidden_sizes = [hidden_sizes]
+        sizes = [input_size, *hidden_sizes, num_classes]
+        n_layers = len(sizes) - 1
+        betas = [beta] * n_layers if isinstance(beta, (int, float)) else list(beta)
+        thresholds = ([threshold] * n_layers if isinstance(threshold, (int, float))
+                      else list(threshold))
+        if len(betas) != n_layers or len(thresholds) != n_layers:
+            raise ValueError(f"beta/threshold must be scalar or length-{n_layers} lists")
         self.num_steps = num_steps
         self.num_classes = num_classes
-        self.fc1 = nn.Linear(input_size, hidden_size)
-        self.lif1 = snn.Leaky(
-            beta=beta, threshold=threshold, spike_grad=surrogate.fast_sigmoid()
-        )
-        self.fc2 = nn.Linear(hidden_size, num_classes)
-        self.lif2 = snn.Leaky(
-            beta=beta, threshold=threshold, spike_grad=surrogate.fast_sigmoid()
-        )
+        self._linears = []
+        self._lifs = []
+        for i in range(n_layers):
+            lin = nn.Linear(sizes[i], sizes[i + 1])
+            lif = snn.Leaky(beta=betas[i], threshold=thresholds[i],
+                            spike_grad=surrogate.fast_sigmoid())
+            setattr(self, f"fc{i+1}", lin)
+            setattr(self, f"lif{i+1}", lif)
+            self._linears.append(lin)
+            self._lifs.append(lif)
 
     def forward(self, spike_train: torch.Tensor) -> torch.Tensor:
         """Return F2F class scores from spike train shaped (B, input_size, T)."""
         batch_size = spike_train.shape[0]
-        mem1 = self.lif1.init_leaky()
-        mem2 = self.lif2.init_leaky()
-        fired1 = torch.zeros(batch_size, self.fc1.out_features, device=spike_train.device)
-        fired2 = torch.zeros(batch_size, self.num_classes, device=spike_train.device)
-        scores = torch.zeros(batch_size, self.num_classes, device=spike_train.device)
+        device = spike_train.device
+        mems = [lif.init_leaky() for lif in self._lifs]
+        fired = [torch.zeros(batch_size, lin.out_features, device=device)
+                 for lin in self._linears]
+        scores = torch.zeros(batch_size, self.num_classes, device=device)
 
         for t in range(self.num_steps):
-            x_t = spike_train[:, :, t]
-            cur1 = self.fc1(x_t)
-            spk1_raw, mem1 = self.lif1(cur1, mem1)
-            spk1 = spk1_raw * (1.0 - fired1)
-            fired1 = torch.clamp(fired1 + spk1, 0.0, 1.0)
-
-            cur2 = self.fc2(spk1)
-            spk2_raw, mem2 = self.lif2(cur2, mem2)
-            spk2 = spk2_raw * (1.0 - fired2)
-            fired2 = torch.clamp(fired2 + spk2, 0.0, 1.0)
-            scores = scores + float(self.num_steps - t) * spk2
+            x = spike_train[:, :, t]
+            for i, (lin, lif) in enumerate(zip(self._linears, self._lifs)):
+                spk_raw, mems[i] = lif(lin(x), mems[i])
+                spk = spk_raw * (1.0 - fired[i])
+                fired[i] = torch.clamp(fired[i] + spk, 0.0, 1.0)
+                x = spk
+            scores = scores + float(self.num_steps - t) * x  # x = last-layer spikes
 
         return scores
 
     @torch.no_grad()
     def simulate_with_patterns(self, spike_train: torch.Tensor):
-        """Return scores and hidden/output spike patterns for one sample."""
+        """Return scores and the first-hidden / output spike patterns for one sample.
+
+        For backward compatibility the returned pair is (first-hidden, last/output)
+        spike trains; intermediate layers (N>2) are not returned here.
+        """
         if spike_train.ndim == 2:
             spike_train = spike_train.unsqueeze(0)
         batch_size = spike_train.shape[0]
-        mem1 = self.lif1.init_leaky()
-        mem2 = self.lif2.init_leaky()
-        fired1 = torch.zeros(batch_size, self.fc1.out_features, device=spike_train.device)
-        fired2 = torch.zeros(batch_size, self.num_classes, device=spike_train.device)
-        scores = torch.zeros(batch_size, self.num_classes, device=spike_train.device)
-        hidden_spikes = []
-        output_spikes = []
+        device = spike_train.device
+        mems = [lif.init_leaky() for lif in self._lifs]
+        fired = [torch.zeros(batch_size, lin.out_features, device=device)
+                 for lin in self._linears]
+        scores = torch.zeros(batch_size, self.num_classes, device=device)
+        layer_spikes = [[] for _ in self._lifs]
 
         for t in range(self.num_steps):
-            x_t = spike_train[:, :, t]
-            cur1 = self.fc1(x_t)
-            spk1_raw, mem1 = self.lif1(cur1, mem1)
-            spk1 = spk1_raw * (1.0 - fired1)
-            fired1 = torch.clamp(fired1 + spk1, 0.0, 1.0)
+            x = spike_train[:, :, t]
+            for i, (lin, lif) in enumerate(zip(self._linears, self._lifs)):
+                spk_raw, mems[i] = lif(lin(x), mems[i])
+                spk = spk_raw * (1.0 - fired[i])
+                fired[i] = torch.clamp(fired[i] + spk, 0.0, 1.0)
+                layer_spikes[i].append(spk.detach().cpu().numpy()[0])
+                x = spk
+            scores = scores + float(self.num_steps - t) * x
 
-            cur2 = self.fc2(spk1)
-            spk2_raw, mem2 = self.lif2(cur2, mem2)
-            spk2 = spk2_raw * (1.0 - fired2)
-            fired2 = torch.clamp(fired2 + spk2, 0.0, 1.0)
-            scores = scores + float(self.num_steps - t) * spk2
-
-            hidden_spikes.append(spk1.detach().cpu().numpy()[0])
-            output_spikes.append(spk2.detach().cpu().numpy()[0])
-
-        hidden = np.stack(hidden_spikes, axis=0).astype(np.uint8)
-        output = np.stack(output_spikes, axis=0).astype(np.uint8)
-        return scores.detach().cpu().numpy()[0], hidden, output
+        stacked = [np.stack(s, axis=0).astype(np.uint8) for s in layer_spikes]
+        return scores.detach().cpu().numpy()[0], stacked[0], stacked[-1]
 
 
 _SPLIT_WORKER = {}
@@ -274,7 +284,7 @@ def order_split_indices(model, indices: np.ndarray, lb_x: np.ndarray, ub_x: np.n
                         num_steps: int, strategy: str = "selected") -> np.ndarray:
     if strategy == "selected":
         return indices
-    W1 = model.fc1.weight.detach().cpu().numpy()
+    W1 = model._linears[0].weight.detach().cpu().numpy()
     influence = np.sum(np.abs(W1[:, indices]), axis=0)
     choice_counts = np.array([
         len(feasible_latencies(float(lb_x[p]), float(ub_x[p]), num_steps))
@@ -602,16 +612,16 @@ def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
     to a single latency (used for case splitting).
     label: if given, also compute joint-LP gaps min(score[label] - score[c']) per c'.
     """
-    W1 = model.fc1.weight.detach().cpu().numpy()
-    b1 = model.fc1.bias.detach().cpu().numpy()
-    W2 = model.fc2.weight.detach().cpu().numpy()
-    b2 = model.fc2.bias.detach().cpu().numpy()
-    hidden_size = W1.shape[0]
-    num_classes = W2.shape[0]
-    beta = float(model.lif1.beta.item() if hasattr(model.lif1.beta, "item")
-                 else model.lif1.beta)
-    theta = float(model.lif1.threshold.item() if hasattr(model.lif1.threshold, "item")
-                  else model.lif1.threshold)
+    # Generalized: N linear+LIF layers with a per-layer beta/threshold.
+    Ws = [lin.weight.detach().cpu().numpy() for lin in model._linears]
+    bs = [lin.bias.detach().cpu().numpy() for lin in model._linears]
+    betas = [float(lif.beta.item() if hasattr(lif.beta, "item") else lif.beta)
+             for lif in model._lifs]
+    thetas = [float(lif.threshold.item() if hasattr(lif.threshold, "item")
+                    else lif.threshold) for lif in model._lifs]
+    n_layers = len(Ws)
+    sizes = [Ws[0].shape[1]] + [W.shape[0] for W in Ws]   # [input, layer1, ..., output]
+    num_classes = sizes[-1]
 
     indices = (
         np.asarray(pixel_indices, dtype=int)
@@ -667,10 +677,13 @@ def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
                 b_eq.append(1.0)
 
     n_input_vars = len(bounds)
-    hidden_offset = n_input_vars
-    output_offset = hidden_offset + hidden_size * num_steps
-    n_vars = output_offset + num_classes * num_steps
-    bounds.extend([(0.0, 1.0)] * (hidden_size * num_steps + num_classes * num_steps))
+    layer_offset = []
+    off = n_input_vars
+    for _l in range(n_layers):
+        layer_offset.append(off)
+        off += sizes[_l + 1] * num_steps
+    n_vars = off
+    bounds.extend([(0.0, 1.0)] * (sum(sizes[1:]) * num_steps))
 
     def pad_rows(rows: list[np.ndarray]) -> list[np.ndarray]:
         padded = []
@@ -686,27 +699,25 @@ def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
     A_ub = pad_rows(A_ub)
     A_eq = pad_rows(A_eq)
 
-    def h_var(i: int, t: int) -> int:
-        return hidden_offset + i * num_steps + t
+    def s_var(layer: int, i: int, t: int) -> int:
+        return layer_offset[layer] + i * num_steps + t
 
-    def o_var(c: int, t: int) -> int:
-        return output_offset + c * num_steps + t
-
-    def add_amo(var_fn, size: int):
+    def add_amo(layer: int, size: int):
         for i in range(size):
             row = np.zeros(n_vars, dtype=np.float64)
             for t in range(num_steps):
-                row[var_fn(i, t)] = 1.0
+                row[s_var(layer, i, t)] = 1.0
             A_ub.append(row)
             b_ub.append(1.0)
 
-    add_amo(h_var, hidden_size)
-    add_amo(o_var, num_classes)
+    for _l in range(n_layers):
+        add_amo(_l, sizes[_l + 1])
 
-    hidden_current_c = W1 @ fixed_input.T + b1[:, None]
-    hidden_current_rows = np.zeros((hidden_size, num_steps, n_vars), dtype=np.float64)
+    # Layer-0 synaptic current from the encoded input pixels.
+    in_current_c = Ws[0] @ fixed_input.T + bs[0][:, None]
+    in_current_rows = np.zeros((sizes[1], num_steps, n_vars), dtype=np.float64)
     for (pix, t), var_idx in p_vars.items():
-        hidden_current_rows[:, t, var_idx] = W1[:, pix]
+        in_current_rows[:, t, var_idx] = Ws[0][:, pix]
 
     # Precompute pixel choice groupings for AMO-aware bounds
     pix_to_choices: dict[int, list[tuple[int, int]]] = {}  # pix -> [(tau, var_idx)]
@@ -714,7 +725,7 @@ def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
         pix_to_choices.setdefault(int(pix), []).append((int(tau), var_idx))
 
     def add_first_fire_relaxation(var_idx: int, u_center: float, u_row: np.ndarray,
-                                  previous_vars: list[int],
+                                  previous_vars: list[int], theta: float,
                                   u_lb_amo: float | None = None,
                                   u_ub_amo: float | None = None):
         if tight_bounds:
@@ -749,145 +760,114 @@ def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
             A_ub.append(row)
             b_ub.append(theta - u_center)
 
-    # ── Hidden-layer: no-reset V_NR bounds + spiking-range computation ──────────
-    # First-fire condition: t* = min{t : V_NR[i,t] ≥ θ}.  Before first fire,
-    # V[t] = V_NR[t] exactly, so we use V_NR throughout.
-    #
-    # For each neuron i we track:
-    #   t_min_h[i]  — earliest time V_NR could reach θ  (ub_NR[i,t] ≥ θ)
-    #   t_max_h[i]  — latest feasible first-fire time
-    #                 (last t where ub_NR ≥ θ before the neuron is DEFINITELY on)
-    # t_max_h is used in the output-layer bounds to replace the loose max_scale=1
-    # with β^{max(0, t_out − t_max_h[i])}.
-    t_min_h = np.full(hidden_size, num_steps, dtype=int)   # num_steps = never
-    t_max_h = np.full(hidden_size, -1, dtype=int)          # -1 = never fires
+    # ── Per-layer no-reset V_NR relaxation + spiking-range propagation ──────────
+    # First-fire: t* = min{t : V_NR[i,t] >= theta}; before it, V[t] = V_NR[t].
+    # Each non-terminal layer L tracks, per neuron i:
+    #   t_min[L][i] earliest possible first fire (ub_NR >= theta)
+    #   t_def[L][i] first definite fire (lb_NR >= theta)
+    #   t_max[L][i] latest feasible first fire,
+    # which tighten the NEXT layer's bounds via beta^{max(0, t - t_max[prev])}.
+    # The terminal (output) layer needs no ranges and is not pinned.
+    t_min = [None] * n_layers
+    t_max = [None] * n_layers
+    t_def = [None] * n_layers
+    for layer in range(n_layers):
+        W, b = Ws[layer], bs[layer]
+        beta, theta = betas[layer], thetas[layer]
+        size = sizes[layer + 1]
+        terminal = layer == n_layers - 1
+        ub_NR = np.full((size, num_steps), -np.inf)
+        lb_NR = np.full((size, num_steps), np.inf)
 
-    # ub_NR and lb_NR per (neuron, timestep) — kept only for spiking-range logic
-    ub_NR_h = np.full((hidden_size, num_steps), -np.inf)
-    lb_NR_h = np.full((hidden_size, num_steps),  np.inf)
+        for i in range(size):
+            for t in range(num_steps):
+                u_center = 0.0
+                u_row = np.zeros(n_vars, dtype=np.float64)
+                for tau in range(t + 1):
+                    scale = beta ** (t - tau)
+                    if layer == 0:
+                        u_center += scale * in_current_c[i, tau]
+                        u_row += scale * in_current_rows[i, tau]
+                    else:
+                        u_center += scale * b[i]
+                        for j in range(sizes[layer]):
+                            u_row[s_var(layer - 1, j, tau)] += scale * W[i, j]
 
-    for i in range(hidden_size):
-        for t in range(num_steps):
-            u_center = 0.0
-            u_row = np.zeros(n_vars, dtype=np.float64)
-            for tau in range(t + 1):
-                scale = beta ** (t - tau)
-                u_center += scale * hidden_current_c[i, tau]
-                u_row += scale * hidden_current_rows[i, tau]
-
-            # AMO-aware V_NR bounds (no reset; each pixel fires at most once)
-            u_lb_amo = u_center
-            u_ub_amo = u_center
-            for pix, choices_pix in pix_to_choices.items():
-                at_or_before = [(tau, vid) for (tau, vid) in choices_pix if tau <= t]
-                if not at_or_before:
-                    continue
-                max_scale = max(beta ** (t - tau) for (tau, _) in at_or_before)
-                w = W1[i, pix]
-                if w >= 0.0:
-                    u_ub_amo += w * max_scale
+                u_lb_amo = u_center
+                u_ub_amo = u_center
+                if layer == 0:
+                    # AMO over input pixels (each pixel fires at most once)
+                    for pix, choices_pix in pix_to_choices.items():
+                        at_or_before = [(tau, vid) for (tau, vid) in choices_pix if tau <= t]
+                        if not at_or_before:
+                            continue
+                        max_scale = max(beta ** (t - tau) for (tau, _) in at_or_before)
+                        w = W[i, pix]
+                        if w >= 0.0:
+                            u_ub_amo += w * max_scale
+                        else:
+                            u_lb_amo += w * max_scale
                 else:
-                    u_lb_amo += w * max_scale
+                    # AMO over previous-layer neurons, tightened by their spiking range
+                    p_min, p_max, p_def = t_min[layer - 1], t_max[layer - 1], t_def[layer - 1]
+                    for j in range(sizes[layer]):
+                        if p_min[j] > t or p_max[j] < 0:
+                            continue
+                        if p_def[j] <= t and p_min[j] == p_max[j] == p_def[j]:
+                            exact_scale = beta ** (t - p_def[j])
+                            u_lb_amo += W[i, j] * exact_scale
+                            u_ub_amo += W[i, j] * exact_scale
+                            continue
+                        latest = min(t, p_max[j])
+                        max_scale = beta ** (t - latest)
+                        w = W[i, j]
+                        if w >= 0.0:
+                            u_ub_amo += w * max_scale
+                        else:
+                            u_lb_amo += w * max_scale
 
-            ub_NR_h[i, t] = u_ub_amo
-            lb_NR_h[i, t] = u_lb_amo
+                ub_NR[i, t] = u_ub_amo
+                lb_NR[i, t] = u_lb_amo
+                add_first_fire_relaxation(
+                    s_var(layer, i, t), u_center, u_row,
+                    [s_var(layer, i, tau) for tau in range(t)], theta,
+                    u_lb_amo=u_lb_amo, u_ub_amo=u_ub_amo,
+                )
 
-            add_first_fire_relaxation(
-                h_var(i, t), u_center, u_row, [h_var(i, tau) for tau in range(t)],
-                u_lb_amo=u_lb_amo, u_ub_amo=u_ub_amo,
-            )
+        tmin = np.full(size, num_steps, dtype=int)
+        tmax = np.full(size, -1, dtype=int)
+        tdef = np.full(size, num_steps, dtype=int)
+        if not terminal:
+            for i in range(size):
+                for t in range(num_steps):
+                    if ub_NR[i, t] >= theta:
+                        tmin[i] = t
+                        break
+                for t in range(num_steps):
+                    if lb_NR[i, t] >= theta:
+                        tdef[i] = t
+                        break
+                if tdef[i] < num_steps:
+                    tmax[i] = tdef[i]
+                elif tmin[i] < num_steps:
+                    for t in range(num_steps - 1, -1, -1):
+                        if ub_NR[i, t] >= theta:
+                            tmax[i] = t
+                            break
+            # Pin singleton-definite neurons (fire in every feasible input): sigma = 1.
+            for i in range(size):
+                if tdef[i] < num_steps and tmin[i] == tmax[i] == tdef[i]:
+                    row = np.zeros(n_vars, dtype=np.float64)
+                    row[s_var(layer, i, tdef[i])] = 1.0
+                    A_eq.append(row)
+                    b_eq.append(1.0)
+        t_min[layer], t_max[layer], t_def[layer] = tmin, tmax, tdef
 
-    # Derive spiking ranges from V_NR bounds
-    # t_def_h[i]: first time lb_NR[i,t] ≥ θ — neuron DEFINITELY fires by this timestep.
-    # num_steps sentinel means never definitely fires.
-    t_def_h = np.full(hidden_size, num_steps, dtype=int)
-
-    for i in range(hidden_size):
-        # Earliest possible first fire
-        for t in range(num_steps):
-            if ub_NR_h[i, t] >= theta:
-                t_min_h[i] = t
-                break
-        # First definite fire (lb ≥ θ)
-        for t in range(num_steps):
-            if lb_NR_h[i, t] >= theta:
-                t_def_h[i] = t
-                break
-        t_def = t_def_h[i]
-        if t_def < num_steps:
-            # Neuron definitely fires by t_def.  The latest POSSIBLE first-fire
-            # time is t_def itself: for inputs where V_NR[τ] < θ for all
-            # τ < t_def (possible since lb_NR[τ] < θ there), the neuron fires
-            # for the first time at t_def.  Earlier ub-feasible times are also
-            # possible first-fire times, but t_def is the latest.
-            t_max_h[i] = t_def
-        elif t_min_h[i] < num_steps:
-            # Never definitely fires; t_max is the last time ub_NR ≥ θ.
-            for t in range(num_steps - 1, -1, -1):
-                if ub_NR_h[i, t] >= theta:
-                    t_max_h[i] = t
-                    break
-
-    # Pin singleton-definite hidden neurons: σ_h[i, t_def] = 1 exactly.
-    # These neurons fire in EVERY feasible input, so the equality is sound.
-    for i in range(hidden_size):
-        if (t_def_h[i] < num_steps
-                and t_min_h[i] == t_max_h[i] == t_def_h[i]):
-            t_fire = t_def_h[i]
-            row = np.zeros(n_vars, dtype=np.float64)
-            row[h_var(i, t_fire)] = 1.0
-            A_eq.append(row)
-            b_eq.append(1.0)
-
-    # ── Output-layer: spiking-range-aware V_NR bounds ────────────────────────
-    # max_scale for neuron i at output time t_out:
-    #   if t_max_h[i] ≤ t_out  → scale ≤ β^{t_out − t_max_h[i]}  (fires before t_out)
-    #   if t_max_h[i] >  t_out → scale ≤ 1  (could fire at t_out itself)
-    # = β^{max(0, t_out − t_max_h[i])}
-    for c in range(num_classes):
-        for t in range(num_steps):
-            u_center = 0.0
-            u_row = np.zeros(n_vars, dtype=np.float64)
-            for tau in range(t + 1):
-                scale = beta ** (t - tau)
-                u_center += scale * b2[c]
-                for i in range(hidden_size):
-                    u_row[h_var(i, tau)] += scale * W2[c, i]
-
-            # Singleton-definite neurons have σ_h[i,t_fire]=1 pinned by equality
-            # constraints added above. Their contribution through u_row is exact.
-            # Interval bounds: singletons contribute exactly W2*scale; non-singletons
-            # contribute within [0, max_scale] (AMO-aware).
-            u_lb_amo = u_center
-            u_ub_amo = u_center
-            for i in range(hidden_size):
-                if t_min_h[i] > t or t_max_h[i] < 0:
-                    continue
-                if (t_def_h[i] <= t
-                        and t_min_h[i] == t_max_h[i] == t_def_h[i]):
-                    # Singleton: exact contribution (σ=1 pinned)
-                    t_fire = t_def_h[i]
-                    exact_scale = beta ** (t - t_fire)
-                    u_lb_amo += W2[c, i] * exact_scale
-                    u_ub_amo += W2[c, i] * exact_scale
-                    continue
-                latest = min(t, t_max_h[i])
-                max_scale = beta ** (t - latest)
-                w = W2[c, i]
-                if w >= 0.0:
-                    u_ub_amo += w * max_scale
-                else:
-                    u_lb_amo += w * max_scale
-
-            add_first_fire_relaxation(
-                o_var(c, t), u_center, u_row, [o_var(c, tau) for tau in range(t)],
-                u_lb_amo=u_lb_amo, u_ub_amo=u_ub_amo,
-            )
-
+    last = n_layers - 1
     score_rows = np.zeros((num_classes, n_vars), dtype=np.float64)
     for c in range(num_classes):
         for t in range(num_steps):
-            score_rows[c, o_var(c, t)] = float(num_steps - t)
+            score_rows[c, s_var(last, c, t)] = float(num_steps - t)
 
     lp_matrices = _prepare_lp_matrices(A_ub, b_ub, A_eq, b_eq)
 
@@ -923,12 +903,12 @@ def build_symbolic_relaxation_lp(model, image_flat: np.ndarray, epsilon: float,
         "gap_joint": gap_joint,   # min(score[c*] − score[c']) per competing class
         "runtime_s": runtime,
         "n_input_vars": n_input_vars,
-        "n_hidden_spike_vars": hidden_size * num_steps,
+        "n_hidden_spike_vars": sum(sizes[1:-1]) * num_steps,
         "n_output_spike_vars": num_classes * num_steps,
         "n_lp_variables": n_vars,
         "n_lp_constraints": len(A_ub) + len(A_eq),
-        "t_min_h": t_min_h.tolist(),
-        "t_max_h": t_max_h.tolist(),
+        "t_min_h": (t_min[0].tolist() if t_min[0] is not None else []),
+        "t_max_h": (t_max[0].tolist() if t_max[0] is not None else []),
     }
 
 
@@ -955,7 +935,7 @@ def build_symbolic_relaxation_lp_split(
         if pixel_indices is not None else select_pixels(image_flat, k)
     )
     lb_x, ub_x = make_bounds(image_flat, indices, epsilon)
-    num_classes = model.fc2.out_features
+    num_classes = model._linears[-1].out_features
 
     ordered_indices = order_split_indices(model, indices, lb_x, ub_x, num_steps, split_strategy)
     split_indices = ordered_indices[:split_depth]
@@ -1015,14 +995,13 @@ def build_symbolic_relaxation_lp_split(
 
     if parallel_workers > 1 and len(combos) > 1 and parallel_backend == "process":
         config = {
-            "input_size": model.fc1.in_features,
-            "hidden_size": model.fc1.out_features,
-            "num_classes": model.fc2.out_features,
-            "beta": float(model.lif1.beta.item() if hasattr(model.lif1.beta, "item")
-                          else model.lif1.beta),
-            "threshold": float(model.lif1.threshold.item()
-                               if hasattr(model.lif1.threshold, "item")
-                               else model.lif1.threshold),
+            "input_size": model._linears[0].in_features,
+            "hidden_sizes": [lin.out_features for lin in model._linears[:-1]],
+            "num_classes": model._linears[-1].out_features,
+            "beta": [float(lif.beta.item() if hasattr(lif.beta, "item") else lif.beta)
+                     for lif in model._lifs],
+            "threshold": [float(lif.threshold.item() if hasattr(lif.threshold, "item")
+                                else lif.threshold) for lif in model._lifs],
             "num_steps": num_steps,
         }
         state_dict = {name: tensor.detach().cpu() for name, tensor in model.state_dict().items()}
