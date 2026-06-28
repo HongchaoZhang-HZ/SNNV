@@ -62,9 +62,10 @@
       plan, and a working MVP — with the decisions I need from you.</div>
     <div class="badges">
       <span class="badge">branch: nir-support</span>
-      <span class="badge">MVP importer ✓</span>
-      <span class="badge">tests 5/5 ✓</span>
-      <span class="badge">import → verify ✓ (legacy path)</span>
+      <span class="badge">import + export ✓</span>
+      <span class="badge">tests 10/10 ✓</span>
+      <span class="badge">import → verify ✓</span>
+      <span class="badge">export ✓</span>
       <span class="badge">nir 1.0.7 · nirtorch 2.6</span>
     </div>
   </div>
@@ -82,14 +83,16 @@
     <div class="card"><div class="k">Tests</div><div class="v ok">5 / 5 passing</div></div>
     <div class="card"><div class="k">End-to-end</div><div class="v ok">import → verify runs</div></div>
     <div class="card"><div class="k">Scope (MVP)</div><div class="v">MLP: Affine/Linear + LIF/IF</div></div>
-    <div class="card"><div class="k">Open questions</div><div class="v warn">1 of 7 (export)</div></div>
+    <div class="card"><div class="k">Open questions</div><div class="v warn">5 round-2 (export)</div></div>
   </div>
 
   <div class="note"><b>Resolved scope:</b> SNNV verifies <b>only first-to-fire (F2F) LIF</b>
-  SNNs. So we import only the F2F-LIF subset and <b>leave rate-based / current-based
-  (CubaLIF) / other-encoding models out of scope (unchecked)</b> — we never silently
-  approximate them. Given that principle (and the code), <b>6 of the 7 questions are now
-  answered</b>; the one still open is whether to also <b>export</b> SNNV→NIR (Q7). Details below.</div>
+  SNNs, so we import/export only that subset and leave rate-/current-based (CubaLIF) /
+  other-encoding models out of scope (unchecked) — never silently approximated. All 7
+  original questions are answered; <b>Q7 (export) is now implemented</b> (<code>to_nir</code>,
+  with an export→import identity test). Building export raised <b>5 round-2 questions</b> for
+  you — the key one: NIR can carry only the <i>network</i>, not the F2F protocol, so an
+  exported file isn’t self-contained F2F. See “Round-2 questions”.</div>
 
   <!-- ===================== QUESTIONS ===================== -->
   <details open>
@@ -131,14 +134,60 @@
         SNNV’s type is <b>one β/θ per layer</b> (<code>beta.item()</code>). Require (near-)uniform per layer;
         per-neuron-heterogeneous models are out of scope (collapsed to the mean with a warning, not claimed).</p>
 
-      <p><b>Q7 — Also export SNNV → NIR?</b> <span class="pill todo">OPEN — needs your decision</span><br>
-        A product preference, not derivable from the code or the F2F principle. Import-only already satisfies
-        “SNNV supports NIR” (verify others’ F2F models); export would also let other tools consume SNNV/F2F
-        models. <b>Do you want export too, or import-only for now?</b></p>
+      <p><b>Q7 — Also export SNNV → NIR?</b> <span class="pill done">answered — implemented</span><br>
+        <b>Yes, done.</b> <code>snn_decomp.nir_export.to_nir(model)</code> emits a NIR graph
+        (Affine + LIF, <code>tau=dt/(1−β)</code>, <code>r=1/(1−β)</code>, θ, v_leak/v_reset=0; β=1→IF) with
+        F2F intent in <code>graph.metadata</code>. Verified by an <b>export→import identity</b> test
+        (β, θ, weights reproduced). Caveat: NIR carries the network only — see the export section and the
+        round-2 questions below.</p>
     </div>
   </details>
 
   <!-- ===================== COMMENTS ===================== -->
+  <details>
+    <summary>Export (SNNV → NIR) — what we can output <span class="tag">new</span></summary>
+    <div class="body">
+      <p><code>to_nir(model)</code> / <code>write_nir(model, "m.nir")</code> in
+      <code>src/snn_decomp/nir_export.py</code>. Output graph: <code>Input → Affine → LIF → … → Output</code>.</p>
+      <table>
+        <tr><th>SNNV</th><th>→ NIR</th></tr>
+        <tr><td><code>nn.Linear(W,b)</code></td><td><code>Affine(weight,bias)</code></td></tr>
+        <tr><td><code>snn.Leaky(β,θ)</code></td><td><code>LIF(tau=dt/(1−β), r=1/(1−β), v_leak=0, v_threshold=θ, v_reset=0)</code></td></tr>
+        <tr><td><code>snn.Leaky(β=1)</code></td><td><code>IF(r=1, v_threshold=θ, v_reset=0)</code></td></tr>
+        <tr><td>F2F encode/decode, single-spike, T</td><td><code>graph.metadata</code> only (no NIR node)</td></tr>
+      </table>
+      <p><b>What NIR cannot carry</b> (so we don’t claim it): the latency encoder, the first-spike score
+      decoder, the single-spike rule, and any verification result/certificate. A generic backend runs the
+      exported model as an ordinary multi-spike LIF net — a faithful <i>network</i>, not a faithful F2F
+      <i>system</i>. The F2F intent rides in metadata; a consumer must re-impose it.</p>
+      <p>Tests: <code>tests/test_nir_export.py</code> — 5/5, incl. <b>export→import identity</b> (β, θ, weights
+      reproduced because <code>r=1/(1−β)</code> ⇒ import gain 1).</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Round-2 questions (raised while building export) <span class="tag">5 · for you</span></summary>
+    <div class="body">
+      <ol class="q">
+        <li><b>Is “network + metadata tag” enough?</b> NIR cannot encode the F2F protocol, so an exported
+          file is not self-contained F2F — a consumer gets the weights/neurons and must re-impose encode/decode.
+          Does that meet your goal, or did you expect a self-contained F2F artifact (which NIR can’t be)?</li>
+        <li><b>Metadata schema.</b> I tag <code>graph.metadata</code> with
+          <code>{framework, encoding, decode, single_spike, reset, dt, T, beta_formula, note}</code>. Keep this,
+          follow a specific convention, or also write a sidecar JSON?</li>
+        <li><b>Export sources.</b> I accept an <code>nn.Module</code> (F2FMLP / imported) or an
+          <code>SNNContainer</code>. Also add export from the paper’s <code>(config, state_dict)</code> or a
+          trained-checkpoint path?</li>
+        <li><b>dt portability.</b> Export writes <code>tau=dt/(1−β)</code> with <code>dt=1e-4</code>; this only
+          reproduces our β in a backend that uses the same dt (a NIR-wide limitation). Pick dt to match a
+          specific target backend, or leave it 1e-4 + metadata?</li>
+        <li><b>Cross-backend validation.</b> Want a numerical check (run the exported graph in Norse/Sinabs and
+          compare the bare LIF dynamics to SNNV)? Needs another backend installed and only covers the network,
+          not the F2F decision.</li>
+      </ol>
+    </div>
+  </details>
+
   <details open>
     <summary>Comments / observations <span class="tag">read me</span></summary>
     <div class="body">
@@ -172,6 +221,8 @@
         <tr><th>File</th><th>What</th><th>Status</th></tr>
         <tr><td><code>src/snn_decomp/nir_import.py</code></td><td>NIR→SNNV importer (new module)</td><td><span class="pill done">done</span></td></tr>
         <tr><td><code>tests/test_nir_import.py</code></td><td>5 tests (params, forward, .nir round-trip, unsupported Conv/branch)</td><td><span class="pill done">5/5</span></td></tr>
+        <tr><td><code>src/snn_decomp/nir_export.py</code></td><td>SNNV→NIR exporter (<code>to_nir</code> / <code>write_nir</code>)</td><td><span class="pill done">done</span></td></tr>
+        <tr><td><code>tests/test_nir_export.py</code></td><td>5 tests (LIF fields, file round-trip, export→import identity, IF, unsupported Conv)</td><td><span class="pill done">5/5</span></td></tr>
         <tr><td><code>pyproject.toml</code></td><td><code>[nir]</code> optional extra (<code>nir</code>, <code>nirtorch</code>)</td><td><span class="pill done">done</span></td></tr>
       </table>
       <p><b>Public API:</b></p>
