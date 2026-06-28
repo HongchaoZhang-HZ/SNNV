@@ -28,7 +28,6 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Subset
-from torchvision import datasets, transforms
 
 import snntorch as snn
 from snntorch import surrogate
@@ -211,6 +210,10 @@ def encode_batch(images: torch.Tensor, num_steps: int) -> torch.Tensor:
 
 
 def get_datasets(name: str):
+    # torchvision is only needed for training/data loading, not for verification,
+    # so import it lazily — the verifier (F2FMLP + LP) imports cleanly without it.
+    from torchvision import datasets, transforms
+
     dataset = name.lower()
     if dataset == "mnist":
         transform = transforms.Compose([transforms.ToTensor()])
