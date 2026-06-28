@@ -39,9 +39,9 @@ def test_to_nir_structure_and_lif_fields():
     assert np.allclose(np.unique(lif.v_leak), 0.0)
     assert np.allclose(np.unique(lif.v_threshold), vth)
     assert np.allclose(np.unique(lif.v_reset), 0.0)
-    assert g.metadata["encoding"] == "first-to-fire"
+    assert g.metadata["encoding_scheme"] == "first-to-fire"
     assert g.metadata["single_spike"] is True
-    assert g.metadata["T"] == 25
+    assert g.metadata["time_steps"] == 25
 
 
 def test_file_roundtrip_preserves_metadata(tmp_path):
@@ -49,7 +49,7 @@ def test_file_roundtrip_preserves_metadata(tmp_path):
     write_nir(_model(), path, dt=1e-4, time_steps=10)
     g = nir.read(path)
     assert set(g.nodes) == {"input", "fc1", "lif1", "fc2", "lif2", "output"}
-    assert g.metadata["encoding"] == "first-to-fire"
+    assert g.metadata["encoding_scheme"] == "first-to-fire"
 
 
 def test_export_then_import_is_identity():

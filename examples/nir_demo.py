@@ -46,7 +46,7 @@ graph = write_nir(model, path, dt=DT, time_steps=T)
 print("== exported NIR graph ==")
 for k, node in graph.nodes.items():
     print(f"   {k}: {type(node).__name__}")
-print("   metadata:", {k: graph.metadata[k] for k in ("encoding", "decode", "dt", "T")})
+print("   metadata:", {k: graph.metadata[k] for k in ("encoding_scheme", "decode", "dt", "time_steps")})
 
 # 3. Re-import from the .nir file into SNNV.
 container = from_nir(path, dt=DT, time_steps=T)

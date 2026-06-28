@@ -128,19 +128,23 @@ def to_nir(model: Any, *, dt: float = 1e-4, time_steps: int | None = None,
     edges.append((prev, "output"))
 
     graph = nir.NIRGraph(nodes=nodes, edges=edges)
+    # Metadata mirrors SNNV's own vocabulary (SNNContainer: encoding_scheme, time_steps,
+    # reset_mechanism) and cites the exact F2F conventions from ftf_mlp_benchmark, so the
+    # tag round-trips back into SNNV unchanged. NIR has no node for any of these.
     graph.metadata = {
         "framework": "SNNV",
-        "encoding": "first-to-fire",
-        "decode": "first-spike-score (y_c = T+1 - t_c)",
+        "encoding_scheme": "first-to-fire",
+        "latency": "t = round((T-1)*(1-x)); x<=0 -> silent",  # ftf_mlp_benchmark.latency_from_values
+        "decode": "score y_c = sum_t (T-t)*s_c[t]",           # first finite spike -> y_c = T-t
         "single_spike": True,
-        "reset": reset_mechanism,
+        "reset_mechanism": reset_mechanism,
         "dt": float(dt),
         "beta_formula": "beta = 1 - dt/tau",
-        "note": "NIR captures the network only; F2F encode/decode/single-spike are not "
-                "NIR primitives and must be re-imposed to reproduce SNNV semantics.",
+        "note": "NIR carries the network only; the F2F encode/decode/single-spike are SNNV "
+                "conventions (not NIR primitives) and must be re-imposed to reproduce semantics.",
     }
     if time_steps is not None:
-        graph.metadata["T"] = int(time_steps)
+        graph.metadata["time_steps"] = int(time_steps)
     return graph
 
 

@@ -83,16 +83,16 @@
     <div class="card"><div class="k">Tests</div><div class="v ok">5 / 5 passing</div></div>
     <div class="card"><div class="k">End-to-end</div><div class="v ok">import → verify runs</div></div>
     <div class="card"><div class="k">Scope (MVP)</div><div class="v">MLP: Affine/Linear + LIF/IF</div></div>
-    <div class="card"><div class="k">Open questions</div><div class="v warn">5 round-2 (export)</div></div>
+    <div class="card"><div class="k">Open</div><div class="v warn">Q1 ✓ + 1 optional</div></div>
   </div>
 
   <div class="note"><b>Resolved scope:</b> SNNV verifies <b>only first-to-fire (F2F) LIF</b>
-  SNNs, so we import/export only that subset and leave rate-/current-based (CubaLIF) /
-  other-encoding models out of scope (unchecked) — never silently approximated. All 7
-  original questions are answered; <b>Q7 (export) is now implemented</b> (<code>to_nir</code>,
-  with an export→import identity test). Building export raised <b>5 round-2 questions</b> for
-  you — the key one: NIR can carry only the <i>network</i>, not the F2F protocol, so an
-  exported file isn’t self-contained F2F. See “Round-2 questions”.</div>
+  SNNs, so we import/export only that subset (rate-/current-based / other encodings stay out of
+  scope, unchecked). <b>Import + export both implemented and tested (10/10)</b>; per your direction
+  the settings are kept <b>general (parameterized)</b> and the tags/conventions <b>mirror existing
+  SNNV</b> (<code>encoding_scheme</code>, <code>time_steps</code>, <code>reset_mechanism</code>, and the
+  exact latency/score from <code>ftf_mlp_benchmark</code>). Remaining: a one-word ✓ on <b>Q1</b>
+  (point NIR at the paper LP verifier vs the legacy path) and an <i>optional</i> cross-backend numeric check.</div>
 
   <!-- ===================== QUESTIONS ===================== -->
   <details open>
@@ -166,24 +166,24 @@
   </details>
 
   <details open>
-    <summary>Round-2 questions (raised while building export) <span class="tag">5 · for you</span></summary>
+    <summary>Round-2 questions — resolved: keep general + align with SNNV <span class="tag">1 optional left</span></summary>
     <div class="body">
+      <p style="color:var(--muted);margin-top:0">Per your direction (“keep it general to these settings and
+        faithfully align with our existing SNNV”), the settings are parameterized and the tags mirror SNNV’s own
+        vocabulary. Resolutions:</p>
       <ol class="q">
-        <li><b>Is “network + metadata tag” enough?</b> NIR cannot encode the F2F protocol, so an exported
-          file is not self-contained F2F — a consumer gets the weights/neurons and must re-impose encode/decode.
-          Does that meet your goal, or did you expect a self-contained F2F artifact (which NIR can’t be)?</li>
-        <li><b>Metadata schema.</b> I tag <code>graph.metadata</code> with
-          <code>{framework, encoding, decode, single_spike, reset, dt, T, beta_formula, note}</code>. Keep this,
-          follow a specific convention, or also write a sidecar JSON?</li>
-        <li><b>Export sources.</b> I accept an <code>nn.Module</code> (F2FMLP / imported) or an
-          <code>SNNContainer</code>. Also add export from the paper’s <code>(config, state_dict)</code> or a
-          trained-checkpoint path?</li>
-        <li><b>dt portability.</b> Export writes <code>tau=dt/(1−β)</code> with <code>dt=1e-4</code>; this only
-          reproduces our β in a backend that uses the same dt (a NIR-wide limitation). Pick dt to match a
-          specific target backend, or leave it 1e-4 + metadata?</li>
-        <li><b>Cross-backend validation.</b> Want a numerical check (run the exported graph in Norse/Sinabs and
-          compare the bare LIF dynamics to SNNV)? Needs another backend installed and only covers the network,
-          not the F2F decision.</li>
+        <li><b>Network + metadata tag is the output.</b> <span class="pill done">resolved</span> NIR carries only
+          the network; we emit it generally + an SNNV-faithful metadata tag — no silent F2F approximation.</li>
+        <li><b>Metadata schema = SNNV vocabulary.</b> <span class="pill done">resolved (implemented)</span>
+          <code>encoding_scheme</code>, <code>time_steps</code>, <code>reset_mechanism</code>, <code>dt</code>, plus
+          the exact <code>latency</code>/<code>decode</code> formulas quoted from <code>ftf_mlp_benchmark</code>.
+          Round-trips back into SNNV unchanged.</li>
+        <li><b>Export sources kept general.</b> <span class="pill done">resolved</span> Any <code>nn.Module</code>
+          (F2FMLP / imported) or <code>SNNContainer</code> — no special-casing.</li>
+        <li><b>dt kept general.</b> <span class="pill done">resolved</span> <code>dt</code> is a parameter
+          (default 1e-4); no backend hardcoded. (NIR-wide caveat: a backend with a different dt reinterprets β.)</li>
+        <li><b>Cross-backend numeric validation.</b> <span class="pill partial">optional / later</span> Would add a
+          Norse/Sinabs dependency and only checks the bare LIF, not the F2F decision — deferred unless you want it.</li>
       </ol>
     </div>
   </details>
