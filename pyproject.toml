@@ -20,10 +20,15 @@ dependencies = [
 [project.optional-dependencies]
 vision = ["torchvision>=0.23.0"]
 smt = ["z3-solver>=4.15.3.0"]
+nir = ["nir>=1.0"]
+# Optional third-party backend used only for cross-backend interop tests.
+crossbackend = ["norse>=1.1"]
 test = ["pytest>=8.4.2", "pytest-cov>=5.0", "ruff>=0.6"]
 all = [
     "torchvision>=0.23.0",
     "z3-solver>=4.15.3.0",
+    "nir>=1.0",
+    "norse>=1.1",
     "pytest>=8.4.2",
     "pytest-cov>=5.0",
     "ruff>=0.6",
