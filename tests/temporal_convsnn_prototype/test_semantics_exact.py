@@ -114,18 +114,28 @@ def test_propagate_exact_if_layer_enumerates_and_filters_patterns():
         patterns=(FiringTimePattern(torch.tensor([0]), time_horizon=2),),
     )
 
-    propagated = propagate_exact_if_layer(
+    result = propagate_exact_if_layer(
         spiking_star=prior,
         current_stars_by_pattern=((current_t0, current_t1),),
         layer_shape=(1,),
         time_horizon=2,
         threshold=1.0,
     )
+    propagated = result.output_set
 
     realized = {tuple(pattern.firing_times.tolist()) for pattern in propagated.patterns}
     assert realized == {(1,), (2,)}
     assert propagated.pattern_regions is not None
     assert all(not region.refined_star.is_empty_set() for region in propagated.pattern_regions)
+    assert result.stats.source_region_count == 1
+    assert result.stats.total_candidate_pattern_count == 2
+    assert result.stats.total_surviving_pattern_count == 2
+    assert result.stats.per_source_candidate_pattern_count == (2,)
+    assert result.stats.per_source_surviving_pattern_count == (2,)
+    # DFS LP-node accounting is exposed for the benchmark "LP nodes" column.
+    assert result.stats.total_lp_node_count > 0
+    assert result.stats.per_source_lp_node_count == (result.stats.total_lp_node_count,)
+    assert result.stats.total_pruned_node_count == sum(result.stats.per_source_pruned_node_count)
 
 
 def test_propagate_exact_if_layer_branches_each_source_region_independently():
@@ -181,15 +191,21 @@ def test_propagate_exact_if_layer_branches_each_source_region_independently():
         ),
     )
 
-    propagated = propagate_exact_if_layer(
+    result = propagate_exact_if_layer(
         spiking_star=prior,
         current_stars_by_pattern=(branch_a, branch_b),
         layer_shape=(1,),
         time_horizon=2,
         threshold=1.0,
     )
+    propagated = result.output_set
 
     assert propagated.pattern_regions is not None
     assert len(propagated.pattern_regions) == 2
     realized = {tuple(region.pattern.firing_times.tolist()) for region in propagated.pattern_regions}
     assert realized == {(0,), (1,)}
+    assert result.stats.source_region_count == 2
+    assert result.stats.total_candidate_pattern_count == 2
+    assert result.stats.total_surviving_pattern_count == 2
+    assert result.stats.per_source_candidate_pattern_count == (1, 1)
+    assert result.stats.per_source_surviving_pattern_count == (1, 1)

@@ -162,5 +162,10 @@ def test_exact_pipeline_runs_full_mnist_prototype_smoke_trace():
     trace = summarize_exact_spiking_star_trace(propagated)
 
     assert [row["layer_name"] for row in trace] == ["scnn1", "if1", "scnn2", "if2", "fc"]
-    assert [row["branch_count"] for row in trace] == [1, 1, 1, 1, 1]
+    assert [row["input_branch_count"] for row in trace] == [1, 1, 1, 1, 1]
+    assert [row["output_branch_count"] for row in trace] == [1, 1, 1, 1, 1]
     assert [row["pattern_time_horizon"] for row in trace] == [2, 2, 2, 2, 2]
+    assert all(row["runtime_ms"] >= 0.0 for row in trace)
+    if_rows = [row for row in trace if row["layer_kind"] == "if"]
+    assert [row["candidate_pattern_count"] for row in if_rows] == [1, 1]
+    assert [row["surviving_pattern_count"] for row in if_rows] == [1, 1]

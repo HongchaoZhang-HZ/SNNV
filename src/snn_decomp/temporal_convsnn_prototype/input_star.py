@@ -23,20 +23,41 @@ Star = _STAR_MODULE.Star
 
 
 def compile_temporal_bounds_to_input_star(bounds: TemporalBounds) -> Star:
+    """
+    Compile temporal input bounds into a COMPACT input star.
+
+    Predicates are created only for genuinely uncertain dimensions
+    (lower < upper). Fixed dimensions have zero radius, so a predicate for
+    them contributes nothing to any affine image; dropping it is an exact
+    reparametrization of the same set. The box itself lives entirely in
+    ``pred_lb``/``pred_ub`` (no redundant C rows).
+
+    At real scale this is the difference between V (6272, 6273) with
+    C (12544, 6272) (~1 GB, and ~GBs more per downstream copy) and
+    V (6272, m+1) with C (0, m) for a k-pixel perturbation with m free
+    predicates.
+    """
     _validate_temporal_input_bounds(bounds)
     lower = _flatten_time_major(bounds.lower[0])
     upper = _flatten_time_major(bounds.upper[0])
-    if np.allclose(lower, upper):
-        return Star(
-            V=lower.reshape(-1, 1),
-            C=np.zeros((0, 0), dtype=np.float64),
-            d=np.zeros((0,), dtype=np.float64),
-            pred_lb=np.zeros((0,), dtype=np.float64),
-            pred_ub=np.zeros((0,), dtype=np.float64),
-            state_lb=lower.copy(),
-            state_ub=upper.copy(),
-        )
-    return Star.from_bounds(lb=lower, ub=upper)
+
+    center = (lower + upper) / 2.0
+    radius = (upper - lower) / 2.0
+    active = np.nonzero(radius > 0.0)[0]
+    num_active = int(active.shape[0])
+
+    generators = np.zeros((lower.shape[0], num_active), dtype=np.float64)
+    generators[active, np.arange(num_active)] = radius[active]
+
+    return Star(
+        V=np.column_stack([center, generators]),
+        C=np.zeros((0, num_active), dtype=np.float64),
+        d=np.zeros((0,), dtype=np.float64),
+        pred_lb=-np.ones(num_active, dtype=np.float64),
+        pred_ub=np.ones(num_active, dtype=np.float64),
+        state_lb=lower.copy(),
+        state_ub=upper.copy(),
+    )
 
 
 def compile_temporal_bounds_to_input_spiking_star(bounds: TemporalBounds) -> SpikingStarSet:

@@ -77,6 +77,12 @@ def test_verify_exact_temporal_bounds_certifies_target_on_tiny_spec():
     assert result.branch_count == 1
     assert result.branch_certified == (True,)
     assert result.certified is True
+    assert result.trace.compile_input_ms >= 0.0
+    assert result.trace.propagation_ms >= 0.0
+    assert result.trace.certification_ms >= 0.0
+    assert result.trace.total_runtime_ms >= result.trace.compile_input_ms
+    assert [row["layer_name"] for row in result.trace.layer_trace] == ["scnn1", "if1", "fc"]
+    assert result.trace.layer_trace[1]["candidate_pattern_count"] == 1
 
 
 def test_verify_exact_temporal_bounds_rejects_tied_competitor_on_tiny_spec():

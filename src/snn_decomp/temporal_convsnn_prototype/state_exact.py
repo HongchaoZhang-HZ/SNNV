@@ -7,10 +7,24 @@ from .spiking_star import SpikingStarSet
 
 
 @dataclass(frozen=True)
+class ExactLayerExecutionStats:
+    input_branch_count: int
+    output_branch_count: int
+    runtime_ms: float
+    candidate_pattern_count: int | None = None
+    surviving_pattern_count: int | None = None
+    enumeration_ms: float | None = None
+    refinement_ms: float | None = None
+    lp_node_count: int | None = None
+    pruned_node_count: int | None = None
+
+
+@dataclass(frozen=True)
 class LayerSpikingStarSet:
     layer_name: str
     layer_kind: str
     spiking_star_set: SpikingStarSet
+    execution_stats: ExactLayerExecutionStats | None = None
 
 
 @dataclass(frozen=True)
@@ -25,6 +39,7 @@ class ExactSpikingStarState:
         layer_name: str,
         layer_kind: str,
         spiking_star_set: SpikingStarSet,
+        execution_stats: ExactLayerExecutionStats | None = None,
     ) -> "ExactSpikingStarState":
         return ExactSpikingStarState(
             spec=self.spec,
@@ -35,6 +50,7 @@ class ExactSpikingStarState:
                     layer_name=layer_name,
                     layer_kind=layer_kind,
                     spiking_star_set=spiking_star_set,
+                    execution_stats=execution_stats,
                 ),
             ),
         )

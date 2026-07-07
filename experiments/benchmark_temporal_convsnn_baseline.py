@@ -16,7 +16,9 @@ from snn_decomp.temporal_convsnn_prototype import (
     benchmark_image,
     extract_temporal_convsnn_spec,
     select_correctly_classified_indices,
+    summarize_exact_profiling_rows,
     summarize_benchmark_rows,
+    summarize_property_bab_rows,
 )
 
 
@@ -58,7 +60,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--modes",
         nargs="+",
-        choices=["interval", "case_split"],
+        choices=[
+            "interval",
+            "case_split",
+            "exact_spiking_star",
+            "property_bab",
+            "property_bab_exact",
+        ],
         default=["interval", "case_split"],
         help="Verification modes to run.",
     )
@@ -105,7 +113,7 @@ def save_results(rows: list[dict], output_dir: Path) -> tuple[Path, Path]:
     csv_path = output_dir / "benchmark_results.csv"
     json_path = output_dir / "benchmark_results.json"
 
-    fieldnames = [
+    preferred_fieldnames = [
         "sample_index",
         "true_label",
         "target_class",
@@ -114,16 +122,44 @@ def save_results(rows: list[dict], output_dir: Path) -> tuple[Path, Path]:
         "k",
         "certified",
         "runtime_ms",
+        "compile_input_ms",
+        "propagation_ms",
+        "certification_ms",
         "branch_count",
+        "peak_branch_count",
+        "max_if_candidate_pattern_count",
+        "max_if_surviving_pattern_count",
         "feasible_case_count",
         "multi_choice_pixels",
         "budget_exceeded",
+        "property_status",
+        "property_total_event_count",
+        "property_pruned_event_count",
+        "property_undecided_event_count",
+        "property_lp_queries",
+        "property_hidden_pattern_enumerations",
+        "property_exact_fallback_used",
+        "property_exact_fallback_branch_count",
+        "property_exact_fallback_checked_event_count",
+        "property_undecided_events",
+        "layer_trace",
     ]
+    discovered_fieldnames = {
+        key
+        for row in rows
+        for key in row.keys()
+    }
+    fieldnames = [name for name in preferred_fieldnames if name in discovered_fieldnames]
+    fieldnames.extend(sorted(discovered_fieldnames - set(fieldnames)))
     with csv_path.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         for row in rows:
-            writer.writerow(row)
+            encoded_row = {
+                key: (json.dumps(value) if isinstance(value, (list, dict)) else value)
+                for key, value in row.items()
+            }
+            writer.writerow(encoded_row)
 
     json_path.write_text(json.dumps(rows, indent=2))
     return csv_path, json_path
@@ -198,12 +234,53 @@ def main() -> None:
         "max_cases": args.max_cases,
         "summary": summary,
     }
+    if "exact_spiking_star" in args.modes:
+        summary_payload["exact_profile_summary"] = summarize_exact_profiling_rows(rows)
+    if "property_bab" in args.modes or "property_bab_exact" in args.modes:
+        summary_payload["property_bab_profile_summary"] = summarize_property_bab_rows(rows)
     summary_path.write_text(json.dumps(summary_payload, indent=2))
 
     print(f"Saved selected samples: {selected_path}")
     print(f"Saved detailed results: {csv_path}")
     print(f"Saved detailed JSON: {json_path}")
     print(f"Saved summary: {summary_path}")
+    if "exact_profile_summary" in summary_payload:
+        exact = summary_payload["exact_profile_summary"]
+        hottest_if = exact["hottest_if_layer"]
+        print("\nExact profiling:")
+        print(
+            f"  avg compile={exact['avg_compile_input_ms']:.2f}ms "
+            f"propagation={exact['avg_propagation_ms']:.2f}ms "
+            f"certification={exact['avg_certification_ms']:.2f}ms"
+        )
+        print(
+            f"  worst runtime sample={exact['worst_sample_by_runtime']['sample_index']} "
+            f"runtime_ms={exact['worst_sample_by_runtime']['runtime_ms']:.2f} "
+            f"peak_branches={exact['worst_sample_by_runtime']['peak_branch_count']}"
+        )
+        if hottest_if is not None:
+            print(
+                f"  hottest IF layer={hottest_if['layer_name']} "
+                f"max_candidates={hottest_if['max_candidate_pattern_count']} "
+                f"max_survivors={hottest_if['max_surviving_pattern_count']}"
+            )
+    if "property_bab_profile_summary" in summary_payload:
+        prop = summary_payload["property_bab_profile_summary"]
+        print("\nProperty-directed BaB profiling:")
+        print(
+            f"  avg runtime={prop['avg_runtime_ms']:.2f}ms "
+            f"avg events={prop['avg_total_event_count']:.1f} "
+            f"avg pruned={prop['avg_pruned_event_count']:.1f} "
+            f"avg undecided={prop['avg_undecided_event_count']:.1f}"
+        )
+        print(
+            f"  total LP queries={prop['total_lp_queries']} "
+            f"hidden pattern enumerations={prop['total_hidden_pattern_enumerations']}"
+        )
+        print(
+            f"  exact fallback used={prop['exact_fallback_used_count']} "
+            f"max fallback branches={prop['max_exact_fallback_branch_count']}"
+        )
     print("\nSummary:")
     for row in summary:
         print(
