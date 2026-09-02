@@ -1,0 +1,88 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "exp-pilot-manifest",
+      "digest": "sha256:15c5cf98df77eed7defdcf8f0a6d5a4bbac67cbe454af0d29029f31e7cd88cf4",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/validation.json",
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json"
+      ],
+      "kind": "snnv.experiment-manifest.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/artifact-manifest.sha256",
+      "owner": "codex",
+      "producer_revision": "git:a3dad49d9501dbc3e23be8191c27d8d33c8dda4e",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/artifact-manifest.sha256",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "exp-pilot-paired-analysis",
+      "digest": "sha256:6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/validation.json",
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/run-summary.json"
+      ],
+      "kind": "snnv.paired-analysis.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+      "owner": "codex",
+      "producer_revision": "git:a3dad49d9501dbc3e23be8191c27d8d33c8dda4e",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "exp-pilot-independent-verdict",
+      "digest": "sha256:3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/artifact-manifest.sha256",
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/validation.json"
+      ],
+      "kind": "snnv.independent-verdict.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+      "owner": "independent-verifier",
+      "producer_revision": "git:a3dad49d9501dbc3e23be8191c27d8d33c8dda4e",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "exp-pilot-claude-verification-matrix",
+      "digest": "sha256:875d5187e3941317a37f673d6cc68f579cb9cdad3eed9729a66af2c26c6f6ff7",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json"
+      ],
+      "kind": "snnv.claude-verification-matrix.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001-claude-opus-artifacts/verification-matrix.json",
+      "owner": "claude-opus",
+      "producer_revision": "git:ec8e9330adf88a60695d50a8deb773f4b875b0bc",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001-claude-opus-artifacts/verification-matrix.json",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "exp-pilot-claude-artifact-index",
+      "digest": "sha256:3e45e57f2c172cc4c533a4dc7e8c896dacd7058c24718c4479bb34e71b72f095",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001-claude-opus-artifacts/verification-matrix.json"
+      ],
+      "kind": "snnv.claude-artifact-index.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001-claude-opus-artifacts/artifact-index.md",
+      "owner": "claude-opus",
+      "producer_revision": "git:ec8e9330adf88a60695d50a8deb773f4b875b0bc",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001-claude-opus-artifacts/artifact-index.md",
+      "schema_version": "de.engineering.artifact.v1"
+    }
+  ],
+  "manager_sequence": 11,
+  "operation_id": "SNNV-EXP-PILOT-001-20260902",
+  "profile_id": "snnv-experiment-campaign",
+  "profile_kind": "engineering-development",
+  "profile_version": "1.0.0",
+  "project_id": "PRJ-SNNV",
+  "receipt_hash": "sha256:8039f02e1b234c52170553f35e85a86f5c563ffae6918d7cf2bf09a83eb0a739",
+  "registered_by": "codex",
+  "registration_id": "SNNV-EXP-PILOT-001-20260902",
+  "repository_ref": "repo:SNNV",
+  "request_hash": "sha256:67f2a8e1929764d4fcc2952a0c58c65a679a4bb0d1b88e9e99550e81587fcb52",
+  "revision_ref": "git:ec8e9330adf88a60695d50a8deb773f4b875b0bc",
+  "schema_version": "de.engineering.artifact-registration.receipt.v1",
+  "workflow_id": "computational-experiment",
+  "workflow_version": "1.0.0",
+  "worktree_ref": "worktree:research/snnv-derivation-engine"
+}

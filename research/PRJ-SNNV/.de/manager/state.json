@@ -71,10 +71,17 @@
       "kind": "engineering_artifact_register",
       "operation_id": "SNNV-QTZ-TREATMENT-20260902",
       "request_hash": "sha256:722671ea5945cc872cdf3cfc2aed0e71de1a7be9cf89b893d9966512eeaaec30"
+    },
+    {
+      "artifact": ".de/engineering/registrations/SNNV-EXP-PILOT-001-20260902.json",
+      "artifact_hash": "sha256:8039f02e1b234c52170553f35e85a86f5c563ffae6918d7cf2bf09a83eb0a739",
+      "kind": "engineering_artifact_register",
+      "operation_id": "SNNV-EXP-PILOT-001-20260902",
+      "request_hash": "sha256:67f2a8e1929764d4fcc2952a0c58c65a679a4bb0d1b88e9e99550e81587fcb52"
     }
   ],
   "project_id": "PRJ-SNNV",
   "schema_version": "de.manager.state.v2",
-  "sequence": 10,
-  "state_hash": "sha256:7d4e6dbd996b0134b0e1d011bb16e58c576373b36bef8f6b13ee99de5cb0d884"
+  "sequence": 11,
+  "state_hash": "sha256:8b92eb8ca1c39d1861cb11ee4f52c3ba3127bc6b455ee9c99f1dfbb1eaafd7a3"
 }
