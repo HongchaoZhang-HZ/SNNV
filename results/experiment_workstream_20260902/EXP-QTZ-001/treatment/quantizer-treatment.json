@@ -1,0 +1,70 @@
+{
+  "schema_version": "snnv.quantizer-treatment.v1",
+  "purpose": "Validate the repaired production-float32 latency-cell enumeration; this is not a paper result.",
+  "generated_at_utc": "2026-09-02T17:33:30Z",
+  "git_head": "60a159230fa525b941f80674f80f1196aba5e616",
+  "control_manifest_sha256": "2e412c8ef4624cd3b24292fbb1f5f129a4865403810453c88ccc4fa50d269dd0",
+  "cases": [
+    {
+      "case": "boundary-0.75",
+      "lb": 0.75,
+      "ub": 0.75,
+      "num_steps": 3,
+      "control_legacy_latencies": [0, 1],
+      "treatment_production_latencies": [1],
+      "production_witnesses": {
+        "1": {"float32_value": 0.75, "real_precast_value": 0.75}
+      }
+    },
+    {
+      "case": "boundary-0.25",
+      "lb": 0.25,
+      "ub": 0.25,
+      "num_steps": 3,
+      "control_legacy_latencies": [1, 2],
+      "treatment_production_latencies": [2],
+      "production_witnesses": {
+        "2": {"float32_value": 0.25, "real_precast_value": 0.25}
+      }
+    },
+    {
+      "case": "float32-endpoint-68-over-255",
+      "lb": 0.1666666805744171,
+      "ub": 0.3666666805744171,
+      "num_steps": 10,
+      "control_legacy_latencies": [6, 7],
+      "treatment_production_latencies": [6, 7, 8],
+      "production_witnesses": {
+        "6": {"float32_value": 0.27777785062789917, "real_precast_value": 0.27777785062789917},
+        "7": {"float32_value": 0.16666671633720398, "real_precast_value": 0.16666671633720398},
+        "8": {"float32_value": 0.1666666865348816, "real_precast_value": 0.1666666805744171}
+      }
+    },
+    {
+      "case": "float32-skipped-code",
+      "lb": 0.5,
+      "ub": 0.5000000596046448,
+      "num_steps": 33554432,
+      "endpoint_integer_range": [16777214, 16777215, 16777216],
+      "treatment_production_latencies": [16777214, 16777216],
+      "excluded_without_witness": [16777215],
+      "production_witnesses": {
+        "16777214": {"float32_value": 0.5000000596046448, "real_precast_value": 0.5000000596046448},
+        "16777216": {"float32_value": 0.5, "real_precast_value": 0.5}
+      }
+    }
+  ],
+  "status_preserving_regression": {
+    "fixture": "tests/test_paper_verifier_regression.py::test_paper_verifier_depth0_certified",
+    "pixel_0_legacy_latencies": [0, 1],
+    "pixel_0_production_latencies": [1, 2],
+    "legacy_gap": 0.20731232540266512,
+    "production_gap": 0.22285887522549636,
+    "legacy_status": "C",
+    "production_status": "C",
+    "depth_reached": 0,
+    "n_cases": 1
+  },
+  "scientific_outcome": "not_applicable",
+  "conclusion": "The repaired helper returns exactly the production-float32 cells with concrete witnesses for the frozen control and adversarial cases. Reviewer-scale experiment labels were not replayed in this treatment."
+}

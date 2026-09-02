@@ -1,0 +1,50 @@
+{
+  "schema_version": "snnv.quantizer-validation.v1",
+  "generated_at_utc": "2026-09-02T17:33:30Z",
+  "git_head": "60a159230fa525b941f80674f80f1196aba5e616",
+  "source_hashes": {
+    "experiments/ftf_mlp_benchmark.py": "9bf8543975306daba84c65374c776074ed8ee79d89fe1c1a9c9470d9a6fd049c",
+    "tests/test_run_cifar10_eps_sweep.py": "bdaaab7dade6210a77ae4556ce457ebe3cee0bedbf47e8d394f8740a84abe810",
+    "tests/test_paper_verifier_regression.py": "ae8e4971c70fbc81d852b8aea46f831f1266d00970c4c35d13690649729e37a8"
+  },
+  "checks": [
+    {
+      "name": "targeted_quantizer_and_consumers",
+      "command": "python3 -m pytest -q tests/test_run_cifar10_eps_sweep.py tests/test_paper_verifier_regression.py tests/test_paper_verifier_nlayer.py tests/test_nir_paper_verifier.py tests/test_export_baseline_instances.py tests/test_smt_baselines.py",
+      "exit_code": 0,
+      "result": "57 passed, 2 skipped"
+    },
+    {
+      "name": "available_non_slow_suite",
+      "command": "python3 -m pytest -q --ignore=tests/test_train_cifar10_f2f_stronger.py -m 'not slow'",
+      "exit_code": 0,
+      "result": "365 passed, 6 skipped, 1 deselected, 2 xfailed"
+    },
+    {
+      "name": "unfiltered_suite",
+      "command": "python3 -m pytest -q",
+      "exit_code": 2,
+      "result": "collection blocked: ModuleNotFoundError: No module named 'torchvision' from tests/test_train_cifar10_f2f_stronger.py"
+    },
+    {
+      "name": "diff_check",
+      "command": "git diff --check HEAD^ HEAD",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "frozen_control_manifest",
+      "command": "cd results/experiment_workstream_20260902/EXP-QTZ-001/control && shasum -a 256 -c artifact-manifest.sha256",
+      "exit_code": 0,
+      "result": "11 of 11 entries OK"
+    }
+  ],
+  "archived_structural_replay": [
+    {"packet": "E2", "verdict": "PASS", "experiment_count": 30, "ledger_sha256": "f25d2c730ed68b349b7313dd1888f6c50f3fb79eebdfbb8112a6181bd30e26a5"},
+    {"packet": "E2-depth20-followup", "verdict": "PASS", "experiment_count": 4, "ledger_sha256": "a9017545b6c6505876aa3bcdc233e1a5e50938ebab0ed1ec305d89c130982a52"},
+    {"packet": "E3-final", "verdict": "PASS", "experiment_count": 12, "ledger_sha256": "60362dcbb8017a8493c559a356cb6ec1a3e4e3191b58523fa702d50a9cb03a4e"},
+    {"packet": "Fashion-Table1-SMT", "verdict": "PASS", "record_count": 3, "ledger_sha256": "9da77c84dacfe18ac049702f3b562d0f3217ec10a449eb41ec611b7aebf8aabc", "note": "append-only JSONL; its 31-entry artifact manifest passed"}
+  ],
+  "archived_scientific_status": "provisional_pre_fix",
+  "paper_modified": false
+}

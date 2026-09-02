@@ -1,0 +1,19 @@
+{
+  "schema_version": "snnv.independent-verifier.v1",
+  "verified_git_head": "60a159230fa525b941f80674f80f1196aba5e616",
+  "branch": "research/snnv-derivation-engine",
+  "code_verdict": "PASS",
+  "identity_checks": {
+    "named_checkout_clean": true,
+    "git_diff_check": "PASS",
+    "bounded_suite": "57 passed, 2 skipped",
+    "differential_oracle_intervals": 800,
+    "differential_oracle_mismatches": 0,
+    "adversarial_step_counts": [16777216, 33554432, 67108864],
+    "depth0_drift": "explained_deterministic_status_preserving"
+  },
+  "campaign_evidence_verdict": "BLOCKED",
+  "reason": "Existing E2, E3, and Fashion artifacts are structurally valid but predate the production-float32 repair. They do not establish corrected reviewer-facing conclusions.",
+  "minimum_remaining_blocker": "Run an immutable post-fix canonical method replay with explicit C/NR/U/timeout/error outcomes and paired-method readback.",
+  "full_suite_environment_blocker": "The optional torchvision dependency is absent from the current worktree environment."
+}
