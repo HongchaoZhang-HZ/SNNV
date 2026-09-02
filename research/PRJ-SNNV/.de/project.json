@@ -239,12 +239,7 @@
       "status": "not-started",
       "path": null
     },
-    "hypotheses": [
-      {
-        "hypothesis_id": "HY-001",
-        "path": "Hypotheses/HY-001/HY-001.md"
-      }
-    ],
+    "hypotheses": [],
     "theorem_derivations": [],
     "theorem_cases": [],
     "validations": []
