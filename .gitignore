@@ -219,5 +219,6 @@ experiments/outputs/
 !research/PRJ-SNNV/.de/manager/dispatch/*.json
 !research/PRJ-SNNV/Sources/*.json
 research/PRJ-SNNV/.de/**/*.lock
+research/PRJ-SNNV/Hypotheses/*/Runtime/
 results/**/*.pid
 results/**/*.lock

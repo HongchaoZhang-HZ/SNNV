@@ -1,0 +1,31 @@
+{
+  "dispatch_id": "snnv-paper-wrapup",
+  "host": "codex",
+  "objective": "Close the current paper by aligning claims with corrected evidence and applying only author-approved exact-text manuscript edits; do not propose a new Hypothesis.",
+  "operation_id": "snnv-paper-wrapup-20260902",
+  "packet_hash": "sha256:8b9af4dd3d4643c9899ac22fd73ca2a436745bf2e180835d3089cdadf08180cf",
+  "parameters": {
+    "mode": "exact-text-approval",
+    "workstream": "paper-wrapup"
+  },
+  "project_id": "PRJ-SNNV",
+  "references": [
+    {
+      "path": "Research Plan.md",
+      "sha256": "sha256:e494c93884a4fef689c72ec2c598fb445e840ea98f863952cc5078fab3cd96da",
+      "size": 10811
+    },
+    {
+      "path": "Sources/SRC-001-samplepaper.tex",
+      "sha256": "sha256:75b874fe38c189dc84ff6222c0b727b1bf019058274d65c28b757ed6a3a20c60",
+      "size": 4501
+    },
+    {
+      "path": "Sources/SRC-012-Experiments.tex",
+      "sha256": "sha256:b5eb01c35404e7046165609062af13dc75c00448a626acb7babb585ddc0c1c9d",
+      "size": 14066
+    }
+  ],
+  "schema_version": "de.manager.dispatch.v1",
+  "target_module": "project-workspace"
+}

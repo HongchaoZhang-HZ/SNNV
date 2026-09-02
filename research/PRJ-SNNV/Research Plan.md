@@ -1,6 +1,9 @@
 # SNNV Research Plan
 
-Status: proposed; no manuscript claims or human-owned Hypotheses changed.
+Status: execution plan.
+
+Focus: comprehensive experiment evidence and manuscript wrap-up. Do not create
+or manage new `HY-*` or `AV-*` work units.
 
 ## Verdict
 
@@ -202,19 +205,44 @@ set.
 % source: Sources/SRC-013-conclusion.tex:4
 % source: Sources/SRC-019-paper-clarity-audit-20260902.md:12
 
-## Candidate Derivation Engine work units
+## Two-track execution
 
-These are candidates for human approval; they have not been created.
+### Track A — experiments
 
-- `HY-001`: the canonical production-float32 quantizer and the verifier's
-  bounded latency-cell construction are extensionally equal under the frozen
-  first-fire semantics.
-- `HY-002`: on a frozen hard-case query set and fixed budget, adaptive splitting
-  preserves verdict agreement on jointly resolved cases and changes resolved
-  coverage relative to exhaustive DCS.
-- `AV-001`: validate `HY-002` only after `HY-001` is checked and the paired
-  protocol, simulator profile, checkpoint, and query manifest are frozen.
+1. Save the current quantizer behavior as the control, including boundary,
+   silence, tie, endpoint, and witness-replay cases.
+2. Replace duplicated latency-choice logic with one production-float32
+   implementation. Change no solver, split heuristic, model, checkpoint, or
+   query selection in the same packet.
+3. Replay the existing Table 1 and SMT/DCS queries. Record every label change
+   and retain the old artifacts.
+4. Replay E1. Use the observed transition set to decide whether E2–E4 require
+   full reruns.
+5. Establish the clean-clone artifact gate before launching the expanded paired
+   baseline packet.
+6. Run the paired baseline and hard-case frontier only after the manifest,
+   resource cap, and checkpoint distribution are fixed.
 
-The next human decision is whether to approve `HY-001` as the first formal work
-unit and to choose the checkpoint distribution mechanism for the clean-clone
-gate.
+### Track B — paper wrap-up
+
+1. Build a claim ledger from the corrected replay. Mark each sentence as
+   theory-supported, artifact-supported, provisional, contradicted, or remove.
+2. Align first-fire state, reset, quantizer, AMO, and singleton-pinning text with
+   the implementation and derivation.
+3. Split matched-query baseline results from dataset summaries; make timeout and
+   unknown semantics explicit.
+4. Reorder the experiment section around outcome validity, paired comparison,
+   scalability regimes, and limitations.
+5. Update tables and figures from the frozen manifest.
+6. Revise the abstract and conclusion last. Every prose batch requires the
+   author's approval of the exact current text and intended replacement before
+   editing.
+
+### Stop conditions
+
+- Do not start paid or long-running compute without explicit authorization.
+- Do not expand results while quantizer verdict disagreement remains
+  unexplained.
+- Do not strengthen manuscript claims from a test PASS, a plot, or a partial
+  campaign.
+- Do not modify manuscript prose outside an approved exact-text batch.

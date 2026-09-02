@@ -29,10 +29,24 @@
       "kind": "work_dispatch",
       "operation_id": "snnv-paper-clarity-20260902",
       "request_hash": "sha256:76fc7b85eb539d1e2957cc0d0a8830427b2515daba44b0e61571d199859c75ae"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-experiment-program.json",
+      "artifact_hash": "sha256:1ffcd315e7ee07fe505bb39abb574a82a49a9aeeabffaea492f31ba8d25f3188",
+      "kind": "work_dispatch",
+      "operation_id": "snnv-experiment-program-20260902",
+      "request_hash": "sha256:1fd6d09f53864dc24449105f6a032735b83a66bd6bc7a3c98a9e66f25ffb2b65"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-paper-wrapup.json",
+      "artifact_hash": "sha256:8b9af4dd3d4643c9899ac22fd73ca2a436745bf2e180835d3089cdadf08180cf",
+      "kind": "work_dispatch",
+      "operation_id": "snnv-paper-wrapup-20260902",
+      "request_hash": "sha256:54d659cd5c7b4221f0a332071988af7a5a8775abb764810c6201ec8da743649e"
     }
   ],
   "project_id": "PRJ-SNNV",
   "schema_version": "de.manager.state.v1",
-  "sequence": 4,
-  "state_hash": "sha256:c3682126accff021553f2ddffed1ec3bb99e9e48108094988aa0519194d2f327"
+  "sequence": 6,
+  "state_hash": "sha256:a56d7446aa4ab683d736026e39fc8d8bd7ca7ed3fcb6f00d77afcd8aba5638a0"
 }
