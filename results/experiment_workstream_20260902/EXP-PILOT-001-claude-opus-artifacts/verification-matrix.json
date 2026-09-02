@@ -1,0 +1,384 @@
+{
+  "schema_version": "snnv.exp-pilot-reviewer-verification-matrix.v1",
+  "experiment_id": "EXP-PILOT-001",
+  "source_commit": "a3dad49d9501dbc3e23be8191c27d8d33c8dda4e",
+  "generated_by": "results/experiment_workstream_20260902/EXP-PILOT-001-claude-opus-artifacts",
+  "evidence_bundle": "results/experiment_workstream_20260902/EXP-PILOT-001",
+  "digest_algorithm": "sha256",
+  "status_vocabulary": [
+    "supported",
+    "partially_supported",
+    "unaddressed"
+  ],
+  "outcome_vocabulary": [
+    "C",
+    "NR",
+    "U",
+    "timeout",
+    "error"
+  ],
+  "notes": [
+    "Every digest is the SHA-256 of the file as committed at source_commit.",
+    "35 of 40 SMT rows are timeout. No scalability, dataset-wide SMT, or general runtime conclusion follows from this bundle.",
+    "C, NR, U, timeout, and error are held distinct; no timeout or error is reported as U."
+  ],
+  "claims": [
+    {
+      "claim_id": "S-1",
+      "status": "supported",
+      "statement": "Frozen same-instance scope: 10 clean-correct MNIST and 10 clean-correct Fashion-MNIST instances at k=5, epsilon=0.05, consumed identically by all five methods.",
+      "evidence_locator": "instances[*].{sample_id,image_idx,label,selected_indices,epsilon,k}; validation.json checks export_count / export_sample_ids / solver_count / solver_sample_ids",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/experiment-charter.md",
+          "sha256": "5eb229b82c8f672c974d04d1b83076f4cc3b6418ef9066480c265cfe6a91d3b5"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/mnist/mnist_ftf_mlp_k5_instances.json",
+          "sha256": "8ddf5b93cf1dd1567b689fd6ab38943706b959189605444937b5023336479c58"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/fashion/fashion-mnist_ftf_mlp_k5_instances.json",
+          "sha256": "629671e2e775f4298d25eb7f3c8d27967ece491a62224ef86221d9591eaf444a"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/validation.json",
+          "sha256": "d0d66337395e080dc5a4637dd3dd74bae4c94f2a81ba4757ad0c1eeec068f502"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-2",
+      "status": "supported",
+      "statement": "Hypothesis verdict is NOT_FALSIFIED_BOUNDED, bounded to the frozen packet.",
+      "evidence_locator": "hypothesis_verdict; claim_boundary; paired_disagreements",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-3",
+      "status": "supported",
+      "statement": "Independent verdict PASS; 50 validation checks, 0 failures.",
+      "evidence_locator": "verdict; hypothesis_verdict_supported; checks[] (len 50); failures []; status",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/validation.json",
+          "sha256": "d0d66337395e080dc5a4637dd3dd74bae4c94f2a81ba4757ad0c1eeec068f502"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-4",
+      "status": "supported",
+      "statement": "45 of 80 method-versus-DCS comparison cells jointly resolved; 45 agreements, 0 disagreements.",
+      "evidence_locator": "datasets.*.rows[*].comparisons.*.{paired_resolved,agreement}; evidence.resolved_method_dcs_agreements=45; evidence.resolved_method_dcs_disagreements=0",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-5",
+      "status": "supported",
+      "statement": "35 of 40 SMT rows timed out at the 600 s internal bound; 5 resolved, all C; no timeout or error coerced to U.",
+      "evidence_locator": "unresolved_method_rows (len 35, all outcome=timeout); datasets.*.method_summaries.{banerjee_smt,seong_smt}.counts; evidence.unresolved_smt_timeouts=35; analyze.py STATUS_MAP and RESOLVED={C,NR}",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/analyze.py",
+          "sha256": "8c5c7801fce2d93400770fadfcdc04e0f1783b6aeec51ba1bc46df81ef28fe65"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-6",
+      "status": "supported",
+      "statement": "100 corrected-interval checks (5 selected coordinates x 20 instances), 0 mismatches.",
+      "evidence_locator": "evidence.corrected_interval_checks=100; evidence.corrected_interval_mismatches=0",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-7",
+      "status": "supported",
+      "statement": "Attempt ledger: 8 attempts, 8 unique run_ids, all terminal and completed; per-attempt config and artifact hashes verified.",
+      "evidence_locator": "run_id/status/exit_code per line; checks ledger_has_eight_attempts, ledger_run_ids_unique, ledger_all_terminal, record_matches_ledger:*, config_hash:*, artifact_hash:*",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/attempts.jsonl",
+          "sha256": "87be8d770d0a1bd65db6212ffabb7733dbe1a2177c8da804fb66f0b2e6d743d3"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/validation.json",
+          "sha256": "d0d66337395e080dc5a4637dd3dd74bae4c94f2a81ba4757ad0c1eeec068f502"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-8",
+      "status": "supported",
+      "statement": "Budget within charter limits: 1.7999 wall-hours (limit 2.5), 6.3349 process-hours (limit 7.0), max concurrency 4.",
+      "evidence_locator": "budget_audit.*; charter 'Campaign stop limit' and concurrency clause",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/experiment-charter.md",
+          "sha256": "5eb229b82c8f672c974d04d1b83076f4cc3b6418ef9066480c265cfe6a91d3b5"
+        }
+      ]
+    },
+    {
+      "claim_id": "S-9",
+      "status": "supported",
+      "statement": "The manuscript was not modified by this experiment.",
+      "evidence_locator": "paper_modified=false",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        }
+      ]
+    },
+    {
+      "claim_id": "PS-1",
+      "status": "partially_supported",
+      "statement": "'Methods agree on C versus NR' is testable only for the three solver-backed methods; analyze.py maps full/adaptive certified=false to U with no NR branch.",
+      "evidence_locator": "analyze.py: methods['full'|'adaptive'] outcome = 'C' if certified else 'U'; datasets.*.method_summaries.{full,adaptive}.counts show NR=0, U=0",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/analyze.py",
+          "sha256": "8c5c7801fce2d93400770fadfcdc04e0f1783b6aeec51ba1bc46df81ef28fe65"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        }
+      ]
+    },
+    {
+      "claim_id": "PS-2",
+      "status": "partially_supported",
+      "statement": "Runtime ratios versus DCS: n=20 for full and adaptive; n=4 for banerjee_smt and n=1 for seong_smt, on a selected (not random) resolved subsample.",
+      "evidence_locator": "datasets.*.rows[*].comparisons.*.runtime_ratio_vs_dcs (null when not paired_resolved)",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        }
+      ]
+    },
+    {
+      "claim_id": "PS-3",
+      "status": "partially_supported",
+      "statement": "Manifest replay: 69 committed entries all replay byte-identical; the verdict records 68 of 68 audited. The excluded entry is not recorded in the bundle.",
+      "evidence_locator": "69 manifest lines incl. independent-verdict.json; evidence.audited_manifest_entries_replayed=68; evidence.audited_manifest_entries_total=68",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/artifact-manifest.sha256",
+          "sha256": "15c5cf98df77eed7defdcf8f0a6d5a4bbac67cbe454af0d29029f31e7cd88cf4"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/finalize_bundle.py",
+          "sha256": "2f0e414f91473c87fd9ac81fca70e6245ebb514f00090f68de8d87b09d13f42b"
+        }
+      ]
+    },
+    {
+      "claim_id": "PS-4",
+      "status": "partially_supported",
+      "statement": "Charter pre-registration is supported by local filesystem and ledger timestamps only, not an externally timestamped pre-run hash.",
+      "evidence_locator": "evidence.charter_sha256; limitations[2]; attempts started_at timestamps",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/experiment-charter.md",
+          "sha256": "5eb229b82c8f672c974d04d1b83076f4cc3b6418ef9066480c265cfe6a91d3b5"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/attempts.jsonl",
+          "sha256": "87be8d770d0a1bd65db6212ffabb7733dbe1a2177c8da804fb66f0b2e6d743d3"
+        }
+      ]
+    },
+    {
+      "claim_id": "PS-5",
+      "status": "partially_supported",
+      "statement": "Reproducible from a clean clone for integrity replay, analysis rebuild, and solver re-runs; the export stage is not, because the checkpoints are untracked.",
+      "evidence_locator": "export attempts read experiments/outputs/table1_fresh_models/*/ftf_mlp_checkpoint.pt; .gitignore:214 excludes experiments/outputs/; exported weights and instances are manifest-bound",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/attempts.jsonl",
+          "sha256": "87be8d770d0a1bd65db6212ffabb7733dbe1a2177c8da804fb66f0b2e6d743d3"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/mnist/mnist_ftf_mlp_weights.npz",
+          "sha256": "b967ce9622201a60642c8c5a096f7140eaf5346cc3e58a99827e89b8ec136f6b"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/fashion/fashion-mnist_ftf_mlp_weights.npz",
+          "sha256": "38ae02107a7b4ce2ed210fc4a117785cf101a6435a5b0c7080f7ad51876554ae"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "893f70370f5cdd8e268f23af116b488dc5eb7c8296dad2f3dd9c00c4427ba4d4"
+        }
+      ]
+    },
+    {
+      "claim_id": "PS-6",
+      "status": "partially_supported",
+      "statement": "The 'adapted encoding' qualifier is recorded in prose only, not as a machine-readable field in the analysis or solver summaries.",
+      "evidence_locator": "run_smt_baselines.py module docstring line 1; report Setup/prose paragraph; paired-analysis method keys carry no qualifier",
+      "sources": [
+        {
+          "path": "experiments/run_smt_baselines.py",
+          "sha256": "4b923d3e4aa840d857d547bc87a4fe978c7f48061107178ff62c09d950877228"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/mnist-banerjee/baseline_comparison_report.md",
+          "sha256": "e5580acac944178a0e4ae2e14e78225e5224b02fa60033b492ad631df709dfa6"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        }
+      ]
+    },
+    {
+      "claim_id": "UA-1",
+      "status": "unaddressed",
+      "statement": "Reviewer items 140A-140D: verbatim text is not committed at this commit, so per-item coverage cannot be determined.",
+      "evidence_locator": "objective field is the only occurrence of the identifiers in any blob reachable from any commit; item bodies absent",
+      "sources": [
+        {
+          "path": "research/PRJ-SNNV/.de/manager/dispatch/snnv-review-experiment-lead.json",
+          "sha256": "4204e481332faa77d3c7c26b026a366cdc22ab4f8f434ea4feeb0ce217c5b7f4"
+        }
+      ]
+    },
+    {
+      "claim_id": "UA-2",
+      "status": "unaddressed",
+      "statement": "Scalability: one network per dataset (784-64-10 MNIST, 784-128-10 Fashion-MNIST, T=10), one epsilon, one k, twenty instances.",
+      "evidence_locator": "Setup: Network / T / beta / threshold lines",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/mnist-banerjee/baseline_comparison_report.md",
+          "sha256": "e5580acac944178a0e4ae2e14e78225e5224b02fa60033b492ad631df709dfa6"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-banerjee/baseline_comparison_report.md",
+          "sha256": "33a46a160675c5f5bb0561d46a619ab4313f5fabdccb8720daf3f2c1b72c32d5"
+        }
+      ]
+    },
+    {
+      "claim_id": "UA-3",
+      "status": "unaddressed",
+      "statement": "Dataset-wide SMT performance: 35 of 40 SMT rows censored at 600 s; solved fractions are fixed-set, not population estimates.",
+      "evidence_locator": "summary[0].{resolved,resolved_pct,timeout} per shard; no interval reported",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/mnist-banerjee/smt_baseline_summary.json",
+          "sha256": "f443e812444131e5d32211bc8267c00edb1e23264dbb0ad6caee9191839c9643"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/mnist-seong/smt_baseline_summary.json",
+          "sha256": "e6c73bab286c4eefd39575325f6ac4ad96645bfa00119bc95018e46f1c939cb4"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-banerjee/smt_baseline_summary.json",
+          "sha256": "26969f7df2a67686c39bf37af9b9eae6c2bac57afe5e601a5da68ad99273f251"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-seong/smt_baseline_summary.json",
+          "sha256": "d976d332647544fcd8fe48a47dc6a112b11297bb77c5bde5c5a13d4b687736c7"
+        }
+      ]
+    },
+    {
+      "claim_id": "UA-4",
+      "status": "unaddressed",
+      "statement": "General runtime or speedup conclusion: no cactus curve, cap sweep, peak-memory or LP-solve comparison in this bundle.",
+      "evidence_locator": "limitations[1]: 'No scalability, dataset-wide SMT, or general runtime conclusion follows.'",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        }
+      ]
+    },
+    {
+      "claim_id": "UA-5",
+      "status": "unaddressed",
+      "statement": "Empirical NR, U, and error behaviour: zero occurrences across all 100 method-instance cells.",
+      "evidence_locator": "datasets.*.method_summaries.*.counts all show NR=0, U=0, error=0; limitations[0]",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+          "sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654"
+        },
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json",
+          "sha256": "3d27a634f390739ec33be5549ac1793b933cccaaf84a00bd8a50ce45837214fe"
+        }
+      ]
+    },
+    {
+      "claim_id": "UA-6",
+      "status": "unaddressed",
+      "statement": "Hard-case frontier, multi-layer scaling, CIFAR-10, and NIR external validity are outside this packet.",
+      "evidence_locator": "charter Treatment and Acceptance sections define the packet without these",
+      "sources": [
+        {
+          "path": "results/experiment_workstream_20260902/EXP-PILOT-001/experiment-charter.md",
+          "sha256": "5eb229b82c8f672c974d04d1b83076f4cc3b6418ef9066480c265cfe6a91d3b5"
+        }
+      ]
+    }
+  ],
+  "claim_counts": {
+    "supported": 9,
+    "partially_supported": 6,
+    "unaddressed": 6
+  }
+}
