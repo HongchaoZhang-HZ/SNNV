@@ -78,10 +78,17 @@
       "kind": "engineering_artifact_register",
       "operation_id": "SNNV-EXP-PILOT-001-20260902",
       "request_hash": "sha256:67f2a8e1929764d4fcc2952a0c58c65a679a4bb0d1b88e9e99550e81587fcb52"
+    },
+    {
+      "artifact": ".de/engineering/registrations/SNNV-EXP-PILOT-001-20260902-CORRECTION-1.json",
+      "artifact_hash": "sha256:207a8871bd38c1cdcb8cf569072cac0e9da2e18632a59e055e6e444fef8fceb2",
+      "kind": "engineering_artifact_register",
+      "operation_id": "SNNV-EXP-PILOT-001-20260902-CORRECTION-1",
+      "request_hash": "sha256:4bac53243f150bafd88a11f072c5a1deff0f63b88e4275ed12e8bb0baaf252cb"
     }
   ],
   "project_id": "PRJ-SNNV",
   "schema_version": "de.manager.state.v2",
-  "sequence": 11,
-  "state_hash": "sha256:8b92eb8ca1c39d1861cb11ee4f52c3ba3127bc6b455ee9c99f1dfbb1eaafd7a3"
+  "sequence": 12,
+  "state_hash": "sha256:1ac5a4de3d1fd7d0c87c14888cfca1e13a6f1739281f67a51a86ed8dd80c98a6"
 }

@@ -1,0 +1,34 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "exp-pilot-paired-analysis-corrected-evidence",
+      "digest": "sha256:6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/validation.json",
+        "evidence:results/experiment_workstream_20260902/EXP-PILOT-001/independent-verdict.json"
+      ],
+      "kind": "snnv.paired-analysis.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+      "owner": "codex",
+      "producer_revision": "git:a3dad49d9501dbc3e23be8191c27d8d33c8dda4e",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-PILOT-001/paired-analysis.json",
+      "schema_version": "de.engineering.artifact.v1"
+    }
+  ],
+  "manager_sequence": 12,
+  "operation_id": "SNNV-EXP-PILOT-001-20260902-CORRECTION-1",
+  "profile_id": "snnv-experiment-campaign",
+  "profile_kind": "engineering-development",
+  "profile_version": "1.0.0",
+  "project_id": "PRJ-SNNV",
+  "receipt_hash": "sha256:207a8871bd38c1cdcb8cf569072cac0e9da2e18632a59e055e6e444fef8fceb2",
+  "registered_by": "codex",
+  "registration_id": "SNNV-EXP-PILOT-001-20260902-CORRECTION-1",
+  "repository_ref": "repo:SNNV",
+  "request_hash": "sha256:4bac53243f150bafd88a11f072c5a1deff0f63b88e4275ed12e8bb0baaf252cb",
+  "revision_ref": "git:22a51de0ac0db4f98231dcb880d18bd27016e05c",
+  "schema_version": "de.engineering.artifact-registration.receipt.v1",
+  "workflow_id": "computational-experiment-correction",
+  "workflow_version": "1.0.0",
+  "worktree_ref": "worktree:research/snnv-derivation-engine"
+}
