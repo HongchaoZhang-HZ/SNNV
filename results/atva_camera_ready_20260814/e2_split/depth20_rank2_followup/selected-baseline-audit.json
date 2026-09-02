@@ -1,0 +1,60 @@
+{
+  "checks": {
+    "backend_match": true,
+    "checkpoint_hash_match": true,
+    "config_hash_match": true,
+    "depth6_prefix_match": false,
+    "epsilon_match": true,
+    "highs_threads_match": true,
+    "k_match": true,
+    "label_match": true,
+    "pixels_match": true,
+    "sample_match": true,
+    "sampling_match": true,
+    "script_hash_match": true,
+    "status_is_retained_timeout": true,
+    "strategy_match": true,
+    "workers_match": true
+  },
+  "complete_depths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "last_complete_level": {
+    "certified_nodes": 0,
+    "depth": 11,
+    "lp_runtime_s": 355.6098730089143,
+    "min_gap": -3.227256639396457,
+    "n_lp_constraints": 6111418,
+    "n_lp_variables": 5239296,
+    "next_frontier": 13824,
+    "runtime_s": 177.95286495331675,
+    "solved": 6912,
+    "unknown_nodes": 6912
+  },
+  "log_sha256": "4cc6ef177ce19381b8c08c8ae16418119143cd13aab5a7f661f0bc319174875a",
+  "result_sha256": "cde31a090eed27214be81cb2c8c907e91145311c4f3fd3405b35c9a1be789650",
+  "robust": null,
+  "status": {
+    "attempt_id": "e2-depth20-rank2-selected-attempt1",
+    "budget_seconds": 660,
+    "elapsed_seconds": 660.038283,
+    "ended_at_utc": "2026-08-14T07:04:26.515813953Z",
+    "exit_code": 124,
+    "rank": 2,
+    "started_at_utc": "2026-08-14T06:53:26.474195745Z",
+    "status": "timeout",
+    "strategy": "selected"
+  },
+  "verdict": "FAIL"
+}

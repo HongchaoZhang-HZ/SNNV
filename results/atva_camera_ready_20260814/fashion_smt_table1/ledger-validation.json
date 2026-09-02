@@ -1,0 +1,29 @@
+{
+  "verdict": "PASS",
+  "errors": [],
+  "format": "append-only JSON Lines",
+  "record_count": 3,
+  "run_ids": [
+    "fashion_table1_export_attempt01",
+    "fashion_table1_banerjee_attempt01",
+    "fashion_table1_seong_attempt01"
+  ],
+  "statuses": ["completed", "completed", "completed"],
+  "exit_codes": [0, 0, 0],
+  "ledger_sha256": "9da77c84dacfe18ac049702f3b562d0f3217ec10a449eb41ec611b7aebf8aabc",
+  "artifact_sha256": [
+    "797ad8a344a017f47650c561ad08c6162a5ca9ab30b0869d6897dbb582aae157",
+    "d8c8a053683c5301dea2ec845a83e5bb1fd0d1a0338b91fe5fc97dfd3bb4e4a8",
+    "8b20ada732c42f7fefe2602460e67f1b44e539e647ebfd1fc3a4b6009b6f302b"
+  ],
+  "checks": {
+    "unique_run_ids": true,
+    "all_terminal": true,
+    "all_runner_exit_zero": true,
+    "all_declared_artifacts_exist": true,
+    "all_declared_artifact_hashes_match": true,
+    "all_stdout_hashes_match": true,
+    "all_stderr_hashes_match": true
+  },
+  "note": "Runner completion means the method emitted its declared artifact. Scientific outcome is read from each method row; Seong completed with a retained internal solver timeout."
+}

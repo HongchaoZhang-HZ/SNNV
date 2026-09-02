@@ -1,0 +1,6 @@
+{
+  "command": ".venv/bin/python results/atva_camera_ready_20260814/g0_env/experiment-ledger.py validate --ledger results/atva_camera_ready_20260814/e3_frontier/experiment-ledger.json --root results/atva_camera_ready_20260814",
+  "exit_code": 1,
+  "stderr": "",
+  "stdout": "{\n  \"errors\": [\n    \"ledger has no successful baseline\"\n  ],\n  \"experiment_count\": 1,\n  \"ledger_sha256\": \"aadbd71db0feb29f16a95d9b090aa5c1a49619822a2f36a78a858235080fd170\",\n  \"verdict\": \"FAIL\"\n}\n"
+}

@@ -1,0 +1,141 @@
+{
+  "captured_at_utc": "2026-08-14T07:06:17.417556+00:00",
+  "comparison_scope": {
+    "excluded_nondeterministic_descriptive_fields": [
+      "runtime_s",
+      "lp_runtime_s"
+    ],
+    "required_equal_fields": [
+      "depth",
+      "solved",
+      "certified_nodes",
+      "unknown_nodes",
+      "next_frontier",
+      "min_gap",
+      "n_lp_variables",
+      "n_lp_constraints"
+    ]
+  },
+  "prefix_depths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "retained_prior_audit_status": "FAIL due to an over-strict full-object comparison that included descriptive timing fields",
+  "schema_version": 1,
+  "scientific_prefix_checks": {
+    "depth0.certified_nodes": true,
+    "depth0.depth": true,
+    "depth0.min_gap": true,
+    "depth0.n_lp_constraints": true,
+    "depth0.n_lp_variables": true,
+    "depth0.next_frontier": true,
+    "depth0.solved": true,
+    "depth0.unknown_nodes": true,
+    "depth1.certified_nodes": true,
+    "depth1.depth": true,
+    "depth1.min_gap": true,
+    "depth1.n_lp_constraints": true,
+    "depth1.n_lp_variables": true,
+    "depth1.next_frontier": true,
+    "depth1.solved": true,
+    "depth1.unknown_nodes": true,
+    "depth2.certified_nodes": true,
+    "depth2.depth": true,
+    "depth2.min_gap": true,
+    "depth2.n_lp_constraints": true,
+    "depth2.n_lp_variables": true,
+    "depth2.next_frontier": true,
+    "depth2.solved": true,
+    "depth2.unknown_nodes": true,
+    "depth3.certified_nodes": true,
+    "depth3.depth": true,
+    "depth3.min_gap": true,
+    "depth3.n_lp_constraints": true,
+    "depth3.n_lp_variables": true,
+    "depth3.next_frontier": true,
+    "depth3.solved": true,
+    "depth3.unknown_nodes": true,
+    "depth4.certified_nodes": true,
+    "depth4.depth": true,
+    "depth4.min_gap": true,
+    "depth4.n_lp_constraints": true,
+    "depth4.n_lp_variables": true,
+    "depth4.next_frontier": true,
+    "depth4.solved": true,
+    "depth4.unknown_nodes": true,
+    "depth5.certified_nodes": true,
+    "depth5.depth": true,
+    "depth5.min_gap": true,
+    "depth5.n_lp_constraints": true,
+    "depth5.n_lp_variables": true,
+    "depth5.next_frontier": true,
+    "depth5.solved": true,
+    "depth5.unknown_nodes": true,
+    "depth6.certified_nodes": true,
+    "depth6.depth": true,
+    "depth6.min_gap": true,
+    "depth6.n_lp_constraints": true,
+    "depth6.n_lp_variables": true,
+    "depth6.next_frontier": true,
+    "depth6.solved": true,
+    "depth6.unknown_nodes": true
+  },
+  "supersedes_for_gate_decision": "selected-baseline-audit.json",
+  "timing_differences_retained": [
+    {
+      "depth": 0,
+      "lp_runtime_s_new": 0.12015103735029697,
+      "lp_runtime_s_old": 0.11802603770047426,
+      "runtime_s_new": 0.15047191828489304,
+      "runtime_s_old": 0.14550187718123198
+    },
+    {
+      "depth": 1,
+      "lp_runtime_s_new": 0.3396792085841298,
+      "lp_runtime_s_old": 0.3476888472214341,
+      "runtime_s_new": 0.25398120004683733,
+      "runtime_s_old": 0.25623375177383423
+    },
+    {
+      "depth": 2,
+      "lp_runtime_s_new": 1.0005341684445739,
+      "lp_runtime_s_old": 1.0535448295995593,
+      "runtime_s_new": 0.5866950144991279,
+      "runtime_s_old": 0.6090148538351059
+    },
+    {
+      "depth": 3,
+      "lp_runtime_s_new": 2.885107954032719,
+      "lp_runtime_s_old": 3.076330590993166,
+      "runtime_s_new": 1.5244263596832752,
+      "runtime_s_old": 1.622547377832234
+    },
+    {
+      "depth": 4,
+      "lp_runtime_s_new": 5.691249894909561,
+      "lp_runtime_s_old": 6.02266735676676,
+      "runtime_s_new": 2.886526963673532,
+      "runtime_s_old": 3.087924538180232
+    },
+    {
+      "depth": 5,
+      "lp_runtime_s_new": 10.797728266566992,
+      "lp_runtime_s_old": 11.247087384574115,
+      "runtime_s_new": 5.466885546222329,
+      "runtime_s_old": 5.7083797277882695
+    },
+    {
+      "depth": 6,
+      "lp_runtime_s_new": 19.40384683199227,
+      "lp_runtime_s_old": 19.373369383625686,
+      "runtime_s_new": 9.81719567347318,
+      "runtime_s_old": 9.7988361697644
+    }
+  ],
+  "verdict": "PASS"
+}

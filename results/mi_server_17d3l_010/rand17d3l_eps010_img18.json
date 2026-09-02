@@ -1,0 +1,2656 @@
+{
+  "meta": {
+    "dataset": "MNIST",
+    "model_path": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+    "image_idxs": [
+      18
+    ],
+    "pixel_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "num_steps": 10,
+    "beta": 0.9,
+    "threshold": 1.0,
+    "timeout_s": 300.0,
+    "adaptive_timeout_s": 20.0,
+    "adaptive_max_depth": 20,
+    "workers": 4,
+    "lp_backend": "highspy",
+    "seed": 0,
+    "seed_note": "Pixel selection is deterministic (brightest non-background lights; background darks by highest first-layer influence, ties by pixel index) and uses no RNG. seed=0 covers the simulator cross-check RNG and the torch/np seed of the original checkpoint training run.",
+    "note": "full_depth/dcs conclusions are UNKNOWN on timeout: partial enumeration is not a certificate. 19D+1L-orig reuses the recorded original pixel set (darks chosen by LOWEST first-layer influence); the selector rows use darks with HIGHEST first-layer influence per the rebuttal spec."
+  },
+  "records": [
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 0,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        42,
+        47,
+        55,
+        78,
+        101,
+        116,
+        167,
+        169,
+        223,
+        279,
+        292,
+        306,
+        454,
+        519,
+        593,
+        648,
+        657,
+        321,
+        602,
+        611
+      ],
+      "pixel_metadata": [
+        {
+          "index": 42,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 47,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 55,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 78,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 101,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 116,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 167,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 169,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 223,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 279,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 292,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 306,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 454,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 519,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 593,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 648,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 657,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 321,
+          "x": 0.34117648005485535,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 602,
+          "x": 0.9843137264251709,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 611,
+          "x": 0.7843137383460999,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 2324522934,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 14.972833069972694,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -0.3202272062262974,
+        "num_subproblems": 607,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -4.26050841542433,
+            "runtime_s": 0.1548225621227175
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -4.26050841542433,
+            "runtime_s": 0.21403494104743004
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -4.26050841542433,
+            "runtime_s": 0.37119104294106364
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -4.260508415424331,
+            "runtime_s": 0.7813787411432713
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -4.260508415424331,
+            "runtime_s": 2.1187719178851694
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 162,
+            "unknown_nodes": 81,
+            "cert_min_gap": 1.2393556758863675,
+            "unknown_min_gap": -0.3202272062262972,
+            "runtime_s": 5.91168448003009
+          },
+          {
+            "depth": 6,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.3202272062262974,
+            "runtime_s": 5.420111077139154
+          }
+        ],
+        "split_order": [
+          101,
+          321,
+          292,
+          657,
+          611,
+          519,
+          454,
+          648,
+          78,
+          593,
+          306,
+          116,
+          279,
+          55,
+          47,
+          223,
+          169,
+          42,
+          167,
+          602
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.0000115169678,
+        "evaluated_cells": 1937080,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08333236775886334,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.0001298559364,
+        "evaluated_cells": 2013962,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.0866397990978049,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 1,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        56,
+        77,
+        183,
+        290,
+        337,
+        338,
+        340,
+        423,
+        480,
+        494,
+        517,
+        537,
+        552,
+        643,
+        676,
+        700,
+        783,
+        121,
+        353,
+        373
+      ],
+      "pixel_metadata": [
+        {
+          "index": 56,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 77,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 183,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 290,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 337,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 338,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 340,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 423,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 480,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 494,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 517,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 537,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 552,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 643,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 676,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 700,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 783,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 121,
+          "x": 0.572549045085907,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 353,
+          "x": 0.8745098114013672,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 373,
+          "x": 0.9411764740943909,
+          "type": "light",
+          "n_feasible_latencies": 2
+        }
+      ],
+      "total_cells": 2324522934,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 28.264148249058053,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -2.0594329645644143,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0841101764955017,
+            "runtime_s": 0.25810755300335586
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.084110176495501,
+            "runtime_s": 0.2892993891146034
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.059432964564414,
+            "runtime_s": 0.5364863420836627
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0594329645644125,
+            "runtime_s": 0.95870933518745
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0594329645644147,
+            "runtime_s": 2.6786840038839728
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0594329645644147,
+            "runtime_s": 5.485840354114771
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0594329645644143,
+            "runtime_s": 18.056166912196204
+          }
+        ],
+        "split_order": [
+          77,
+          121,
+          517,
+          290,
+          537,
+          183,
+          338,
+          353,
+          340,
+          676,
+          552,
+          480,
+          494,
+          337,
+          56,
+          783,
+          423,
+          700,
+          643,
+          373
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.00010385899805,
+        "evaluated_cells": 1925435,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08283140475137166,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.00005967495963,
+        "evaluated_cells": 2018107,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08681811525633241,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 2,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        20,
+        30,
+        92,
+        104,
+        182,
+        221,
+        302,
+        303,
+        456,
+        465,
+        478,
+        491,
+        620,
+        717,
+        754,
+        782,
+        783,
+        122,
+        178,
+        343
+      ],
+      "pixel_metadata": [
+        {
+          "index": 20,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 30,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 92,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 104,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 182,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 221,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 302,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 303,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 456,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 465,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 478,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 491,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 620,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 717,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 754,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 782,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 783,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 122,
+          "x": 0.1882352977991104,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 178,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 343,
+          "x": 0.30588236451148987,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 2324522934,
+      "adaptive": {
+        "conclusion": "certified",
+        "time_sec": 0.1580346841365099,
+        "timed_out": false,
+        "depth_reached": 0,
+        "max_depth": 20,
+        "certified_depth": 0,
+        "delta": 2.4804857800743925,
+        "num_subproblems": 1,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 1,
+            "unknown_nodes": 0,
+            "cert_min_gap": 2.4804857800743925,
+            "unknown_min_gap": null,
+            "runtime_s": 0.15798250399529934
+          }
+        ],
+        "split_order": [
+          221,
+          717,
+          456,
+          303,
+          104,
+          620,
+          465,
+          343,
+          182,
+          491,
+          478,
+          122,
+          92,
+          302,
+          754,
+          783,
+          20,
+          782,
+          30,
+          178
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.00005309307016,
+        "evaluated_cells": 1924101,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08277401663183591,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.000124481041,
+        "evaluated_cells": 2007891,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08637862722846339,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 3,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        18,
+        90,
+        129,
+        168,
+        194,
+        197,
+        418,
+        455,
+        475,
+        518,
+        562,
+        585,
+        588,
+        683,
+        684,
+        712,
+        782,
+        345,
+        380,
+        487
+      ],
+      "pixel_metadata": [
+        {
+          "index": 18,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 90,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 129,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 168,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 194,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 197,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 418,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 455,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 475,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 518,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 562,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 585,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 588,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 683,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 684,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 712,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 782,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 345,
+          "x": 0.9725490212440491,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 380,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 487,
+          "x": 0.30980393290519714,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 1549681956,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 22.454336296999827,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -2.610287547079452,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.610287547079447,
+            "runtime_s": 0.22592764906585217
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.610287547079447,
+            "runtime_s": 0.19976814300753176
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.610287547079447,
+            "runtime_s": 0.33259777212515473
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.610287547079447,
+            "runtime_s": 0.8725131300743669
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.6102875470794493,
+            "runtime_s": 1.9603670670185238
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.6102875470794524,
+            "runtime_s": 5.1663385378196836
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.610287547079452,
+            "runtime_s": 13.695985523052514
+          }
+        ],
+        "split_order": [
+          487,
+          712,
+          585,
+          518,
+          683,
+          455,
+          684,
+          129,
+          194,
+          197,
+          562,
+          588,
+          168,
+          418,
+          475,
+          18,
+          90,
+          782,
+          345,
+          380
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.0001510749571,
+        "evaluated_cells": 1926719,
+        "total_cells": 1549681956,
+        "coverage_pct": 0.12432996283787148,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.0000694131013,
+        "evaluated_cells": 2026023,
+        "total_cells": 1549681956,
+        "coverage_pct": 0.13073798737577869,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 4,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        12,
+        32,
+        52,
+        61,
+        70,
+        71,
+        112,
+        217,
+        309,
+        426,
+        614,
+        622,
+        657,
+        705,
+        714,
+        776,
+        781,
+        257,
+        438,
+        541
+      ],
+      "pixel_metadata": [
+        {
+          "index": 12,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 32,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 52,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 61,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 70,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 71,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 112,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 217,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 309,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 426,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 614,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 622,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 657,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 705,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 714,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 776,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 781,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 257,
+          "x": 1.0,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 438,
+          "x": 0.5686274766921997,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 541,
+          "x": 0.45490196347236633,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 2324522934,
+      "adaptive": {
+        "conclusion": "certified",
+        "time_sec": 0.1540816519409418,
+        "timed_out": false,
+        "depth_reached": 0,
+        "max_depth": 20,
+        "certified_depth": 0,
+        "delta": 3.0382334023180775,
+        "num_subproblems": 1,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 1,
+            "unknown_nodes": 0,
+            "cert_min_gap": 3.0382334023180775,
+            "unknown_min_gap": null,
+            "runtime_s": 0.15404496504925191
+          }
+        ],
+        "split_order": [
+          71,
+          70,
+          714,
+          541,
+          705,
+          657,
+          426,
+          438,
+          622,
+          217,
+          776,
+          781,
+          61,
+          614,
+          32,
+          112,
+          12,
+          309,
+          52,
+          257
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.0000466851052,
+        "evaluated_cells": 1913950,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.0823373248766579,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.00003638793714,
+        "evaluated_cells": 2011022,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08651332153301096,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 5,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        28,
+        29,
+        112,
+        153,
+        161,
+        233,
+        245,
+        327,
+        422,
+        446,
+        488,
+        505,
+        575,
+        596,
+        623,
+        671,
+        776,
+        235,
+        258,
+        569
+      ],
+      "pixel_metadata": [
+        {
+          "index": 28,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 29,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 112,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 153,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 161,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 233,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 245,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 327,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 422,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 446,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 488,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 505,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 575,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 596,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 623,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 671,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 776,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 235,
+          "x": 0.239215686917305,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 258,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 569,
+          "x": 0.054901961237192154,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 2324522934,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 22.724710361100733,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -0.06413195276352812,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276352157,
+            "runtime_s": 0.16737502301111817
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276352224,
+            "runtime_s": 0.24156202608719468
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276352301,
+            "runtime_s": 0.40466097788885236
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276352401,
+            "runtime_s": 0.7981183840893209
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276352313,
+            "runtime_s": 1.932396036107093
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276365036,
+            "runtime_s": 5.570794987026602
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.06413195276352812,
+            "runtime_s": 13.609052767045796
+          }
+        ],
+        "split_order": [
+          153,
+          569,
+          488,
+          235,
+          327,
+          596,
+          161,
+          245,
+          233,
+          446,
+          623,
+          575,
+          776,
+          422,
+          505,
+          671,
+          29,
+          28,
+          112,
+          258
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.00003653694876,
+        "evaluated_cells": 1970565,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08477287839053861,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.00002604699694,
+        "evaluated_cells": 2042846,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08788237664253563,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 6,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        60,
+        71,
+        117,
+        125,
+        215,
+        219,
+        289,
+        306,
+        361,
+        424,
+        505,
+        507,
+        557,
+        593,
+        617,
+        655,
+        743,
+        341,
+        373,
+        599
+      ],
+      "pixel_metadata": [
+        {
+          "index": 60,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 71,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 117,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 125,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 215,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 219,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 289,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 306,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 361,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 424,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 505,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 507,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 557,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 593,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 617,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 655,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 743,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 341,
+          "x": 0.3686274588108063,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 373,
+          "x": 0.9411764740943909,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 599,
+          "x": 0.8666666746139526,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 2324522934,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 18.97655887599103,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -5.362074374281492,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.362074374281473,
+            "runtime_s": 0.15391163481399417
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.362074374281474,
+            "runtime_s": 0.1835354408249259
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.362074374281474,
+            "runtime_s": 0.2769665140658617
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.3620743742814785,
+            "runtime_s": 0.560344175202772
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.3620743742814785,
+            "runtime_s": 1.421205721097067
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.3620743742814785,
+            "runtime_s": 4.102467930875719
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.362074374281492,
+            "runtime_s": 12.277329104021192
+          }
+        ],
+        "split_order": [
+          71,
+          557,
+          219,
+          341,
+          743,
+          289,
+          599,
+          655,
+          424,
+          125,
+          507,
+          593,
+          361,
+          306,
+          117,
+          215,
+          505,
+          617,
+          60,
+          373
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.0000063709449,
+        "evaluated_cells": 1985072,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.085396963435595,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.0000850739889,
+        "evaluated_cells": 2036794,
+        "total_cells": 2324522934,
+        "coverage_pct": 0.08762202214521149,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 7,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        11,
+        63,
+        144,
+        156,
+        169,
+        218,
+        242,
+        262,
+        275,
+        278,
+        309,
+        330,
+        424,
+        552,
+        671,
+        700,
+        755,
+        178,
+        499,
+        603
+      ],
+      "pixel_metadata": [
+        {
+          "index": 11,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 63,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 144,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 156,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 169,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 218,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 242,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 262,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 275,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 278,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 309,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 330,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 424,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 552,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 671,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 700,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 755,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 178,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 499,
+          "x": 0.9411764740943909,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 603,
+          "x": 0.9764705896377563,
+          "type": "light",
+          "n_feasible_latencies": 2
+        }
+      ],
+      "total_cells": 1033121304,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 23.812032566173002,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -5.135921942742469,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742422,
+            "runtime_s": 0.1701646049041301
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742437,
+            "runtime_s": 0.20892790495418012
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742438,
+            "runtime_s": 0.38293404318392277
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742438,
+            "runtime_s": 0.8521418678574264
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742438,
+            "runtime_s": 2.102659374009818
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742501,
+            "runtime_s": 5.270541881909594
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -5.135921942742469,
+            "runtime_s": 14.823800075100735
+          }
+        ],
+        "split_order": [
+          275,
+          278,
+          330,
+          156,
+          242,
+          262,
+          218,
+          424,
+          144,
+          552,
+          63,
+          11,
+          671,
+          169,
+          700,
+          755,
+          309,
+          178,
+          603,
+          499
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.0001058159396,
+        "evaluated_cells": 1983278,
+        "total_cells": 1033121304,
+        "coverage_pct": 0.19196951919597624,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.00003381911665,
+        "evaluated_cells": 2054601,
+        "total_cells": 1033121304,
+        "coverage_pct": 0.19887316155857726,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 8,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        25,
+        46,
+        61,
+        75,
+        93,
+        97,
+        99,
+        157,
+        186,
+        307,
+        472,
+        550,
+        613,
+        650,
+        678,
+        693,
+        770,
+        374,
+        439,
+        569
+      ],
+      "pixel_metadata": [
+        {
+          "index": 25,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 46,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 61,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 75,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 93,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 97,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 99,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 157,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 186,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 307,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 472,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 550,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 613,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 650,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 678,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 693,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 770,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 374,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 439,
+          "x": 0.9529411792755127,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 569,
+          "x": 0.054901961237192154,
+          "type": "light",
+          "n_feasible_latencies": 3
+        }
+      ],
+      "total_cells": 1549681956,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 19.092758622020483,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -2.066236532979878,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.066236532979848,
+            "runtime_s": 0.14756802492775023
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0662365329798495,
+            "runtime_s": 0.18207726697437465
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.066236532979852,
+            "runtime_s": 0.30384420580230653
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0662365329798558,
+            "runtime_s": 0.608261268120259
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.0662365329798553,
+            "runtime_s": 1.433942249044776
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.066236532979873,
+            "runtime_s": 4.897646223893389
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -2.066236532979878,
+            "runtime_s": 11.518627885030583
+          }
+        ],
+        "split_order": [
+          75,
+          569,
+          99,
+          550,
+          650,
+          93,
+          97,
+          472,
+          157,
+          678,
+          613,
+          693,
+          46,
+          307,
+          770,
+          61,
+          186,
+          25,
+          374,
+          439
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.00002249307,
+        "evaluated_cells": 1994210,
+        "total_cells": 1549681956,
+        "coverage_pct": 0.12868511453455939,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.000083853025,
+        "evaluated_cells": 2055725,
+        "total_cells": 1549681956,
+        "coverage_pct": 0.1326546387173653,
+        "counterexample_found": false,
+        "witness": null
+      }
+    },
+    {
+      "dataset": "MNIST",
+      "sample_id": 18,
+      "label": 3,
+      "eps": 0.1,
+      "k": 20,
+      "setting": "17D+3L",
+      "pixel_seed": 9,
+      "n_dark": 17,
+      "n_light": 3,
+      "pixel_indices": [
+        6,
+        13,
+        99,
+        186,
+        217,
+        279,
+        300,
+        305,
+        309,
+        326,
+        537,
+        618,
+        623,
+        624,
+        729,
+        750,
+        780,
+        230,
+        355,
+        582
+      ],
+      "pixel_metadata": [
+        {
+          "index": 6,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 13,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 99,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 186,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 217,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 279,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 300,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 305,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 309,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 326,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 537,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 618,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 623,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 624,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 729,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 750,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 780,
+          "x": 0.0,
+          "type": "dark",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 230,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        },
+        {
+          "index": 355,
+          "x": 0.05882352963089943,
+          "type": "light",
+          "n_feasible_latencies": 3
+        },
+        {
+          "index": 582,
+          "x": 0.9921568632125854,
+          "type": "light",
+          "n_feasible_latencies": 2
+        }
+      ],
+      "total_cells": 1549681956,
+      "adaptive": {
+        "conclusion": "unknown",
+        "time_sec": 17.603516048984602,
+        "timed_out": true,
+        "depth_reached": 6,
+        "max_depth": 20,
+        "certified_depth": null,
+        "delta": -0.8080411645988211,
+        "num_subproblems": 1093,
+        "pruning_by_depth": [
+          {
+            "depth": 0,
+            "solved": 1,
+            "certified_nodes": 0,
+            "unknown_nodes": 1,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988125,
+            "runtime_s": 0.1059546540491283
+          },
+          {
+            "depth": 1,
+            "solved": 3,
+            "certified_nodes": 0,
+            "unknown_nodes": 3,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988155,
+            "runtime_s": 0.10382467205636203
+          },
+          {
+            "depth": 2,
+            "solved": 9,
+            "certified_nodes": 0,
+            "unknown_nodes": 9,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988169,
+            "runtime_s": 0.21738811302930117
+          },
+          {
+            "depth": 3,
+            "solved": 27,
+            "certified_nodes": 0,
+            "unknown_nodes": 27,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988179,
+            "runtime_s": 0.47062497306615114
+          },
+          {
+            "depth": 4,
+            "solved": 81,
+            "certified_nodes": 0,
+            "unknown_nodes": 81,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988183,
+            "runtime_s": 1.2970492558088154
+          },
+          {
+            "depth": 5,
+            "solved": 243,
+            "certified_nodes": 0,
+            "unknown_nodes": 243,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988181,
+            "runtime_s": 3.875967982923612
+          },
+          {
+            "depth": 6,
+            "solved": 729,
+            "certified_nodes": 0,
+            "unknown_nodes": 729,
+            "cert_min_gap": null,
+            "unknown_min_gap": -0.8080411645988211,
+            "runtime_s": 11.531949535012245
+          }
+        ],
+        "split_order": [
+          305,
+          99,
+          537,
+          355,
+          300,
+          326,
+          624,
+          623,
+          217,
+          279,
+          618,
+          750,
+          6,
+          780,
+          729,
+          13,
+          186,
+          309,
+          230,
+          582
+        ],
+        "workers": 4
+      },
+      "full_depth": {
+        "conclusion": "unknown",
+        "time_sec": 300.000114192022,
+        "evaluated_cells": 2000898,
+        "total_cells": 1549681956,
+        "coverage_pct": 0.12911668695973383,
+        "delta": null,
+        "min_margin_seen": 5.0,
+        "witness": null
+      },
+      "dcs": {
+        "conclusion": "unknown",
+        "time_sec": 300.00002661091276,
+        "evaluated_cells": 2125252,
+        "total_cells": 1549681956,
+        "coverage_pct": 0.1371411722109514,
+        "counterexample_found": false,
+        "witness": null
+      }
+    }
+  ]
+}

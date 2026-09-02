@@ -1,0 +1,10 @@
+[row] 15D+5L eps=0.1 img=11 seed=0 total_cells=1,033,121,304
+    adaptive depth=0 solved=1 certified=0 unknown=1
+    adaptive depth=1 solved=3 certified=0 unknown=3
+    adaptive depth=2 solved=9 certified=0 unknown=9
+    adaptive depth=3 solved=27 certified=0 unknown=27
+    adaptive depth=4 solved=81 certified=0 unknown=81
+    adaptive depth=5 solved=243 certified=0 unknown=243
+    adaptive depth=6 solved=729 certified=0 unknown=729
+    adaptive depth=7 solved=2187 certified=0 unknown=2187
+    adaptive depth=8 solved=6561 certified=0 unknown=6561

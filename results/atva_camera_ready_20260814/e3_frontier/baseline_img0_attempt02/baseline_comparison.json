@@ -1,0 +1,15 @@
+{
+  "baseline_path": "/home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.json",
+  "baseline_sha256": "8572aba35737336f854c1fc42647fc5d3a904beba6698dca1c783e11ef6dba1f",
+  "compared_at_utc": "2026-08-14T06:28:16.476516+00:00",
+  "effective_structural_differences": [],
+  "retained_path": "/home/hongchao/SNNV/results/rand17d3l_eps010_img0.json",
+  "retained_sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8",
+  "supersedes": "baseline_img0_attempt01/baseline_comparison.json",
+  "timing": {
+    "baseline_adaptive_time_sec": 0.10985193494707346,
+    "difference_sec": -0.0028732651844620705,
+    "retained_adaptive_time_sec": 0.11272520013153553
+  },
+  "verdict": "PASS_TIMING_ONLY"
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "fashion_table1_smt_repair_analysis_v1",
+  "verdict": "PASS_WITH_CORRECTED_CLAIM",
+  "query": {
+    "dataset": "fashion-mnist",
+    "sample_id": 0,
+    "image_idx": 0,
+    "label": 9,
+    "pred": 9,
+    "epsilon": 0.05,
+    "k": 5,
+    "seed": 0,
+    "selected_indices": [387, 408, 475, 511, 566],
+    "choice_counts": [1, 2, 2, 1, 1],
+    "n_lambda": 4,
+    "exact_gap": 4.0,
+    "exact_certified": true
+  },
+  "banerjee_smt": {
+    "runner_status": "completed",
+    "runner_exit_code": 0,
+    "runner_duration_s": 116.972253,
+    "method_status": "certified",
+    "solver_status": "unsat",
+    "build_time_s": 1.4134340807795525,
+    "solve_time_s": 115.42297735996544,
+    "runtime_s": 116.836411440745,
+    "n_assertions": 5526,
+    "summary_sha256": "d8c8a053683c5301dea2ec845a83e5bb1fd0d1a0338b91fe5fc97dfd3bb4e4a8"
+  },
+  "seong_smt": {
+    "runner_status": "completed",
+    "runner_exit_code": 0,
+    "runner_duration_s": 602.567357,
+    "method_status": "timeout",
+    "solver_status": "timeout",
+    "build_time_s": 2.2265869611874223,
+    "solve_time_s": 600.175995985046,
+    "runtime_s": 602.4025829462335,
+    "n_assertions": 2901,
+    "summary_sha256": "8b20ada732c42f7fefe2602460e67f1b44e539e647ebfd1fc3a4b6009b6f302b"
+  },
+  "claim_audit": {
+    "submitted_two_smt_timeouts_supported": false,
+    "supported_result": "Banerjee SMT certifies the exact Fashion-MNIST query in 116.84 s; Seong SMT returns an internal timeout after 602.40 s.",
+    "comparison_boundary": "These are adapted single-query encodings on the frozen exported F2F instance. They do not support dataset-wide SMT coverage or a cross-regime speedup factor."
+  }
+}

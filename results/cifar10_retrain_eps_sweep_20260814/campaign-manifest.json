@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "SNNV_experiment_redline.pdf": "678e5b2e708db1fb315f9a1462667a8ae39204787935eb81973df0cdae55d5c7",
+    "baseline/result.json": "9483de1cec6a7aa554fbd958010c726b3b2965a61f8ffc7961f6ac018b07da90",
+    "cifar10-data.sha256": "3fd6f8324a3658f5c89d46bf7838052969aaa890acac9adfd731aa3bb70760ff",
+    "environment.json": "6c7ee89551ca07915a06913543a6ee2ba4dae25bfad27a64b4a4f5cedf5650a3",
+    "experiment-ledger.jsonl": "5251353383786ea450a8a0a371b8ffb150383192a46bc244922fe19cae78733c",
+    "gate-decision.json": "b58344eaf5ce6c8243e006348f64d15813df4e0638348193fa8206a230bb92de",
+    "report.md": "fa8ff0e096fd224048512a7d8521839395f9f0c43bf72bdf84ee1a1e257e5ef5",
+    "treatment/ftf_mlp_checkpoint.pt": "1dd4a311919061fdd4ca93681a027a0190b80b4035c289f9622d9d8de4bc7399",
+    "treatment/result.json": "3df852a7f27656554236f0e9ab0b06e5f2665746e8a6bbeb3b11feeb89b567a1",
+    "treatment_h2/ftf_mlp_checkpoint.pt": "c5f875a835279865b3d8d87395a50b0f4a541d3e3c3e3883da1eb81069fe23b5",
+    "treatment_h2/result.json": "f9d92e497154f9e97b4b09dddc1607e884fb75ccafaee76918ddc7cf480b4a41",
+    "treatment_h3/ftf_mlp_checkpoint.pt": "ce11560d9c5164f8253710f3aaf35260742a658bf2093312f89d5fc3d02c320c",
+    "treatment_h3/result.json": "22abe36819d0847552ba870904f69eb780781f65a6455c953f7beebe10e27a27",
+    "treatment_h4/ftf_mlp_checkpoint.pt": "c7d0af6075503b503b8bafb207790c02ff0a345b03a7b628feb010cc06d6cde0",
+    "treatment_h4/result.json": "c477974d62b49f6c6efc148d020401e3eb47ecf6559e72a2c8d662df8ad4fe18"
+  },
+  "code": {
+    "experiments/run_cifar10_eps_sweep.py": "39883a32f260a9e8c602a17c52b991856136cd53d4e81df37a35b01c4448d553",
+    "experiments/train_cifar10_f2f_stronger.py": "45f8acc80d9026ef88f59d422af82cb6e2a174dfe1fdade633ad8359bb14d45b",
+    "tests/test_run_cifar10_eps_sweep.py": "b9fb35d3751d95ccfa101f96bf9ea9bcf77d66dea187626e8a64b6c011fdb277",
+    "tests/test_train_cifar10_f2f_stronger.py": "55d7360bfec36c90eb6b40a71bb795bede7066faaf28531c056151de9488f2e2"
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,1 @@
+{"method": "banerjee_smt", "sample_id": 0, "image_idx": 0, "label": 9, "status": "certified", "solver_status": "unsat", "build_time_s": 1.4134340807795525, "solve_time_s": 115.42297735996544, "runtime_s": 116.836411440745, "max_rss_raw": 130100, "n_assertions": 5526}

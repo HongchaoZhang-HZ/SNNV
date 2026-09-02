@@ -1,0 +1,14 @@
+depth=0 frontier=1 start
+{'depth': 0, 'solved': 1, 'certified_nodes': 0, 'unknown_nodes': 1, 'next_frontier': 2, 'min_gap': -5.3349195081566405, 'runtime_s': 0.13493172731250525, 'lp_runtime_s': 0.10897861141711473, 'n_lp_variables': 780, 'n_lp_constraints': 1026}
+depth=1 frontier=2 start
+{'depth': 1, 'solved': 2, 'certified_nodes': 0, 'unknown_nodes': 2, 'next_frontier': 4, 'min_gap': -5.064106208777918, 'runtime_s': 0.14015236031264067, 'lp_runtime_s': 0.2266313647851348, 'n_lp_variables': 1556, 'n_lp_constraints': 2023}
+depth=2 frontier=4 start
+{'depth': 2, 'solved': 4, 'certified_nodes': 0, 'unknown_nodes': 4, 'next_frontier': 8, 'min_gap': -4.971634209789329, 'runtime_s': 0.24855596013367176, 'lp_runtime_s': 0.43770662043243647, 'n_lp_variables': 3104, 'n_lp_constraints': 4025}
+depth=3 frontier=8 start
+{'depth': 3, 'solved': 8, 'certified_nodes': 0, 'unknown_nodes': 8, 'next_frontier': 16, 'min_gap': -4.819220057988115, 'runtime_s': 0.44301456585526466, 'lp_runtime_s': 0.8284104391932487, 'n_lp_variables': 6192, 'n_lp_constraints': 7986}
+depth=4 frontier=16 start
+{'depth': 4, 'solved': 16, 'certified_nodes': 0, 'unknown_nodes': 16, 'next_frontier': 32, 'min_gap': -4.714782669658062, 'runtime_s': 0.8579985164105892, 'lp_runtime_s': 1.6189085897058249, 'n_lp_variables': 12352, 'n_lp_constraints': 15913}
+depth=5 frontier=32 start
+{'depth': 5, 'solved': 32, 'certified_nodes': 0, 'unknown_nodes': 32, 'next_frontier': 64, 'min_gap': -4.57805396472564, 'runtime_s': 1.625220132060349, 'lp_runtime_s': 3.151748397387564, 'n_lp_variables': 24640, 'n_lp_constraints': 31494}
+depth=6 frontier=64 start
+{'depth': 6, 'solved': 64, 'certified_nodes': 0, 'unknown_nodes': 64, 'next_frontier': 128, 'min_gap': -4.470687827476555, 'runtime_s': 2.721996388398111, 'lp_runtime_s': 5.390030304901302, 'n_lp_variables': 49152, 'n_lp_constraints': 61957}

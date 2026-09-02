@@ -1,0 +1,8 @@
+{
+  "artifact_path": "results/cifar10_retrain_eps_sweep_20260814/treatment/result.json",
+  "checkpoint_fingerprint": "dataset-sha256:3fd6f8324a3658f5c89d46bf7838052969aaa890acac9adfd731aa3bb70760ff",
+  "code_fingerprint": "sha256:611366e5e0a0dbb4f9c40db6f1eb803064596704a80584fe578881596007a6d3",
+  "experiment_id": "cifar10_stronger_checkpoint_training",
+  "run_id": "cifar10_stronger_checkpoint_training_attempt02",
+  "timeout_seconds": 21600
+}

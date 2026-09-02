@@ -1,0 +1,568 @@
+{
+  "analysis_path": "e2_split/depth20_rank2_followup/paired-analysis.json",
+  "artifact_root": "/home/hongchao/SNNV/results/atva_camera_ready_20260814",
+  "baseline_policy": "The successful original rank-2 selected depth-6 control precedes the three bounded follow-up attempts.",
+  "campaign": "SNNV E2 gated depth-20 rank-2 split-strategy follow-up",
+  "experiments": [
+    {
+      "artifacts": [
+        {
+          "path": "e2_split/selected_rank2_attempt1/config.json",
+          "sha256": "9c7bc40b1c23cfdeeac2a901538430c41d1ce4207b524ca148a7ff1d886ec7a6"
+        },
+        {
+          "path": "e2_split/selected_rank2_attempt1/config.sha256",
+          "sha256": "d1281640a1cb55e2720cc3357aedfa1936db0b2ea1fb4f029831b0cc190ff0d8"
+        },
+        {
+          "path": "e2_split/selected_rank2_attempt1/command.txt",
+          "sha256": "3c2437dec9cef669e3ba87a7f9dab985114e17ca622b0a626077ba42ff0df774"
+        },
+        {
+          "path": "e2_split/selected_rank2_attempt1/status.json",
+          "sha256": "88887d0f155ac6fdb4c1c921d8406351c2c03764df9e987fefeb831cf45f4f07"
+        },
+        {
+          "path": "e2_split/selected_rank2_attempt1/result.json",
+          "sha256": "9f34306bb6e54c53a34a84f996b175645b2c3436b89de0e5aa0ea00310849751"
+        },
+        {
+          "path": "logs/e2_selected_rank2_attempt1.log",
+          "sha256": "8ba323f9131848f5abc8ed2686f6c0a117d42c1d33564a4d91febaace1183b08"
+        }
+      ],
+      "baseline": true,
+      "baseline_id": null,
+      "budget_seconds": 660,
+      "code_commit": "5b62c325; script-sha256=158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08",
+      "command": "env CUDA_VISIBLE_DEVICES= PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s /home/hongchao/SNNV/.venv/bin/python3 experiments/adaptive_deep_cert_search.py --output results/atva_camera_ready_20260814/e2_split/selected_rank2_attempt1/result.json --dataset mnist --model-output-dir /home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model --epsilon 0.10 --k 20 --num-steps 10 --hidden-size 64 --beta 0.9 --threshold 1.0 --sample-rank 2 --scan-limit 2000 --workers 2 --split-strategy selected --pixel-sampling top --seed 0 --max-depth 6",
+      "config": {
+        "arguments": {
+          "beta": 0.9,
+          "dataset": "mnist",
+          "epsilon": 0.1,
+          "hidden_size": 64,
+          "k": 20,
+          "max_depth": 6,
+          "model_output_dir": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+          "num_steps": 10,
+          "output": "results/atva_camera_ready_20260814/e2_split/selected_rank2_attempt1/result.json",
+          "pixel_sampling": "top",
+          "sample_rank": 2,
+          "scan_limit": 2000,
+          "seed": 0,
+          "split_strategy": "selected",
+          "threshold": 1.0,
+          "workers": 2
+        },
+        "artifacts": {
+          "log": "results/atva_camera_ready_20260814/logs/e2_selected_rank2_attempt1.log",
+          "result": "results/atva_camera_ready_20260814/e2_split/selected_rank2_attempt1/result.json"
+        },
+        "attempt_id": "e2-selected-rank2-attempt1",
+        "baseline": true,
+        "baseline_id": null,
+        "budget": {
+          "kill_after_seconds": 30,
+          "max_concurrent_processes": 5,
+          "timeout_seconds": 660
+        },
+        "campaign_declared_commit": "5b62c325",
+        "checkpoint": {
+          "directory": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+          "file_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+        },
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "schema_version": 1,
+        "script": {
+          "path": "experiments/adaptive_deep_cert_search.py",
+          "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+        }
+      },
+      "config_hash": "f8d14c3d4c653b0074e672a105df075d50fb000daa9b42cd599d0fc89003434f",
+      "elapsed_seconds": 22.901459,
+      "environment": {
+        "frozen": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "source": "e2_split/environment.json"
+      },
+      "exit_code": 0,
+      "hypothesis": "Completed selected depth-6 control record that triggered and baselines the gated rank-2 follow-up.",
+      "id": "e2-selected-rank2-attempt1",
+      "metric": {
+        "name": "certificate_outcome_by_depth_6",
+        "source_path": "e2_split/selected_rank2_attempt1/result.json",
+        "value": {
+          "certified_depth": null,
+          "max_depth_reached": 6,
+          "outcome": "unknown_depth_cap"
+        }
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e2_split/depth20_rank2_followup/selected_attempt1/config.json",
+          "sha256": "7f09b985044c94d801e741d28147679dcd73d40dd7dc9900ec174e80e5aef614"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/selected_attempt1/config.sha256",
+          "sha256": "8c3028a0d43dffeca5ecf652f3187dd1a58229b0b1509ce4f221c7c2486bcbdf"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/selected_attempt1/command.txt",
+          "sha256": "c19232f9e362727212822da9fcc0b1c1a07b77bb348c35e018c2b3d959fbbc2f"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/selected_attempt1/status.json",
+          "sha256": "c0fe2c6293a159d5557af95c7d7711f265848326b4380ec4cf4262bc8bcd7340"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/selected_attempt1/result.json",
+          "sha256": "cde31a090eed27214be81cb2c8c907e91145311c4f3fd3405b35c9a1be789650"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/selected_attempt1/stdout-stderr.log",
+          "sha256": "4cc6ef177ce19381b8c08c8ae16418119143cd13aab5a7f661f0bc319174875a"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e2-selected-rank2-attempt1",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325; script-sha256=158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08",
+      "command": "env CUDA_VISIBLE_DEVICES= PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s /home/hongchao/SNNV/.venv/bin/python3 experiments/adaptive_deep_cert_search.py --output results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/selected_attempt1/result.json --dataset mnist --model-output-dir /home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model --epsilon 0.10 --k 20 --num-steps 10 --hidden-size 64 --beta 0.9 --threshold 1.0 --sample-rank 2 --scan-limit 2000 --workers 2 --split-strategy selected --pixel-sampling top --seed 0 --max-depth 20",
+      "config": {
+        "arguments": {
+          "beta": 0.9,
+          "dataset": "mnist",
+          "epsilon": 0.1,
+          "hidden_size": 64,
+          "k": 20,
+          "max_depth": 20,
+          "model_output_dir": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+          "num_steps": 10,
+          "output": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/selected_attempt1/result.json",
+          "pixel_sampling": "top",
+          "sample_rank": 2,
+          "scan_limit": 2000,
+          "seed": 0,
+          "split_strategy": "selected",
+          "threshold": 1.0,
+          "workers": 2
+        },
+        "artifacts": {
+          "log": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/selected_attempt1/stdout-stderr.log",
+          "result": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/selected_attempt1/result.json"
+        },
+        "attempt_id": "e2-depth20-rank2-selected-attempt1",
+        "baseline_id": "e2-selected-rank2-attempt1",
+        "budget": {
+          "kill_after_seconds": 30,
+          "max_concurrent_arms": 3,
+          "timeout_seconds": 660
+        },
+        "campaign_declared_commit": "5b62c325",
+        "checkpoint": {
+          "path": "experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+          "sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+        },
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "followup_control_arm": true,
+        "ledger_baseline": false,
+        "not_new_research_question": true,
+        "paired_input": {
+          "label": 1,
+          "pixels": [
+            544,
+            461,
+            378,
+            185,
+            212,
+            572,
+            157,
+            351,
+            129,
+            240,
+            295,
+            323,
+            545,
+            517,
+            489,
+            434,
+            600,
+            573,
+            628,
+            406
+          ],
+          "sample": 2,
+          "sample_rank": 2
+        },
+        "schema_version": 1,
+        "script": {
+          "path": "experiments/adaptive_deep_cert_search.py",
+          "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+        },
+        "trigger": "pre-registered rank2 structural-depth-trajectory difference"
+      },
+      "config_hash": "0994ab261d1aa207232b5f2c25aa41eefcaf7d42d36c184c48543888f8df71fe",
+      "elapsed_seconds": 660.038283,
+      "environment": {
+        "extended_source": "e2_split/depth20_rank2_followup/environment-extended.json",
+        "frozen": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "lp_backend_observed": "highspy",
+        "source": "e2_split/depth20_rank2_followup/environment.json",
+        "workers_observed": 2
+      },
+      "exit_code": 124,
+      "failure_reason": "GNU timeout exit 124 at the 660-second deadline; retained complete levels through depth 11.",
+      "hypothesis": "Extend the selected control ordering to max depth 20 under the frozen cap.",
+      "id": "e2-depth20-rank2-selected-attempt1",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "bounded_partial_outcome_at_timeout",
+        "source_path": "e2_split/depth20_rank2_followup/selected_attempt1/result.json",
+        "value": {
+          "certified_depth": null,
+          "last_complete_depth": 11,
+          "min_gap_at_common_depth": -3.227256639396457,
+          "outcome": "timeout_unknown",
+          "solved_through_common_depth": 13810
+        }
+      },
+      "status": "timeout",
+      "timeout_deadline_seconds": 660
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e2_split/depth20_rank2_followup/influence_attempt1/config.json",
+          "sha256": "375a97db0aed444f6eaad1eece96cc7f00097b59b4413d71d74d74f0a86bed40"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/influence_attempt1/config.sha256",
+          "sha256": "b53fdf38111f3184c845397dafbb5348d9ad1d165faf5b35437535a6a13cf120"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/influence_attempt1/command.txt",
+          "sha256": "59ee6cb43492d08bc906e05f2e700b38425e72562c7954a77021ff2bc799bb92"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/influence_attempt1/status.json",
+          "sha256": "a37fc3a4a5aa10bf3cc3545b8b6e42aad7296737c8f3697049f72cef3558e1a0"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/influence_attempt1/result.json",
+          "sha256": "a9e27fa2bf802e32813a3b02658a66b570a624cf99e92f4aaad8a00a2c8c0546"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/influence_attempt1/stdout-stderr.log",
+          "sha256": "cba34dcd14bc181ee774d095ecb032ba7e03e450150c0088064d6129a4f03994"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e2-selected-rank2-attempt1",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325; script-sha256=158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08",
+      "command": "env CUDA_VISIBLE_DEVICES= PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s /home/hongchao/SNNV/.venv/bin/python3 experiments/adaptive_deep_cert_search.py --output results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/influence_attempt1/result.json --dataset mnist --model-output-dir /home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model --epsilon 0.10 --k 20 --num-steps 10 --hidden-size 64 --beta 0.9 --threshold 1.0 --sample-rank 2 --scan-limit 2000 --workers 2 --split-strategy influence --pixel-sampling top --seed 0 --max-depth 20",
+      "config": {
+        "arguments": {
+          "beta": 0.9,
+          "dataset": "mnist",
+          "epsilon": 0.1,
+          "hidden_size": 64,
+          "k": 20,
+          "max_depth": 20,
+          "model_output_dir": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+          "num_steps": 10,
+          "output": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/influence_attempt1/result.json",
+          "pixel_sampling": "top",
+          "sample_rank": 2,
+          "scan_limit": 2000,
+          "seed": 0,
+          "split_strategy": "influence",
+          "threshold": 1.0,
+          "workers": 2
+        },
+        "artifacts": {
+          "log": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/influence_attempt1/stdout-stderr.log",
+          "result": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/influence_attempt1/result.json"
+        },
+        "attempt_id": "e2-depth20-rank2-influence-attempt1",
+        "baseline_id": "e2-selected-rank2-attempt1",
+        "budget": {
+          "kill_after_seconds": 30,
+          "max_concurrent_arms": 3,
+          "timeout_seconds": 660
+        },
+        "campaign_declared_commit": "5b62c325",
+        "checkpoint": {
+          "path": "experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+          "sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+        },
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "followup_control_arm": false,
+        "ledger_baseline": false,
+        "not_new_research_question": true,
+        "paired_input": {
+          "label": 1,
+          "pixels": [
+            544,
+            461,
+            378,
+            185,
+            212,
+            572,
+            157,
+            351,
+            129,
+            240,
+            295,
+            323,
+            545,
+            517,
+            489,
+            434,
+            600,
+            573,
+            628,
+            406
+          ],
+          "sample": 2,
+          "sample_rank": 2
+        },
+        "schema_version": 1,
+        "script": {
+          "path": "experiments/adaptive_deep_cert_search.py",
+          "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+        },
+        "trigger": "pre-registered rank2 structural-depth-trajectory difference"
+      },
+      "config_hash": "5b4736cc81b64be938c9fcf5904628ee6c32f1e56f6cfaf915bc4a3bc02ea047",
+      "elapsed_seconds": 660.038109,
+      "environment": {
+        "extended_source": "e2_split/depth20_rank2_followup/environment-extended.json",
+        "frozen": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "lp_backend_observed": "highspy",
+        "source": "e2_split/depth20_rank2_followup/environment.json",
+        "workers_observed": 2
+      },
+      "exit_code": 124,
+      "failure_reason": "GNU timeout exit 124 at the 660-second deadline; retained complete levels through depth 12.",
+      "hypothesis": "The influence ordering changes bounded outcome, certified depth, or search cost relative to selected for the gated rank-2 follow-up.",
+      "id": "e2-depth20-rank2-influence-attempt1",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "bounded_partial_outcome_at_timeout",
+        "source_path": "e2_split/depth20_rank2_followup/influence_attempt1/result.json",
+        "value": {
+          "certified_depth": null,
+          "last_complete_depth": 12,
+          "min_gap_at_common_depth": -1.3033879167768507,
+          "outcome": "timeout_unknown",
+          "solved_through_common_depth": 9208
+        }
+      },
+      "status": "timeout",
+      "timeout_deadline_seconds": 660
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/config.json",
+          "sha256": "d165da1f0a6fbb7244ae65a764d4d17f92a73f90dbd1fd18fc2f9b9fe8644598"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/config.sha256",
+          "sha256": "534c3e134fe46f250e9dc9887b5e58f289b374861bc009afac59672abcd0717c"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/command.txt",
+          "sha256": "b0df31a4b5882b8aed9bc5707ecc9a4c4118b6d91ff2e1fb479cfd161b51e2de"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/status.json",
+          "sha256": "1f602bde875b7555240d32026a330b22bc127d11878cf08c879f173730e8c51f"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/result.json",
+          "sha256": "12f150797a625af6d671c0d68884b72603c27706ae6d03b3943d1bc7a4aeae09"
+        },
+        {
+          "path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/stdout-stderr.log",
+          "sha256": "fd33510207f0112a15773016994c466111982b463ba86082c26e363e17800ff8"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e2-selected-rank2-attempt1",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325; script-sha256=158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08",
+      "command": "env CUDA_VISIBLE_DEVICES= PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s /home/hongchao/SNNV/.venv/bin/python3 experiments/adaptive_deep_cert_search.py --output results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/choice-influence_attempt1/result.json --dataset mnist --model-output-dir /home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model --epsilon 0.10 --k 20 --num-steps 10 --hidden-size 64 --beta 0.9 --threshold 1.0 --sample-rank 2 --scan-limit 2000 --workers 2 --split-strategy choice-influence --pixel-sampling top --seed 0 --max-depth 20",
+      "config": {
+        "arguments": {
+          "beta": 0.9,
+          "dataset": "mnist",
+          "epsilon": 0.1,
+          "hidden_size": 64,
+          "k": 20,
+          "max_depth": 20,
+          "model_output_dir": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+          "num_steps": 10,
+          "output": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/choice-influence_attempt1/result.json",
+          "pixel_sampling": "top",
+          "sample_rank": 2,
+          "scan_limit": 2000,
+          "seed": 0,
+          "split_strategy": "choice-influence",
+          "threshold": 1.0,
+          "workers": 2
+        },
+        "artifacts": {
+          "log": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/choice-influence_attempt1/stdout-stderr.log",
+          "result": "results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/choice-influence_attempt1/result.json"
+        },
+        "attempt_id": "e2-depth20-rank2-choice-influence-attempt1",
+        "baseline_id": "e2-selected-rank2-attempt1",
+        "budget": {
+          "kill_after_seconds": 30,
+          "max_concurrent_arms": 3,
+          "timeout_seconds": 660
+        },
+        "campaign_declared_commit": "5b62c325",
+        "checkpoint": {
+          "path": "experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+          "sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+        },
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "followup_control_arm": false,
+        "ledger_baseline": false,
+        "not_new_research_question": true,
+        "paired_input": {
+          "label": 1,
+          "pixels": [
+            544,
+            461,
+            378,
+            185,
+            212,
+            572,
+            157,
+            351,
+            129,
+            240,
+            295,
+            323,
+            545,
+            517,
+            489,
+            434,
+            600,
+            573,
+            628,
+            406
+          ],
+          "sample": 2,
+          "sample_rank": 2
+        },
+        "schema_version": 1,
+        "script": {
+          "path": "experiments/adaptive_deep_cert_search.py",
+          "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+        },
+        "trigger": "pre-registered rank2 structural-depth-trajectory difference"
+      },
+      "config_hash": "87db328318388d88f527028591b669409b20b62dc12b36db605fd07c6ca03fd9",
+      "elapsed_seconds": 660.038702,
+      "environment": {
+        "extended_source": "e2_split/depth20_rank2_followup/environment-extended.json",
+        "frozen": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "lp_backend_observed": "highspy",
+        "source": "e2_split/depth20_rank2_followup/environment.json",
+        "workers_observed": 2
+      },
+      "exit_code": 124,
+      "failure_reason": "GNU timeout exit 124 at the 660-second deadline; retained complete levels through depth 11.",
+      "hypothesis": "The choice-influence ordering changes bounded outcome, certified depth, or search cost relative to selected for the gated rank-2 follow-up.",
+      "id": "e2-depth20-rank2-choice-influence-attempt1",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "bounded_partial_outcome_at_timeout",
+        "source_path": "e2_split/depth20_rank2_followup/choice-influence_attempt1/result.json",
+        "value": {
+          "certified_depth": null,
+          "last_complete_depth": 11,
+          "min_gap_at_common_depth": -2.659313996290023,
+          "outcome": "timeout_unknown",
+          "solved_through_common_depth": 13810
+        }
+      },
+      "status": "timeout",
+      "timeout_deadline_seconds": 660
+    }
+  ],
+  "path_policy": "All paths are relative to the campaign artifact root for local replay.",
+  "schema_version": 1
+}

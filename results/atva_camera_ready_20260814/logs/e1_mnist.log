@@ -1,0 +1,45 @@
+selected 1000 correctly classified samples
+{
+  "robustness_summary": [
+    {
+      "epsilon": 0.05,
+      "k": 5,
+      "samples": 1000,
+      "mc_coverage_pct": 100.0,
+      "explicit_coverage_pct": 100.0,
+      "certified_pct": 93.0,
+      "unknown_pct": 7.0,
+      "median_gap": 6.0,
+      "median_time_s": 0.00155626330524683,
+      "median_width": 0.0,
+      "median_lambda": 1.0,
+      "median_patterns": 1.0,
+      "depth0_count": 0,
+      "split_count": 0,
+      "median_depth": 0.0
+    }
+  ],
+  "ablation_summary": [],
+  "symbolic_comparison_summary": [],
+  "symbolic_scalability_summary": [],
+  "merged_scalability_summary": [
+    {
+      "epsilon": 0.05,
+      "k": 5,
+      "samples": 1000,
+      "mc_coverage_pct": 100.0,
+      "explicit_coverage_pct": 100.0,
+      "certified_pct": 93.0,
+      "unknown_pct": 7.0,
+      "median_gap": 6.0,
+      "median_time_s": 0.00155626330524683,
+      "median_width": 0.0,
+      "median_lambda": 1.0,
+      "median_patterns": 1.0,
+      "depth0_count": 0,
+      "split_count": 0,
+      "median_depth": 0.0
+    }
+  ]
+}
+wrote results to /home/hongchao/SNNV/results/atva_camera_ready_20260814/e1_scale/mnist

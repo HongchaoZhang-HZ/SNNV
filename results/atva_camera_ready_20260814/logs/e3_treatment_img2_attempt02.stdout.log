@@ -1,0 +1,12 @@
+[row] 15D+5L eps=0.1 img=2 seed=0 total_cells=1,549,681,956
+    adaptive depth=0 solved=1 certified=0 unknown=1
+    adaptive depth=1 solved=3 certified=0 unknown=3
+    adaptive depth=2 solved=9 certified=9 unknown=0
+  adaptive: certified depth=2 delta=0.8570556039745019 0.53s
+
+=== Foreground-fraction frontier summary ===
+        15D+5L eps=0.10 cells=1.5e9  adaptive=certified(d=2,delta=0.8570556039745019,0.5s)
+
+Adaptive certified settings: ['15D+5L']
+Counterexample settings: none
+Outputs: /home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/result.json, /home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/result.csv, /home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/result.tex

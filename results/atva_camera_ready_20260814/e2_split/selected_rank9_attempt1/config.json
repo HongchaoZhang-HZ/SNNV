@@ -1,0 +1,52 @@
+{
+  "arguments": {
+    "beta": 0.9,
+    "dataset": "mnist",
+    "epsilon": 0.1,
+    "hidden_size": 64,
+    "k": 20,
+    "max_depth": 6,
+    "model_output_dir": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+    "num_steps": 10,
+    "output": "results/atva_camera_ready_20260814/e2_split/selected_rank9_attempt1/result.json",
+    "pixel_sampling": "top",
+    "sample_rank": 9,
+    "scan_limit": 2000,
+    "seed": 0,
+    "split_strategy": "selected",
+    "threshold": 1.0,
+    "workers": 2
+  },
+  "artifacts": {
+    "log": "results/atva_camera_ready_20260814/logs/e2_selected_rank9_attempt1.log",
+    "result": "results/atva_camera_ready_20260814/e2_split/selected_rank9_attempt1/result.json"
+  },
+  "attempt_id": "e2-selected-rank9-attempt1",
+  "baseline": true,
+  "baseline_id": null,
+  "budget": {
+    "kill_after_seconds": 30,
+    "max_concurrent_processes": 5,
+    "timeout_seconds": 660
+  },
+  "campaign_declared_commit": "5b62c325",
+  "checkpoint": {
+    "directory": "/home/hongchao/SNNV/experiments/outputs/baselines/mnist_table1_seed0_model",
+    "file_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+  },
+  "continuation_authorization": "parent Codex authorization after rank 2 falsified initial stop predicate",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "0",
+    "SNNV_HIGHS_THREADS": "1",
+    "SNNV_LP_BACKEND": "highspy"
+  },
+  "schema_version": 1,
+  "script": {
+    "path": "experiments/adaptive_deep_cert_search.py",
+    "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+  }
+}

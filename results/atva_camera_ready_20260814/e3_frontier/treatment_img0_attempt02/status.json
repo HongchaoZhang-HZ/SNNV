@@ -1,0 +1,15 @@
+{
+  "attempt_id": "e3-treatment-img0-attempt02",
+  "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img0_attempt02/result.json",
+  "elapsed_seconds": 1.9457557555288076,
+  "ended_at_utc": "2026-08-14T06:28:59.080594+00:00",
+  "exit_code": 0,
+  "external_budget_seconds": 660,
+  "image_idx": 0,
+  "kind": "treatment",
+  "output_exists": true,
+  "started_at_utc": "2026-08-14T06:28:57.134828+00:00",
+  "status_class": "completed",
+  "stderr_path": "/home/hongchao/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img0_attempt02.stderr.log",
+  "stdout_path": "/home/hongchao/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img0_attempt02.stdout.log"
+}

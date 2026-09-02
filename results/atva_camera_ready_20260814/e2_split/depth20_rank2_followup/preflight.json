@@ -1,0 +1,144 @@
+{
+  "campaign_declared_commit": "5b62c325",
+  "captured_at_utc": "2026-08-14T06:52:30.220857+00:00",
+  "checkpoint": {
+    "expected_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+    "path": "experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+    "sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+  },
+  "checks": {
+    "checkpoint_g0_match": true,
+    "frozen_probe_cuda_hidden": true,
+    "frozen_probe_exit_zero": true,
+    "original_backend_match": true,
+    "original_baseline_success": true,
+    "original_epsilon_match": true,
+    "original_highs_threads_match": true,
+    "original_k_match": true,
+    "original_label_match": true,
+    "original_pixel_sampling_match": true,
+    "original_rank_match": true,
+    "original_result_hash_match": true,
+    "original_sample_match": true,
+    "original_workers_match": true,
+    "script_g0_match": true,
+    "target_was_absent": true
+  },
+  "frozen_environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "0",
+    "SNNV_HIGHS_THREADS": "1",
+    "SNNV_LP_BACKEND": "highspy"
+  },
+  "frozen_environment_probe": {
+    "command": [
+      "/home/hongchao/SNNV/.venv/bin/python3",
+      "-c",
+      "import importlib.metadata as m, torch; print({'highspy':m.version('highspy'),'numpy':m.version('numpy'),'scipy':m.version('scipy'),'torch':m.version('torch'),'torchvision':m.version('torchvision'),'cuda_available':torch.cuda.is_available(),'cuda_device_count':torch.cuda.device_count(),'default_device':str(torch.empty(1).device)})"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "{'highspy': '1.14.0', 'numpy': '2.3.3', 'scipy': '1.16.2', 'torch': '2.8.0', 'torchvision': '0.23.0', 'cuda_available': False, 'cuda_device_count': 0, 'default_device': 'cpu'}"
+  },
+  "g0_manifest": "g0_env/code_and_checkpoint.sha256",
+  "original_baseline": {
+    "attempt_id": "e2-selected-rank2-attempt1",
+    "config_path": "e2_split/selected_rank2_attempt1/config.json",
+    "label": 1,
+    "pixels": [
+      544,
+      461,
+      378,
+      185,
+      212,
+      572,
+      157,
+      351,
+      129,
+      240,
+      295,
+      323,
+      545,
+      517,
+      489,
+      434,
+      600,
+      573,
+      628,
+      406
+    ],
+    "result_path": "e2_split/selected_rank2_attempt1/result.json",
+    "result_sha256": "9f34306bb6e54c53a34a84f996b175645b2c3436b89de0e5aa0ea00310849751",
+    "sample": 2,
+    "status_path": "e2_split/selected_rank2_attempt1/status.json",
+    "structural_depth_trajectory": [
+      {
+        "certified_nodes": 0,
+        "depth": 0,
+        "min_gap": -3.8090806110465625,
+        "next_frontier": 3,
+        "solved": 1,
+        "unknown_nodes": 1
+      },
+      {
+        "certified_nodes": 0,
+        "depth": 1,
+        "min_gap": -3.8042431390752416,
+        "next_frontier": 9,
+        "solved": 3,
+        "unknown_nodes": 3
+      },
+      {
+        "certified_nodes": 0,
+        "depth": 2,
+        "min_gap": -3.800426336109536,
+        "next_frontier": 27,
+        "solved": 9,
+        "unknown_nodes": 9
+      },
+      {
+        "certified_nodes": 0,
+        "depth": 3,
+        "min_gap": -3.793798376957217,
+        "next_frontier": 54,
+        "solved": 27,
+        "unknown_nodes": 27
+      },
+      {
+        "certified_nodes": 0,
+        "depth": 4,
+        "min_gap": -3.7906293585607638,
+        "next_frontier": 108,
+        "solved": 54,
+        "unknown_nodes": 54
+      },
+      {
+        "certified_nodes": 0,
+        "depth": 5,
+        "min_gap": -3.7508878557405607,
+        "next_frontier": 216,
+        "solved": 108,
+        "unknown_nodes": 108
+      },
+      {
+        "certified_nodes": 0,
+        "depth": 6,
+        "min_gap": -3.744303743645979,
+        "next_frontier": 432,
+        "solved": 216,
+        "unknown_nodes": 216
+      }
+    ]
+  },
+  "remote_git_repository": false,
+  "schema_version": 1,
+  "script": {
+    "expected_sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08",
+    "path": "experiments/adaptive_deep_cert_search.py",
+    "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+  },
+  "verdict": "PASS"
+}

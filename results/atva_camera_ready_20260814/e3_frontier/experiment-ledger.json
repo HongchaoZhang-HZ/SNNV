@@ -1,0 +1,143 @@
+{
+  "artifact_root": "/home/hongchao/SNNV/results/atva_camera_ready_20260814",
+  "campaign": "E3-foreground-fraction-frontier-20260814",
+  "experiments": [
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config.json",
+          "sha256": "01c38a236f6cbd46255d6b9e9608f2690db6691d75a2c8ba82580cf34c563360"
+        },
+        {
+          "path": "e3_frontier/experiment-charter.md",
+          "sha256": "704b887240bb669feb498e7d546df6075b1b97b2de23b46c20f9590c2f8c74bd"
+        },
+        {
+          "path": "e3_frontier/environment.json",
+          "sha256": "a92708bab398432d75e2adf9e04a6d0af81cc607dc85304cd1aa53de4db88d00"
+        },
+        {
+          "path": "e3_frontier/runtime_probe.json",
+          "sha256": "bb7b2f134d56065efd87a06049f15a91bab4c039be8ed808fd67201a376ce17f"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/result.json",
+          "sha256": "43016703c2f4c0d6c0bea20b2cacd8983bdd7916263eb442c9f704bacaa05c3b"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/result.csv",
+          "sha256": "03c27407893d5994f67c2e320efa32cc653a286d8511da50b75f09dc42191439"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/result.tex",
+          "sha256": "6501ada833be4bdc7ed18210e9a88ccc4edeaa08a9f94c30c95d031c5d4b3145"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/status.json",
+          "sha256": "2db028c4ffb9222519175d158c103b8f0033631e58bb6c0341cd4be6451fd02c"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/baseline_comparison.json",
+          "sha256": "9324caae6f7c805cb21e760a9c7a94d24d65e9917e1ec2b5dc7074fd4a145d47"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/backend_diagnosis.json",
+          "sha256": "26c23563797f5f7550fafed388e596be2a7517205e0229ea96d5628a09bb49fc"
+        },
+        {
+          "path": "logs/e3_baseline_img0_attempt01.stdout.log",
+          "sha256": "698d152b75fd7b06b1e5c6794241e8e670f658fe985e8aa5d5e13d4430750ed1"
+        },
+        {
+          "path": "logs/e3_baseline_img0_attempt01.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "baseline": true,
+      "baseline_id": null,
+      "budget_seconds": 660,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 17D+3L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 300 --adaptive-timeout 20 --adaptive-max-depth 20 --workers 4 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt01/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 20,
+        "attempt_kind": "baseline",
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "effective_lp_backend": "scipy",
+        "epsilon": 0.1,
+        "expected_lp_backend": "highspy",
+        "external_timeout_seconds": 660,
+        "image_idx": 0,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "methods": [
+          "adaptive"
+        ],
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "17D+3L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 300,
+        "workers": 4
+      },
+      "config_hash": "2b65e3a1f79503d5106214c62c70678b81dd3e19c36ebc5ca5fdd349eb1ccc57",
+      "elapsed_seconds": 1.6880777422338724,
+      "environment": {
+        "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "cpu_count": 64,
+        "cuda_visible_devices": "unset; commands do not request CUDA",
+        "hostname": "vortex-isis",
+        "machine": "x86_64",
+        "packages": {
+          "highspy": "1.14.0",
+          "numpy": "2.3.3",
+          "scipy": "1.16.2",
+          "torch": "2.8.0"
+        },
+        "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+        "python": {
+          "executable": "/home/hongchao/SNNV/.venv/bin/python",
+          "version": "3.13.14"
+        },
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0"
+        },
+        "timeout_version": "timeout (GNU coreutils) 8.32"
+      },
+      "exit_code": 0,
+      "failure_reason": "Structural baseline mismatch: retained meta.lp_backend=highspy but reproduction meta.lp_backend=scipy because SNNV_LP_BACKEND=highspy was omitted from the frozen command. Stopped before treatment; no rerun.",
+      "hypothesis": "The frozen environment reproduces the retained 17D+3L epsilon=0.10 pixel_seed=0 query structurally before E3 treatment.",
+      "id": "e3-baseline-img0-attempt01",
+      "metric": {
+        "name": "baseline_structural_match",
+        "source_path": "e3_frontier/baseline_img0_attempt01/baseline_comparison.json",
+        "value": false
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.12955833598971367,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 4.313379347766913
+      },
+      "status": "failed"
+    }
+  ],
+  "schema_version": 1,
+  "treatment_attempt_count": 0
+}

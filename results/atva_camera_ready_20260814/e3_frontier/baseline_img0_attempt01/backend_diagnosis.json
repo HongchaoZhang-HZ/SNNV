@@ -1,0 +1,14 @@
+{
+  "action": "Stopped without rerun or treatment, per baseline structural-mismatch gate.",
+  "cause": "The frozen command omitted SNNV_LP_BACKEND=highspy. The live script records os.environ.get(\"SNNV_LP_BACKEND\", \"scipy\") at experiments/foreground_fraction_frontier.py:671.",
+  "command_exit_code": 0,
+  "diagnosed_at_utc": "2026-08-14T06:25:49.411689+00:00",
+  "highspy_installed_version": "1.11.0",
+  "mismatch": {
+    "baseline": "scipy",
+    "field": "meta.lp_backend",
+    "retained": "highspy"
+  },
+  "treatment_attempt_count": 0,
+  "verdict": "STOP_STRUCTURAL_MISMATCH"
+}

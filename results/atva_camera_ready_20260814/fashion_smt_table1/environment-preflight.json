@@ -1,0 +1,22 @@
+{
+  "campaign_date": "2026-08-14",
+  "host": "vortex-isis",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "python": "3.13.14",
+  "cpu_count": 64,
+  "memory_bytes": 134153814016,
+  "cuda_policy": "masked by run command",
+  "packages": {
+    "torch": "2.8.0+cu128",
+    "torchvision": "0.23.0+cu128",
+    "snntorch": "0.9.4",
+    "scipy": "1.16.2",
+    "highspy": "1.14.0",
+    "z3-solver": "4.15.3.0"
+  },
+  "remote_target_was_absent": true,
+  "remote_targeted_tests": "33 passed",
+  "source_sha256": "95c8ccdb9b65e7b55f2db142f2e6635f6351ea2c7c941db7226fb9e54eb29bea",
+  "checkpoint_sha256": "dd47668ee74fd1e1a87565ad102b2281d5918b8d0a1680189608ef6ea5c655fc",
+  "code_fingerprint": "7e367957322b74338fdd9ce4bb35ac2dfede780f99163f33cd597f13fcf46f48"
+}

@@ -1,0 +1,189 @@
+{
+  "baseline": {
+    "attempt_id": "e3-baseline-img0-attempt02",
+    "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 17D+3L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 300 --adaptive-timeout 20 --adaptive-max-depth 20 --workers 4 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.json",
+    "image_idx": 0,
+    "retained_path": "results/rand17d3l_eps010_img0.json",
+    "retained_sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8",
+    "setting": "17D+3L",
+    "supersedes": "e3-baseline-img0-attempt01"
+  },
+  "budgets": {
+    "kill_grace_seconds": 30,
+    "max_campaign_process_seconds_including_failed_baseline": 7920,
+    "max_campaign_wall_seconds": 2640,
+    "max_concurrent_treatment_processes": 5,
+    "no_treatment_reruns": true,
+    "per_process_external_seconds": 660
+  },
+  "checkpoint": {
+    "g0_expected_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+    "path": "experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+    "sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+  },
+  "code": {
+    "g0_expected_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+    "script_path": "experiments/foreground_fraction_frontier.py",
+    "sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046"
+  },
+  "environment": {
+    "python": "/home/hongchao/SNNV/.venv/bin/python",
+    "thread_variables": {
+      "HIGHS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "SNNV_HIGHS_THREADS": "1",
+      "SNNV_LP_BACKEND": "highspy"
+    },
+    "timeout_arguments": [
+      "--kill-after=30s",
+      "660s"
+    ],
+    "timeout_binary": "/usr/bin/timeout"
+  },
+  "expected_artifacts": {
+    "each_attempt": [
+      "result.json when emitted",
+      "result.csv when emitted",
+      "result.tex when emitted",
+      "stdout log",
+      "stderr log",
+      "status.json"
+    ]
+  },
+  "experiment_id": "E3-foreground-fraction-frontier-20260814-attempt02",
+  "frozen_at_utc": "2026-08-14T06:27:32.410715+00:00",
+  "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+  "minimum_meaningful_comparison": "Paired outcome table for the fixed ten images; do not replace or expand the set.",
+  "non_goals": [
+    "new research question",
+    "paper or report prose edits",
+    "reruns",
+    "additional settings",
+    "publication"
+  ],
+  "paired_image_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    11
+  ],
+  "paired_set_source": {
+    "frontier_path": "results/foreground_fraction_frontier_mnist_k20.json",
+    "frontier_sha256": "70ff4461ce63d448e3249647608da9bef37e1338c880fd14bbf0511ecaabfc6b",
+    "retained_pixel_seed0_artifacts": [
+      {
+        "image_idx": 0,
+        "path": "results/rand17d3l_eps010_img0.json",
+        "sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8"
+      },
+      {
+        "image_idx": 1,
+        "path": "results/rand17d3l_eps010_img1.json",
+        "sha256": "60fe4765f6944781951fbd2b04885f0fd5ceb244bdb0b58158c841bc8834cc97"
+      },
+      {
+        "image_idx": 2,
+        "path": "results/rand17d3l_eps010_img2.json",
+        "sha256": "6079ee5ea55aba732a97eb62b352ad44019d4a03d78a9c3e676d0411aad3a946"
+      },
+      {
+        "image_idx": 3,
+        "path": "results/rand17d3l_eps010_img3.json",
+        "sha256": "f8aab370afb171083d4c39fae1fac2d129ae7c6101aa9944fe89a9746791902e"
+      },
+      {
+        "image_idx": 4,
+        "path": "results/rand17d3l_eps010_img4.json",
+        "sha256": "50131598da8a11813ab5826ab473044f35cb1ebeaeeb8064f6918eaad131b851"
+      },
+      {
+        "image_idx": 5,
+        "path": "results/rand17d3l_eps010_img5.json",
+        "sha256": "dcffe220572e407ba7189a6609e6b88f0e6cb54cc101dbb5bbb6bda048fe6e12"
+      },
+      {
+        "image_idx": 6,
+        "path": "results/rand17d3l_eps010_img6.json",
+        "sha256": "1799da2b32812feb908562ab794dd327a74b28f4fff413d03e03233e091c8131"
+      },
+      {
+        "image_idx": 7,
+        "path": "results/rand17d3l_eps010_img7.json",
+        "sha256": "76bb7d497a8840ae708c5452529bb563e43f44a3ba970e5522976579977a9add"
+      },
+      {
+        "image_idx": 10,
+        "path": "results/rand17d3l_eps010_img10.json",
+        "sha256": "07281e3015aa0e4a448282f6652938b3c8b6f38b3716382a5c0b311a573f67b5"
+      },
+      {
+        "image_idx": 11,
+        "path": "results/rand17d3l_eps010_img11.json",
+        "sha256": "934e12a2a8868dec01737d01809bff9233ffeab4424728a42297cc5a9cbcf36a"
+      }
+    ]
+  },
+  "primary_metric": {
+    "name": "certified_fraction_within_external_budget",
+    "source": "per-attempt result.json records[0].adaptive.conclusion plus external exit status"
+  },
+  "repository": {
+    "local_declared_commit": "5b62c325f720ea6164513b2185698d2e639a9275",
+    "remote_git_state": "snapshot without .git"
+  },
+  "schema_version": 1,
+  "secondary_metrics": [
+    "certified_depth",
+    "adaptive.time_sec",
+    "final_gap"
+  ],
+  "stop_conditions": [
+    "baseline structural mismatch other than timing",
+    "G0 hash mismatch",
+    "campaign wall budget exhausted",
+    "any request to broaden setting or image set"
+  ],
+  "supersedes_config": "e3_config.json",
+  "supersedes_reason": "attempt01 omitted SNNV_LP_BACKEND=highspy and SNNV_HIGHS_THREADS=1; failed baseline retained",
+  "treatment": {
+    "adaptive_max_depth": 20,
+    "adaptive_timeout_seconds": 600,
+    "beta": 0.9,
+    "commands_by_image": {
+      "0": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img0_attempt02/result.json",
+      "1": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 1 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img1_attempt02/result.json",
+      "10": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 10 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img10_attempt02/result.json",
+      "11": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 11 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img11_attempt02/result.json",
+      "2": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 2 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/result.json",
+      "3": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 3 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img3_attempt02/result.json",
+      "4": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 4 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img4_attempt02/result.json",
+      "5": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 5 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img5_attempt02/result.json",
+      "6": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 6 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img6_attempt02/result.json",
+      "7": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 7 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img7_attempt02/result.json"
+    },
+    "dataset": "MNIST",
+    "epsilon": 0.1,
+    "include_orig_19d1l": false,
+    "k": 20,
+    "lp_backend": "highspy",
+    "methods": [
+      "adaptive"
+    ],
+    "n_dark": 15,
+    "n_light": 5,
+    "num_steps": 10,
+    "pixel_seed": 0,
+    "setting": "15D+5L",
+    "threshold": 1.0,
+    "workers": 2
+  }
+}

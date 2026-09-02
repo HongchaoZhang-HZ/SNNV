@@ -1,0 +1,19 @@
+{
+  "verdict": "PASS",
+  "dataset": "fashion-mnist",
+  "sample_id": 0,
+  "image_idx": 0,
+  "label": 9,
+  "pred": 9,
+  "selected_indices": [387, 408, 475, 511, 566],
+  "choice_counts": [1, 2, 2, 1, 1],
+  "n_lambda": 4,
+  "exact_certified": true,
+  "exact_gap": 4.0,
+  "adaptive_certified": true,
+  "adaptive_depth_reached": 0,
+  "source_sha256": "95c8ccdb9b65e7b55f2db142f2e6635f6351ea2c7c941db7226fb9e54eb29bea",
+  "checkpoint_sha256": "dd47668ee74fd1e1a87565ad102b2281d5918b8d0a1680189608ef6ea5c655fc",
+  "instance_sha256": "797ad8a344a017f47650c561ad08c6162a5ca9ab30b0869d6897dbb582aae157",
+  "weights_sha256": "38ae02107a7b4ce2ed210fc4a117785cf101a6435a5b0c7080f7ad51876554ae"
+}

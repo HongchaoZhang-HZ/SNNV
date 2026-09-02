@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-08-14T06:35:29.329290+00:00",
+  "deviations": [
+    "environment.json pip freeze exited 1 because the venv has no pip module; environment_extended.json separately recorded the five relevant package versions via importlib.metadata.",
+    "environment_extended.json gpu_check ran without the frozen environment and reported the host GPU as visible; this supplement checks the actual frozen execution environment used by every attempt."
+  ],
+  "execution_command_evidence": "All 30 immutable command.txt files begin with env CUDA_VISIBLE_DEVICES= and use CPU-only script defaults.",
+  "frozen_execution_probe": {
+    "command": [
+      "/usr/bin/env",
+      "CUDA_VISIBLE_DEVICES=",
+      "PYTHONHASHSEED=0",
+      "OMP_NUM_THREADS=1",
+      "MKL_NUM_THREADS=1",
+      "OPENBLAS_NUM_THREADS=1",
+      "SNNV_LP_BACKEND=highspy",
+      "SNNV_HIGHS_THREADS=1",
+      "/home/hongchao/SNNV/.venv/bin/python3",
+      "-c",
+      "import torch; print({'cuda_available': torch.cuda.is_available(), 'cuda_device_count': torch.cuda.device_count(), 'default_device': str(torch.empty(1).device)})"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "{'cuda_available': False, 'cuda_device_count': 0, 'default_device': 'cpu'}"
+  },
+  "purpose": "Supplement the retained environment captures with the exact frozen execution visibility check."
+}

@@ -1,0 +1,8 @@
+{
+  "artifact_path": "results/cifar10_retrain_eps_sweep_20260814/baseline/result.json",
+  "checkpoint_fingerprint": "sha256:f0b750d4ce196ae8c17b4e07890752cbff4303c9bb7123b4d796509a6a2b9b8c",
+  "code_fingerprint": "sha256:6c33376898056cb512b6be80b5303de53d7ba1d4074e26696ebbace48368310a",
+  "experiment_id": "cifar10_old_checkpoint_clean_accuracy",
+  "run_id": "cifar10_old_checkpoint_clean_accuracy_attempt01",
+  "timeout_seconds": 1800
+}

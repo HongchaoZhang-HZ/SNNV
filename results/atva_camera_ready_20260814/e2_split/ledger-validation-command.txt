@@ -1,0 +1,1 @@
+/home/hongchao/SNNV/.venv/bin/python3 results/atva_camera_ready_20260814/g0_env/experiment-ledger.py validate --ledger results/atva_camera_ready_20260814/e2_split/experiment-ledger.json --root results/atva_camera_ready_20260814

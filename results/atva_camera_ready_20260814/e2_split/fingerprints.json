@@ -1,0 +1,18 @@
+{
+  "campaign_declared_commit": "5b62c325",
+  "captured_at_utc": "2026-08-14T06:21:06.180240+00:00",
+  "files": [
+    {
+      "g0_match": true,
+      "path": "experiments/adaptive_deep_cert_search.py",
+      "sha256": "158fa0cd3c77bbb3ca196584219bfdd47889fdfeaa6092fa233868442fcb7f08"
+    },
+    {
+      "g0_match": true,
+      "path": "experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt",
+      "sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+    }
+  ],
+  "g0_manifest": "results/atva_camera_ready_20260814/g0_env/code_and_checkpoint.sha256",
+  "remote_git_repository": false
+}

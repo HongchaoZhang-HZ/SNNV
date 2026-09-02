@@ -1,0 +1,44 @@
+{
+  "captured_at_utc": "2026-08-14T06:06:56.915018+00:00",
+  "git_commit": {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 128,
+    "stderr": "fatal: not a git repository (or any of the parent directories): .git",
+    "stdout": ""
+  },
+  "git_status": {
+    "command": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "exit_code": 128,
+    "stderr": "fatal: not a git repository (or any of the parent directories): .git",
+    "stdout": ""
+  },
+  "machine": "x86_64",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "python": {
+    "executable": "/home/hongchao/SNNV/.venv/bin/python3",
+    "version": "3.13.14"
+  },
+  "python_packages": {
+    "command": [
+      "/home/hongchao/SNNV/.venv/bin/python3",
+      "-m",
+      "pip",
+      "freeze",
+      "--disable-pip-version-check"
+    ],
+    "exit_code": 1,
+    "stderr": "/home/hongchao/SNNV/.venv/bin/python3: No module named pip",
+    "stdout": ""
+  },
+  "selected_environment": {
+    "VIRTUAL_ENV": "/home/hongchao/SNNV/.venv"
+  }
+}

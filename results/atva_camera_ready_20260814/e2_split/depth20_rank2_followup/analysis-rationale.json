@@ -1,0 +1,20 @@
+{
+  "falsification": "No outcome or certified-depth difference and no lower solved-subproblem count for influence under the same retained budget.",
+  "frozen_at_utc": "2026-08-14T06:52:30.220781+00:00",
+  "hypothesis": "The rank-2 influence ordering will preserve a lower solved-subproblem cost, or reach a different outcome/certified depth, when the shared depth cap is extended to 20.",
+  "not_new_rq": true,
+  "schema_version": 1,
+  "timing_policy": "descriptive_only_due_to_concurrency",
+  "trigger": {
+    "observed_outcome": "unknown_depth_cap",
+    "rank": 2,
+    "sample": 2,
+    "solved_subproblems_through_depth_6": {
+      "choice-influence": 418,
+      "influence": 280,
+      "selected": 418
+    },
+    "source": "e2_split/paired-analysis.json",
+    "structural_depth_trajectory_difference": true
+  }
+}

@@ -1,0 +1,1 @@
+{"method": "seong_smt", "sample_id": 0, "image_idx": 0, "label": 9, "status": "timeout", "solver_status": "timeout", "build_time_s": 2.2265869611874223, "solve_time_s": 600.175995985046, "runtime_s": 602.4025829462335, "max_rss_raw": 350488, "n_assertions": 2901}

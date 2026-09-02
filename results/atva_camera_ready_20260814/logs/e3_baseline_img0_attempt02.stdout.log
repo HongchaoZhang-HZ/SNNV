@@ -1,0 +1,10 @@
+[row] 17D+3L eps=0.1 img=0 seed=0 total_cells=2,324,522,934
+    adaptive depth=0 solved=1 certified=1 unknown=0
+  adaptive: certified depth=0 delta=4.313379347766913 0.11s
+
+=== Foreground-fraction frontier summary ===
+        17D+3L eps=0.10 cells=2.3e9  adaptive=certified(d=0,delta=4.313379347766913,0.1s)
+
+Adaptive certified settings: ['17D+3L']
+Counterexample settings: none
+Outputs: /home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.json, /home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.csv, /home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.tex

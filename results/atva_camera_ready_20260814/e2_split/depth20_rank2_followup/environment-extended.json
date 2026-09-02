@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-08-14T06:52:30.221324+00:00",
+  "frozen_environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "0",
+    "SNNV_HIGHS_THREADS": "1",
+    "SNNV_LP_BACKEND": "highspy"
+  },
+  "hostname": "vortex-isis",
+  "package_probe": {
+    "command": [
+      "/home/hongchao/SNNV/.venv/bin/python3",
+      "-c",
+      "import importlib.metadata as m, torch; print({'highspy':m.version('highspy'),'numpy':m.version('numpy'),'scipy':m.version('scipy'),'torch':m.version('torch'),'torchvision':m.version('torchvision'),'cuda_available':torch.cuda.is_available(),'cuda_device_count':torch.cuda.device_count(),'default_device':str(torch.empty(1).device)})"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "{'highspy': '1.14.0', 'numpy': '2.3.3', 'scipy': '1.16.2', 'torch': '2.8.0', 'torchvision': '0.23.0', 'cuda_available': False, 'cuda_device_count': 0, 'default_device': 'cpu'}"
+  },
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "portable_capture_deviation": "pip freeze is unavailable because the venv has no pip module; exact relevant package versions are retained in the frozen environment probe.",
+  "portable_capture_source": "environment.json",
+  "schema_version": 1
+}

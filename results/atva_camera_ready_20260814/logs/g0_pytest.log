@@ -1,0 +1,66 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.2, pluggy-1.6.0
+rootdir: /home/hongchao/SNNV
+configfile: pyproject.toml
+collected 290 items / 1 deselected / 5 skipped / 289 selected
+
+tests/test_ConvSNN.py ........                                           [  2%]
+tests/test_DecomposedLayer.py ......                                     [  4%]
+tests/test_DecompositionEngine.py ..........                             [  8%]
+tests/test_EffectiveSynapses.py ...............                          [ 13%]
+tests/test_SNNContainer.py ........................                      [ 21%]
+tests/test_SpikingPattern.py ................................            [ 32%]
+tests/test_build_results_viz_data.py ssssss                              [ 34%]
+tests/test_cbf_reach.py ..........                                       [ 38%]
+tests/test_end_to_end_integration.py ....xs..                            [ 41%]
+tests/test_ftf_boolean_spikes_alignment.py ......                        [ 43%]
+tests/test_ftf_star_rep.py .......                                       [ 45%]
+tests/test_image_star.py ...........                                     [ 49%]
+tests/test_image_zono.py ...........                                     [ 53%]
+tests/test_import_hygiene.py .                                           [ 53%]
+tests/test_lp_robust.py .........                                        [ 56%]
+tests/test_multilayer_propagation.py ..                                  [ 57%]
+tests/test_paper_verifier_nlayer.py ...                                  [ 58%]
+tests/test_paper_verifier_regression.py ..                               [ 59%]
+tests/test_propagate_symbolic_temporal.py ......x..                      [ 62%]
+tests/test_rate_coding_pipeline.py ...........                           [ 66%]
+tests/test_set_conversions.py .............                              [ 70%]
+tests/test_star.py ........................................              [ 84%]
+tests/test_symbolic_completeness.py ....                                 [ 85%]
+tests/test_symbolic_lif_complete.py ....                                 [ 87%]
+tests/test_zono.py .....................................                 [100%]
+
+=============================== warnings summary ===============================
+tests/test_ConvSNN.py::TestConvSNN::test_forward_pass
+tests/test_cbf_reach.py::test_reach_bounds_for_model_matches_manual
+  /home/hongchao/SNNV/.venv/lib/python3.13/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+    warnings.warn("Can't initialize NVML")
+
+tests/test_DecomposedLayer.py::TestDecomposedLayerTemporalPropagation::test_lif_layer_propagation_numeric
+  /home/hongchao/SNNV/src/snn_decomp/sets/temporal_zono.py:1163: RuntimeWarning: invalid value encountered in matmul
+    star_t.V[:, 1:].astype(np.float64) @ alpha
+
+tests/test_multilayer_propagation.py::TestMultiLayerPropagation::test_two_layer_mlp_symbolic_propagation
+  /home/hongchao/SNNV/.venv/lib/python3.13/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_multilayer_propagation.py::TestMultiLayerPropagation::test_two_layer_mlp_symbolic_propagation returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+tests/test_star.py::TestStarEdgeCases::test_state_bounds_caching
+  /home/hongchao/SNNV/src/snn_decomp/sets/star.py:564: RuntimeWarning: invalid value encountered in multiply
+    generators * self.pred_lb[None, :],
+
+tests/test_star.py::TestStarEdgeCases::test_state_bounds_caching
+  /home/hongchao/SNNV/src/snn_decomp/sets/star.py:565: RuntimeWarning: invalid value encountered in multiply
+    generators * self.pred_ub[None, :],
+
+tests/test_star.py::TestStarEdgeCases::test_state_bounds_caching
+  /home/hongchao/SNNV/src/snn_decomp/sets/star.py:569: RuntimeWarning: invalid value encountered in multiply
+    generators * self.pred_ub[None, :],
+
+tests/test_star.py::TestStarEdgeCases::test_state_bounds_caching
+  /home/hongchao/SNNV/src/snn_decomp/sets/star.py:570: RuntimeWarning: invalid value encountered in multiply
+    generators * self.pred_lb[None, :],
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+===== 280 passed, 12 skipped, 1 deselected, 2 xfailed, 8 warnings in 9.61s =====

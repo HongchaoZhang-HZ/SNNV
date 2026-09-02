@@ -1,0 +1,17 @@
+{
+  "artifact_copy_policy": "Only the follow-up directory, the referenced original selected-rank2 baseline directory, and its log were copied into a temporary campaign-shaped artifact root.",
+  "captured_at_utc": "2026-08-14T07:21:53.862442+00:00",
+  "command": "python3 <AgentTeam>/skills/foundation/run-computational-experiments/scripts/experiment-ledger.py validate --ledger <temporary-campaign-root>/e2_split/depth20_rank2_followup/experiment-ledger.json --root <temporary-campaign-root>",
+  "exit_code": 0,
+  "output": {
+    "errors": [],
+    "experiment_count": 4,
+    "ledger_sha256": "a9017545b6c6505876aa3bcdc233e1a5e50938ebab0ed1ec305d89c130982a52",
+    "verdict": "PASS"
+  },
+  "schema_version": 1,
+  "temporary_artifact_root": "/var/folders/bl/380wlh9d38n43ybwdhvqg8tc0000gn/T/tmp.JQDMJnzVWA/campaign",
+  "validation_host_platform": "macOS local client",
+  "validator": "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/AgentTeam/skills/foundation/run-computational-experiments/scripts/experiment-ledger.py",
+  "validator_sha256": "045604edbbc77dfddc32f23d9b30b92c565a13d28a5b87341362534a048a6bfe"
+}

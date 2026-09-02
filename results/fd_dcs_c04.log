@@ -1,0 +1,187 @@
+warning: `VIRTUAL_ENV=/Users/ericzhang/miniconda3` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+[row] 19D+1L eps=0.2 img=11 seed=0 total_cells=1,374,389,534,720
+  full_depth: unknown cov=8.96e-05% 300.0s
+  dcs: unknown cov=8.07e-05% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=1 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000133% 300.0s
+  dcs: unknown cov=0.000137% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=2 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000133% 300.0s
+warning: `VIRTUAL_ENV=/Users/ericzhang/miniconda3` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+[skip] 19D+1L eps=0.2 img=11 seed=0 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=1 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=2 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[row] 19D+1L eps=0.2 img=11 seed=3 total_cells=1,374,389,534,720
+  full_depth: unknown cov=7.26e-05% 300.0s
+  dcs: unknown cov=8.29e-05% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=4 total_cells=824,633,720,832
+  full_depth: unknown cov=0.00013% 300.0s
+  dcs: unknown cov=0.000139% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=5 total_cells=1,099,511,627,776
+  full_depth: not_robust cov=2.73e-10% 0.0s
+  dcs: not_robust cov=2.73e-10% 0.0s
+[row] 19D+1L eps=0.2 img=11 seed=6 total_cells=1,374,389,534,720
+  full_depth: unknown cov=8e-05% 300.0s
+  dcs: unknown cov=7.91e-05% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=7 total_cells=1,099,511,627,776
+  full_depth: unknown cov=9.49e-05% 300.0s
+  dcs: unknown cov=0.000102% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=8 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000135% 300.0s
+  dcs: unknown cov=0.000138% 300.0s
+[row] 19D+1L eps=0.2 img=11 seed=9 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000137% 300.0s
+  dcs: unknown cov=0.00014% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=0 total_cells=824,633,720,832
+  full_depth: unknown cov=0.00014% 300.0s
+  dcs: unknown cov=0.000141% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=1 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000136% 300.0s
+  dcs: unknown cov=0.000137% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=2 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000135% 300.0s
+  dcs: unknown cov=0.000142% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=3 total_cells=1,374,389,534,720
+  full_depth: unknown cov=8.62e-05% 300.0s
+  dcs: unknown cov=7.94e-05% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=4 total_cells=1,099,511,627,776
+  full_depth: unknown cov=9.76e-05% 300.0s
+  dcs: unknown cov=0.000102% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=5 total_cells=1,374,389,534,720
+  full_depth: unknown cov=7.94e-05% 300.0s
+  dcs: unknown cov=8.7e-05% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=6 total_cells=1,099,511,627,776
+warning: `VIRTUAL_ENV=/Users/ericzhang/miniconda3` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+[skip] 19D+1L eps=0.2 img=11 seed=0 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=1 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=2 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=3 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=4 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=5 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=6 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=7 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=8 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=11 seed=9 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=12 seed=0 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=12 seed=1 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=12 seed=2 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=12 seed=3 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=12 seed=4 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[skip] 19D+1L eps=0.2 img=12 seed=5 already in /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json
+[row] 19D+1L eps=0.2 img=12 seed=6 total_cells=1,099,511,627,776
+  full_depth: unknown cov=0.000104% 300.0s
+  dcs: unknown cov=0.000112% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=7 total_cells=1,099,511,627,776
+  full_depth: unknown cov=0.000114% 300.0s
+  dcs: unknown cov=0.000115% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=8 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000147% 300.0s
+  dcs: unknown cov=0.000147% 300.0s
+[row] 19D+1L eps=0.2 img=12 seed=9 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000134% 300.0s
+  dcs: unknown cov=2.76e-05% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=0 total_cells=1,099,511,627,776
+  full_depth: unknown cov=7.16e-05% 300.0s
+  dcs: unknown cov=0.000123% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=1 total_cells=1,099,511,627,776
+  full_depth: unknown cov=0.000133% 300.0s
+  dcs: unknown cov=0.000134% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=2 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000182% 300.0s
+  dcs: unknown cov=0.000173% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=3 total_cells=1,374,389,534,720
+  full_depth: unknown cov=0.000105% 300.0s
+  dcs: unknown cov=0.000107% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=4 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000177% 300.0s
+  dcs: unknown cov=0.000167% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=5 total_cells=1,099,511,627,776
+  full_depth: unknown cov=0.000127% 300.0s
+  dcs: unknown cov=0.000126% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=6 total_cells=1,099,511,627,776
+  full_depth: unknown cov=0.000131% 300.0s
+  dcs: unknown cov=0.000131% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=7 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000169% 300.0s
+  dcs: unknown cov=0.000174% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=8 total_cells=1,099,511,627,776
+  full_depth: unknown cov=0.000133% 300.0s
+  dcs: unknown cov=0.000131% 300.0s
+[row] 19D+1L eps=0.2 img=13 seed=9 total_cells=824,633,720,832
+  full_depth: unknown cov=0.000132% 300.0s
+  dcs: unknown cov=0.000164% 300.0s
+
+=== Foreground-fraction frontier summary ===
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=8.96e-05%)  dcs=unknown(cov=8.07e-05%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000137%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000133%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=7.26e-05%)  dcs=unknown(cov=8.29e-05%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.00013%)  dcs=unknown(cov=0.000139%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=not_robust(cov=2.73e-10%)  dcs=not_robust(cov=2.73e-10%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=8e-05%)  dcs=unknown(cov=7.91e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=9.49e-05%)  dcs=unknown(cov=0.000102%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000135%)  dcs=unknown(cov=0.000138%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000137%)  dcs=unknown(cov=0.00014%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.00014%)  dcs=unknown(cov=0.000141%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000136%)  dcs=unknown(cov=0.000137%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000135%)  dcs=unknown(cov=0.000142%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=8.62e-05%)  dcs=unknown(cov=7.94e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=9.76e-05%)  dcs=unknown(cov=0.000102%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=7.94e-05%)  dcs=unknown(cov=8.7e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000104%)  dcs=unknown(cov=0.000112%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000114%)  dcs=unknown(cov=0.000115%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000147%)  dcs=unknown(cov=0.000147%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000134%)  dcs=unknown(cov=2.76e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=7.16e-05%)  dcs=unknown(cov=0.000123%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000134%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000182%)  dcs=unknown(cov=0.000173%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=0.000105%)  dcs=unknown(cov=0.000107%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000177%)  dcs=unknown(cov=0.000167%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000127%)  dcs=unknown(cov=0.000126%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000131%)  dcs=unknown(cov=0.000131%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000169%)  dcs=unknown(cov=0.000174%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000131%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000132%)  dcs=unknown(cov=0.000164%)
+
+Adaptive certified settings: none
+Counterexample settings: ['19D+1L']
+Outputs: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json, /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.csv, /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.tex
+warning: `VIRTUAL_ENV=/Users/ericzhang/miniconda3` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+[row] 19D+1L eps=0.2 img=11 seed=2 total_cells=824,633,720,832
+  dcs: unknown cov=0.000147% 300.0s
+
+=== Foreground-fraction frontier summary ===
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=8.96e-05%)  dcs=unknown(cov=8.07e-05%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000137%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000147%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=7.26e-05%)  dcs=unknown(cov=8.29e-05%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.00013%)  dcs=unknown(cov=0.000139%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=not_robust(cov=2.73e-10%)  dcs=not_robust(cov=2.73e-10%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=8e-05%)  dcs=unknown(cov=7.91e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=9.49e-05%)  dcs=unknown(cov=0.000102%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000135%)  dcs=unknown(cov=0.000138%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000137%)  dcs=unknown(cov=0.00014%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.00014%)  dcs=unknown(cov=0.000141%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000136%)  dcs=unknown(cov=0.000137%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000135%)  dcs=unknown(cov=0.000142%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=8.62e-05%)  dcs=unknown(cov=7.94e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=9.76e-05%)  dcs=unknown(cov=0.000102%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=7.94e-05%)  dcs=unknown(cov=8.7e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000104%)  dcs=unknown(cov=0.000112%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000114%)  dcs=unknown(cov=0.000115%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000147%)  dcs=unknown(cov=0.000147%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000134%)  dcs=unknown(cov=2.76e-05%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=7.16e-05%)  dcs=unknown(cov=0.000123%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000134%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000182%)  dcs=unknown(cov=0.000173%)
+        19D+1L eps=0.20 cells=1.4e12  full_depth=unknown(cov=0.000105%)  dcs=unknown(cov=0.000107%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000177%)  dcs=unknown(cov=0.000167%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000127%)  dcs=unknown(cov=0.000126%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000131%)  dcs=unknown(cov=0.000131%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000169%)  dcs=unknown(cov=0.000174%)
+        19D+1L eps=0.20 cells=1.1e12  full_depth=unknown(cov=0.000133%)  dcs=unknown(cov=0.000131%)
+        19D+1L eps=0.20 cells=8.2e11  full_depth=unknown(cov=0.000132%)  dcs=unknown(cov=0.000164%)
+
+Adaptive certified settings: none
+Counterexample settings: ['19D+1L']
+Outputs: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.json, /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.csv, /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/rand19d1l_fd_dcs_300s_c04.tex

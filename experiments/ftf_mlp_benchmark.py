@@ -398,8 +398,12 @@ def collect_correct_samples(model, test_ds, args):
 
 
 def verify_sample(model, image_flat: np.ndarray, label: int, epsilon: float,
-                  k: int, num_steps: int, mode: str = "full"):
-    indices = select_pixels(image_flat, k)
+                  k: int, num_steps: int, mode: str = "full",
+                  pixel_indices: np.ndarray | None = None):
+    indices = (
+        np.asarray(pixel_indices, dtype=int)
+        if pixel_indices is not None else select_pixels(image_flat, k)
+    )
     lb, ub = make_bounds(image_flat, indices, epsilon)
     base_lat = latency_from_values(torch.from_numpy(image_flat).float(), num_steps).numpy()
 

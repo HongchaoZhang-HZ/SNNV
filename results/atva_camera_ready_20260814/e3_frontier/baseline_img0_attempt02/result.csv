@@ -1,0 +1,2 @@
+sample_id,pixel_seed,eps,setting,n_dark,n_light,k,total_cells,adaptive_conclusion,adaptive_depth,adaptive_delta,adaptive_time_sec,full_depth_conclusion,full_depth_coverage_pct,full_depth_time_sec,dcs_conclusion,dcs_coverage_pct,dcs_time_sec
+0,0,0.1,17D+3L,17,3,20,2324522934,certified,0,4.313379347766913,0.110,,,,,,

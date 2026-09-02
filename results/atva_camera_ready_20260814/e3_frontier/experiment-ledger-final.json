@@ -1,0 +1,1706 @@
+{
+  "artifact_root": "/home/hongchao/SNNV/results/atva_camera_ready_20260814",
+  "campaign": "E3-foreground-fraction-frontier-20260814",
+  "campaign_metric": {
+    "name": "certified_fraction_within_external_budget",
+    "source_path": "e3_frontier/aggregate_summary.json",
+    "source_sha256": "40ce3c57c54391f2ef57ceacf3d5a186c9a41d217d154bd83b227b965f7a16a7",
+    "value": 0.7
+  },
+  "config_history": [
+    {
+      "path": "e3_frontier/e3_config.json",
+      "sha256": "01c38a236f6cbd46255d6b9e9608f2690db6691d75a2c8ba82580cf34c563360",
+      "status": "failed_gate"
+    },
+    {
+      "path": "e3_frontier/e3_config_attempt02.json",
+      "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e",
+      "status": "executed"
+    }
+  ],
+  "experiments": [
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config.json",
+          "sha256": "01c38a236f6cbd46255d6b9e9608f2690db6691d75a2c8ba82580cf34c563360"
+        },
+        {
+          "path": "e3_frontier/experiment-charter.md",
+          "sha256": "704b887240bb669feb498e7d546df6075b1b97b2de23b46c20f9590c2f8c74bd"
+        },
+        {
+          "path": "e3_frontier/environment.json",
+          "sha256": "a92708bab398432d75e2adf9e04a6d0af81cc607dc85304cd1aa53de4db88d00"
+        },
+        {
+          "path": "e3_frontier/runtime_probe.json",
+          "sha256": "bb7b2f134d56065efd87a06049f15a91bab4c039be8ed808fd67201a376ce17f"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/result.json",
+          "sha256": "43016703c2f4c0d6c0bea20b2cacd8983bdd7916263eb442c9f704bacaa05c3b"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/result.csv",
+          "sha256": "03c27407893d5994f67c2e320efa32cc653a286d8511da50b75f09dc42191439"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/result.tex",
+          "sha256": "6501ada833be4bdc7ed18210e9a88ccc4edeaa08a9f94c30c95d031c5d4b3145"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/status.json",
+          "sha256": "2db028c4ffb9222519175d158c103b8f0033631e58bb6c0341cd4be6451fd02c"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/baseline_comparison.json",
+          "sha256": "9324caae6f7c805cb21e760a9c7a94d24d65e9917e1ec2b5dc7074fd4a145d47"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt01/backend_diagnosis.json",
+          "sha256": "26c23563797f5f7550fafed388e596be2a7517205e0229ea96d5628a09bb49fc"
+        },
+        {
+          "path": "logs/e3_baseline_img0_attempt01.stdout.log",
+          "sha256": "698d152b75fd7b06b1e5c6794241e8e670f658fe985e8aa5d5e13d4430750ed1"
+        },
+        {
+          "path": "logs/e3_baseline_img0_attempt01.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "baseline": true,
+      "baseline_id": null,
+      "budget_seconds": 660,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 17D+3L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 300 --adaptive-timeout 20 --adaptive-max-depth 20 --workers 4 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt01/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 20,
+        "attempt_kind": "baseline",
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "effective_lp_backend": "scipy",
+        "epsilon": 0.1,
+        "expected_lp_backend": "highspy",
+        "external_timeout_seconds": 660,
+        "image_idx": 0,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "methods": [
+          "adaptive"
+        ],
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "17D+3L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 300,
+        "workers": 4
+      },
+      "config_hash": "2b65e3a1f79503d5106214c62c70678b81dd3e19c36ebc5ca5fdd349eb1ccc57",
+      "elapsed_seconds": 1.6880777422338724,
+      "environment": {
+        "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "cpu_count": 64,
+        "cuda_visible_devices": "unset; commands do not request CUDA",
+        "hostname": "vortex-isis",
+        "machine": "x86_64",
+        "packages": {
+          "highspy": "1.14.0",
+          "numpy": "2.3.3",
+          "scipy": "1.16.2",
+          "torch": "2.8.0"
+        },
+        "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+        "python": {
+          "executable": "/home/hongchao/SNNV/.venv/bin/python",
+          "version": "3.13.14"
+        },
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0"
+        },
+        "timeout_version": "timeout (GNU coreutils) 8.32"
+      },
+      "exit_code": 0,
+      "failure_reason": "Structural baseline mismatch: retained meta.lp_backend=highspy but reproduction meta.lp_backend=scipy because SNNV_LP_BACKEND=highspy was omitted from the frozen command. Stopped before treatment; no rerun.",
+      "hypothesis": "The frozen environment reproduces the retained 17D+3L epsilon=0.10 pixel_seed=0 query structurally before E3 treatment.",
+      "id": "e3-baseline-img0-attempt01",
+      "metric": {
+        "name": "baseline_structural_match",
+        "source_path": "e3_frontier/baseline_img0_attempt01/baseline_comparison.json",
+        "value": false
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.12955833598971367,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 4.313379347766913
+      },
+      "status": "failed"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt02/result.json",
+          "sha256": "8572aba35737336f854c1fc42647fc5d3a904beba6698dca1c783e11ef6dba1f"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt02/result.csv",
+          "sha256": "d8ccc454ddae03907ab1ecbe19ee1f3d3465256eb42b10c7e83fb69353dcc6b6"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt02/result.tex",
+          "sha256": "9347b61f05634dc1b0c00e6397494477ce25cc0f081bb3991c7777a77ff53fee"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt02/status.json",
+          "sha256": "13d49c62750ec40941beb2ee5d458f00c3e40e425c324c31a01b29ed25c8473a"
+        },
+        {
+          "path": "e3_frontier/baseline_img0_attempt02/baseline_comparison.json",
+          "sha256": "e64e939bf5ecd5dc672febbcfa8e623f5e7154ab3bd0ff9c223d1c5d91f108b0"
+        },
+        {
+          "path": "logs/e3_baseline_img0_attempt02.stdout.log",
+          "sha256": "cac70bef2f93bd4d6ceec8584e7b675468bf05dc5a6873d5d1eb9f78644dd0be"
+        },
+        {
+          "path": "logs/e3_baseline_img0_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "baseline": true,
+      "baseline_id": null,
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 17D+3L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 300 --adaptive-timeout 20 --adaptive-max-depth 20 --workers 4 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 20,
+        "attempt_kind": "baseline",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 0,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "17D+3L",
+        "supersedes": "e3-baseline-img0-attempt01",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 300,
+        "workers": 4
+      },
+      "config_hash": "7fd10de90748b774b6adb418ef05dc1964db4b52c560d620e7187e7a728e0b4a",
+      "elapsed_seconds": 1.649928716942668,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "The corrected frozen highspy environment reproduces the retained 17D+3L epsilon=0.10 pixel_seed=0 query structurally before E3 treatment.",
+      "id": "e3-baseline-img0-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "baseline_structural_match",
+        "source_path": "e3_frontier/baseline_img0_attempt02/baseline_comparison.json",
+        "value": true
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.10985193494707346,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 4.313379347766913
+      },
+      "status": "success",
+      "supersedes": "e3-baseline-img0-attempt01"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img0_attempt02/status.json",
+          "sha256": "0a94bbfb3566077eef3b93b2dde731c4ab76c7bb9be90f861ae9ff1719faad28"
+        },
+        {
+          "path": "logs/e3_treatment_img0_attempt02.stdout.log",
+          "sha256": "0f62e05e49efe7c591fd1787f5a0d20d13b3a4e468e6aaa2b97c774e282c088e"
+        },
+        {
+          "path": "logs/e3_treatment_img0_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img0_attempt02/result.json",
+          "sha256": "d7b3d91d5bae474e95cc51ce738da4d6dde40930d73f09e126bafe34ae5c9aad"
+        },
+        {
+          "path": "e3_frontier/treatment_img0_attempt02/result.csv",
+          "sha256": "aa904390f554eaebeb2b00d969c387b17962032170aaa5c111e008174ca5700d"
+        },
+        {
+          "path": "e3_frontier/treatment_img0_attempt02/result.tex",
+          "sha256": "13d36483bc065bc779a6d7acc6106bf033f3976db95c32586ea86e6184bc5e7a"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 0 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img0_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 0,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "21652cd5d40dfec09bfe7c71f77ed68a206683e29e8fd4789eefa681ad457a7f",
+      "elapsed_seconds": 1.9457557555288076,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img0-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img0_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.08580338023602962,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "depth_reached": 0,
+        "final_gap": 1.8523861227034009,
+        "internal_timed_out": false,
+        "num_subproblems": 1
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img1_attempt02/status.json",
+          "sha256": "92ad08fab2541a9ed92eeb3c93dbade0fd356f0c29ea6ad48fc65d17d2f3e6c9"
+        },
+        {
+          "path": "logs/e3_treatment_img1_attempt02.stdout.log",
+          "sha256": "0039e546fc9fa756ce1af8b3c8c1e267a5ab13dfcdd184cbebc444fb3c81d189"
+        },
+        {
+          "path": "logs/e3_treatment_img1_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img1_attempt02/result.json",
+          "sha256": "2aa640479379cc527ef2fbba6e6b80324a43d0a1e51eb3315084a3d429b8514e"
+        },
+        {
+          "path": "e3_frontier/treatment_img1_attempt02/result.csv",
+          "sha256": "c1e88bb3e758ce795c5fc0540fc6d8e31bd87d02171d265fa165fe602f6985f7"
+        },
+        {
+          "path": "e3_frontier/treatment_img1_attempt02/result.tex",
+          "sha256": "aa5e191aa731fa16ccfdc047f0a76a89843b4aaac3bbdc22cf32067d6070ecff"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 1 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img1_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 1,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "515cf047fd9e6a398926547c548d5629b58d085345efdf636ec3eca27bf1315c",
+      "elapsed_seconds": 1.9745572451502085,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img1-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img1_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.10587854962795973,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "depth_reached": 0,
+        "final_gap": 6.25442862882836,
+        "internal_timed_out": false,
+        "num_subproblems": 1
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img2_attempt02/status.json",
+          "sha256": "b98ca3da15ff1ff3f90af43a9e73d860c1f179997cc3660c5e9070ce6c177d04"
+        },
+        {
+          "path": "logs/e3_treatment_img2_attempt02.stdout.log",
+          "sha256": "543071f2129392b4d7fca402c7e025c1acd5e818c8144cac9cf8a93b36e19916"
+        },
+        {
+          "path": "logs/e3_treatment_img2_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img2_attempt02/result.json",
+          "sha256": "512ed0d42cc398b0a315d9014a343f6e9fa6128375ecf7a72b66bb909286a643"
+        },
+        {
+          "path": "e3_frontier/treatment_img2_attempt02/result.csv",
+          "sha256": "111bb8fb2cdec8e58e165f5752624e69b3e1adad7349033955b8656395dd8437"
+        },
+        {
+          "path": "e3_frontier/treatment_img2_attempt02/result.tex",
+          "sha256": "98827440272e48cc80fd41e5fa02a62f3d58132a9e478f8650f8765c4b309a71"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 2 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 2,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "57397b0e7f45382ab35c0f488123ab0251f1e0470d2e228d5efc6a3db4338f50",
+      "elapsed_seconds": 2.2996486043557525,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img2-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img2_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.5254734521731734,
+        "certified_depth": 2,
+        "conclusion": "certified",
+        "depth_reached": 2,
+        "final_gap": 0.8570556039745019,
+        "internal_timed_out": false,
+        "num_subproblems": 13
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img3_attempt02/status.json",
+          "sha256": "4b9d720d2c831f363cb838140eb01cb4968138cc327daac543c812964a9056a1"
+        },
+        {
+          "path": "logs/e3_treatment_img3_attempt02.stdout.log",
+          "sha256": "cdb95a3a609abdb6ad6db1c4f10a46f36af3b8e8bb2487ef61d617ab8e73778b"
+        },
+        {
+          "path": "logs/e3_treatment_img3_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img3_attempt02/result.json",
+          "sha256": "505bdcf647f8491a4c86e1cf3eee734db623eee5bfd0112e8bce91655581b765"
+        },
+        {
+          "path": "e3_frontier/treatment_img3_attempt02/result.csv",
+          "sha256": "8e3b0b6e9673640640c1cabbd9891ebdb719d1222f7c53099493c087f744d5a9"
+        },
+        {
+          "path": "e3_frontier/treatment_img3_attempt02/result.tex",
+          "sha256": "82f853ae7817f4352c08dbad9864386ecf7af71390310e4b9929530d38276b5b"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 3 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img3_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 3,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "094c7dcea34922912217cca5db3a97e576b119949e139c2082bf4ee065250f08",
+      "elapsed_seconds": 1.9838283024728298,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img3-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img3_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.10394945833832026,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "depth_reached": 0,
+        "final_gap": 1.8452491182761204,
+        "internal_timed_out": false,
+        "num_subproblems": 1
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img4_attempt02/status.json",
+          "sha256": "ca79ff73a7184ef7b2c1657fc6e711bcca01078d9bce42490febfc1f2217bab2"
+        },
+        {
+          "path": "logs/e3_treatment_img4_attempt02.stdout.log",
+          "sha256": "1d8d06a006965ba30744504808b0b2e1716c1863276733c724206df6190d59af"
+        },
+        {
+          "path": "logs/e3_treatment_img4_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 4 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img4_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 4,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "fc809912b0f008641823b2862dc8d8b80db5d21dc143f006990404f0b0ae1b6f",
+      "elapsed_seconds": 660.0358002120629,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 124,
+      "external_timeout_seconds": 660,
+      "failure_reason": "GNU timeout reached 660 s and returned exit 124 before result JSON emission; stdout, stderr, and status are retained.",
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img4-attempt02",
+      "kill_grace_seconds": 30,
+      "observed_result": {
+        "adaptive_time_sec": null,
+        "certified_depth": null,
+        "conclusion": "external_timeout",
+        "final_gap": null
+      },
+      "status": "timeout"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img5_attempt02/status.json",
+          "sha256": "82880226fd954a327c7f0a4407a7b8b36842d20d417779841f35aa65636c0a91"
+        },
+        {
+          "path": "logs/e3_treatment_img5_attempt02.stdout.log",
+          "sha256": "691463b8e589a26cbce06dae48cfc715310ffc3e432debfab2008f753f42b93a"
+        },
+        {
+          "path": "logs/e3_treatment_img5_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img5_attempt02/result.json",
+          "sha256": "446f13d8510b58ad470db7b749fad412789473a611b516db227a3d50b9dd90a2"
+        },
+        {
+          "path": "e3_frontier/treatment_img5_attempt02/result.csv",
+          "sha256": "31b6fc1f19b23d686f4c43b63a4edc9863336c07a1c70102576b2b5348562dde"
+        },
+        {
+          "path": "e3_frontier/treatment_img5_attempt02/result.tex",
+          "sha256": "c8eb4731835ece504ba1c7c0dc07edb775164669ec0319017ebe80a66d45dbb9"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 5 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img5_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 5,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "929b596476d8a987431781244f2390f4219e150fbff0c5868514c6fe18b147e6",
+      "elapsed_seconds": 1.9904915913939476,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img5-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img5_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.11789523158222437,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "depth_reached": 0,
+        "final_gap": 3.023717495873048,
+        "internal_timed_out": false,
+        "num_subproblems": 1
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img6_attempt02/status.json",
+          "sha256": "e774d21826d6165261c9aefc2fd5c245a280be5833763b50f1bfc7250fa8a1b9"
+        },
+        {
+          "path": "logs/e3_treatment_img6_attempt02.stdout.log",
+          "sha256": "3e325dcd85db610aebfa1fc0dfdbda70676791b85275b40e140d446fa7a5bd0b"
+        },
+        {
+          "path": "logs/e3_treatment_img6_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img6_attempt02/result.json",
+          "sha256": "a26fe7ea088a84bc77a9bdb0aa5c5eb748ed21c0117d3f5b6c157f639b82e0d5"
+        },
+        {
+          "path": "e3_frontier/treatment_img6_attempt02/result.csv",
+          "sha256": "462bd8ed6991aff610316fdf903c8dbdf0c51f78a35b8a5afff6f113fc522286"
+        },
+        {
+          "path": "e3_frontier/treatment_img6_attempt02/result.tex",
+          "sha256": "10b757534521fda3a30573371c31679c3737050952a948099bcdddf6ff036f28"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 6 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img6_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 6,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "e717793ab4ee0bf9215f5e445ce7ed4ec3433aef5432780abf4612563464b390",
+      "elapsed_seconds": 1.924841090105474,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img6-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img6_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.07869104482233524,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "depth_reached": 0,
+        "final_gap": 0.6110245211192353,
+        "internal_timed_out": false,
+        "num_subproblems": 1
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img7_attempt02/status.json",
+          "sha256": "4c2c54c23f8e224691c415ad74b6b415e157787ec3f4731af98fccbe2af6d987"
+        },
+        {
+          "path": "logs/e3_treatment_img7_attempt02.stdout.log",
+          "sha256": "0de1293a451dfc0c3488a7a2b2bfb86faffcca814f9889d7a57bf18e2a398de7"
+        },
+        {
+          "path": "logs/e3_treatment_img7_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img7_attempt02/result.json",
+          "sha256": "63a6525b99121fcd27bb8a279acd74d9ed87cb9e1855b4c6b7bbac7b8c019efe"
+        },
+        {
+          "path": "e3_frontier/treatment_img7_attempt02/result.csv",
+          "sha256": "44f8cf1f94fcbec5d9de7f07ba720dc2dfae5320f1059bb8ad5670f8694f9026"
+        },
+        {
+          "path": "e3_frontier/treatment_img7_attempt02/result.tex",
+          "sha256": "29900f7996456800bcc4ec333405389231b105a92676e706c8b243c49a7932e4"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 7 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img7_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 7,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "546480a982de4986a04c39637f64c9571551b9cfed7a166aed04ec42c0887331",
+      "elapsed_seconds": 642.092762671411,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img7-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img7_attempt02/result.json",
+        "value": "unknown"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 640.2884870562702,
+        "certified_depth": null,
+        "conclusion": "unknown",
+        "depth_reached": 9,
+        "final_gap": -5.718182523881773,
+        "internal_timed_out": true,
+        "num_subproblems": 25150
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img10_attempt02/status.json",
+          "sha256": "d38c1e30de1079de56d46a40aa9a4013c0e8428da512413cddccbafb50f54785"
+        },
+        {
+          "path": "logs/e3_treatment_img10_attempt02.stdout.log",
+          "sha256": "c5081e72f997fe09d59e767b3ccda851ae5e793870323a870da0494614c4bb09"
+        },
+        {
+          "path": "logs/e3_treatment_img10_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "e3_frontier/treatment_img10_attempt02/result.json",
+          "sha256": "63ecc6396bd0af33ef853b754d249a68dd8df57a933773aa871e2f332e19ee3a"
+        },
+        {
+          "path": "e3_frontier/treatment_img10_attempt02/result.csv",
+          "sha256": "13e5b7e1a2f24d10f547b7fec46e3edd5e18d7f4b8cae9fea25f88434ee7e3c2"
+        },
+        {
+          "path": "e3_frontier/treatment_img10_attempt02/result.tex",
+          "sha256": "8d10128131798b37d9ccab1477300c55e0b4ac69a09813c31ec5f8c20b7deb03"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 10 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img10_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 10,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "06b7ada532aaec96a646dd1ac90c499a000e2ab100ee05ee328c3294259193a3",
+      "elapsed_seconds": 1.950920662842691,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 0,
+      "external_timeout_seconds": 660,
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img10-attempt02",
+      "kill_grace_seconds": 30,
+      "metric": {
+        "name": "adaptive_conclusion",
+        "source_path": "e3_frontier/treatment_img10_attempt02/result.json",
+        "value": "certified"
+      },
+      "observed_result": {
+        "adaptive_time_sec": 0.10149226803332567,
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "depth_reached": 0,
+        "final_gap": 0.3436279120576886,
+        "internal_timed_out": false,
+        "num_subproblems": 1
+      },
+      "status": "success"
+    },
+    {
+      "artifacts": [
+        {
+          "path": "e3_frontier/e3_config_attempt02.json",
+          "sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e"
+        },
+        {
+          "path": "e3_frontier/treatment_img11_attempt02/status.json",
+          "sha256": "1ceb446480abc163e54f9e659070be1d2826210969e322d0f95df825857e40e0"
+        },
+        {
+          "path": "logs/e3_treatment_img11_attempt02.stdout.log",
+          "sha256": "a5e09444f640d4571b6456b4fb79d52fb9741ee5f2d89546a2c03b96e70bacf7"
+        },
+        {
+          "path": "logs/e3_treatment_img11_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "baseline": false,
+      "baseline_id": "e3-baseline-img0-attempt02",
+      "budget_seconds": 690,
+      "code_commit": "5b62c325f720ea6164513b2185698d2e639a9275 (campaign-declared local commit; remote snapshot has no .git)",
+      "command": "cd /home/hongchao/SNNV && env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIGHS_NUM_THREADS=1 SNNV_LP_BACKEND=highspy SNNV_HIGHS_THREADS=1 /usr/bin/timeout --kill-after=30s 660s .venv/bin/python experiments/foreground_fraction_frontier.py --settings 15D+5L --no-orig-19d1l --epsilon 0.10 --k 20 --image-idxs 11 --pixel-seeds 0 --num-steps 10 --beta 0.9 --threshold 1.0 --model-path experiments/outputs/baselines/mnist_table1_seed0_model/ftf_mlp_checkpoint.pt --timeout 600 --adaptive-timeout 600 --adaptive-max-depth 20 --workers 2 --methods adaptive --output results/atva_camera_ready_20260814/e3_frontier/treatment_img11_attempt02/result.json",
+      "config": {
+        "adaptive_max_depth": 20,
+        "adaptive_timeout_seconds": 600,
+        "attempt_kind": "treatment",
+        "attempt_number": 2,
+        "beta": 0.9,
+        "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+        "dataset": "MNIST",
+        "epsilon": 0.1,
+        "external_timeout_seconds": 660,
+        "image_idx": 11,
+        "include_orig_19d1l": false,
+        "k": 20,
+        "kill_grace_seconds": 30,
+        "lp_backend": "highspy",
+        "methods": [
+          "adaptive"
+        ],
+        "n_dark": 15,
+        "n_light": 5,
+        "num_steps": 10,
+        "pixel_seed": 0,
+        "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+        "setting": "15D+5L",
+        "thread_environment": {
+          "HIGHS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "SNNV_HIGHS_THREADS": "1",
+          "SNNV_LP_BACKEND": "highspy"
+        },
+        "threshold": 1.0,
+        "timeout_seconds": 600,
+        "workers": 2
+      },
+      "config_hash": "9732a31b72dc46d79959d24b571de0e04bdf79df21cca53e167ad23fcc165c76",
+      "elapsed_seconds": 660.0374319013208,
+      "environment": {
+        "capture": {
+          "captured_at_utc": "2026-08-14T06:22:19.026959+00:00",
+          "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+          "cpu_count": 64,
+          "cuda_visible_devices": "unset; commands do not request CUDA",
+          "hostname": "vortex-isis",
+          "machine": "x86_64",
+          "packages": {
+            "highspy": "1.14.0",
+            "numpy": "2.3.3",
+            "scipy": "1.16.2",
+            "torch": "2.8.0"
+          },
+          "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+          "python": {
+            "executable": "/home/hongchao/SNNV/.venv/bin/python",
+            "version": "3.13.14"
+          },
+          "script_sha256": "f02264ba5c650147051496affffd1bbffa66f16e900da2c2ca7d053cab448046",
+          "thread_environment": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0"
+          },
+          "timeout_version": "timeout (GNU coreutils) 8.32"
+        },
+        "capture_path": "e3_frontier/runtime_probe.json",
+        "effective_environment": {
+          "python": "/home/hongchao/SNNV/.venv/bin/python",
+          "thread_variables": {
+            "HIGHS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0",
+            "SNNV_HIGHS_THREADS": "1",
+            "SNNV_LP_BACKEND": "highspy"
+          },
+          "timeout_arguments": [
+            "--kill-after=30s",
+            "660s"
+          ],
+          "timeout_binary": "/usr/bin/timeout"
+        }
+      },
+      "exit_code": 124,
+      "external_timeout_seconds": 660,
+      "failure_reason": "GNU timeout reached 660 s and returned exit 124 before result JSON emission; stdout, stderr, and status are retained.",
+      "hypothesis": "Under paired epsilon=0.10, k=20, pixel_seed=0 inputs, increasing foreground pixels from 17D+3L to 15D+5L reduces the adaptive certified fraction within the declared budget.",
+      "id": "e3-treatment-img11-attempt02",
+      "kill_grace_seconds": 30,
+      "observed_result": {
+        "adaptive_time_sec": null,
+        "certified_depth": null,
+        "conclusion": "external_timeout",
+        "final_gap": null
+      },
+      "status": "timeout"
+    }
+  ],
+  "schema_version": 1
+}

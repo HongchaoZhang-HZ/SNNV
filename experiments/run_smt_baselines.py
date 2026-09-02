@@ -398,12 +398,20 @@ def _git_sha(path: Path) -> str:
         return f"unavailable: {exc}"
 
 
-def write_tex_rows(summary: list[dict], path: Path) -> None:
+def write_tex_rows(summary: list[dict], path: Path, dataset: str = "mnist") -> None:
     display = {
         "banerjee_smt": r"Banerjee SMT~\cite{banerjee2023smt}",
         "seong_smt": r"Seong SMT~\cite{seong2024towards}",
         "seong_dcs": r"Seong DCS~\cite{seong2024towards}",
     }
+    dataset_label = {
+        "mnist": "MNIST",
+        "fashion-mnist": "Fashion-MNIST",
+        "fashion_mnist": "Fashion-MNIST",
+        "fashionmnist": "Fashion-MNIST",
+        "cifar10": "CIFAR-10",
+        "gtsrb": "GTSRB",
+    }.get(dataset.lower(), dataset)
     lines = []
     for row in summary:
         method = row["method"]
@@ -415,7 +423,7 @@ def write_tex_rows(summary: list[dict], path: Path) -> None:
             f"{row['timeout']} timeout, {row['unknown']} unknown"
         )
         lines.append(
-            f"{display.get(method, method)} & MNIST & {cov:.1f}/{cert:.1f} "
+            f"{display.get(method, method)} & {dataset_label} & {cov:.1f}/{cert:.1f} "
             f"& -- & {time_s:.3f} & {note} \\\\"
         )
     path.write_text("\n".join(lines) + ("\n" if lines else ""))
@@ -546,7 +554,9 @@ def run(args: argparse.Namespace) -> dict:
     }
     summary_path = out_dir / "smt_baseline_summary.json"
     summary_path.write_text(json.dumps(summary_payload, indent=2))
-    write_tex_rows(summary, out_dir / "table_smt_baseline_rows.tex")
+    write_tex_rows(
+        summary, out_dir / "table_smt_baseline_rows.tex", payload["dataset"]
+    )
     report_path = write_report(
         payload, rows, summary, out_dir, Path(args.baseline_root), args.timeout_s,
         method_limits,

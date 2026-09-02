@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "correction_kind": "retained_reference_path_only",
+  "correction_scope": "Append-only path correction; aggregate, ledger, result, and metric values remain unchanged.",
+  "original_aggregate": {
+    "path": "results/atva_camera_ready_20260814/e3_frontier/aggregate_summary.json",
+    "sha256": "40ce3c57c54391f2ef57ceacf3d5a186c9a41d217d154bd83b227b965f7a16a7"
+  },
+  "original_ledger": {
+    "path": "results/atva_camera_ready_20260814/e3_frontier/experiment-ledger-final.json",
+    "sha256": "60362dcbb8017a8493c559a356cb6ec1a3e4e3191b58523fa702d50a9cb03a4e"
+  },
+  "path_context": {
+    "corrected_local_archive_prefix": "results/mi_server_17d3l_010",
+    "remote_source_host": "mi-server",
+    "remote_source_prefix": "results"
+  },
+  "references": [
+    {
+      "image_idx": 0,
+      "declared_path": "results/rand17d3l_eps010_img0.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img0.json",
+      "expected_sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8",
+      "observed_sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img0.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img0.json"
+    },
+    {
+      "image_idx": 1,
+      "declared_path": "results/rand17d3l_eps010_img1.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img1.json",
+      "expected_sha256": "60fe4765f6944781951fbd2b04885f0fd5ceb244bdb0b58158c841bc8834cc97",
+      "observed_sha256": "60fe4765f6944781951fbd2b04885f0fd5ceb244bdb0b58158c841bc8834cc97",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img1.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img1.json"
+    },
+    {
+      "image_idx": 2,
+      "declared_path": "results/rand17d3l_eps010_img2.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img2.json",
+      "expected_sha256": "6079ee5ea55aba732a97eb62b352ad44019d4a03d78a9c3e676d0411aad3a946",
+      "observed_sha256": "6079ee5ea55aba732a97eb62b352ad44019d4a03d78a9c3e676d0411aad3a946",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img2.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img2.json"
+    },
+    {
+      "image_idx": 3,
+      "declared_path": "results/rand17d3l_eps010_img3.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img3.json",
+      "expected_sha256": "f8aab370afb171083d4c39fae1fac2d129ae7c6101aa9944fe89a9746791902e",
+      "observed_sha256": "f8aab370afb171083d4c39fae1fac2d129ae7c6101aa9944fe89a9746791902e",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img3.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img3.json"
+    },
+    {
+      "image_idx": 4,
+      "declared_path": "results/rand17d3l_eps010_img4.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img4.json",
+      "expected_sha256": "50131598da8a11813ab5826ab473044f35cb1ebeaeeb8064f6918eaad131b851",
+      "observed_sha256": "50131598da8a11813ab5826ab473044f35cb1ebeaeeb8064f6918eaad131b851",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img4.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img4.json"
+    },
+    {
+      "image_idx": 5,
+      "declared_path": "results/rand17d3l_eps010_img5.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img5.json",
+      "expected_sha256": "dcffe220572e407ba7189a6609e6b88f0e6cb54cc101dbb5bbb6bda048fe6e12",
+      "observed_sha256": "dcffe220572e407ba7189a6609e6b88f0e6cb54cc101dbb5bbb6bda048fe6e12",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img5.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img5.json"
+    },
+    {
+      "image_idx": 6,
+      "declared_path": "results/rand17d3l_eps010_img6.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img6.json",
+      "expected_sha256": "1799da2b32812feb908562ab794dd327a74b28f4fff413d03e03233e091c8131",
+      "observed_sha256": "1799da2b32812feb908562ab794dd327a74b28f4fff413d03e03233e091c8131",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img6.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img6.json"
+    },
+    {
+      "image_idx": 7,
+      "declared_path": "results/rand17d3l_eps010_img7.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img7.json",
+      "expected_sha256": "76bb7d497a8840ae708c5452529bb563e43f44a3ba970e5522976579977a9add",
+      "observed_sha256": "76bb7d497a8840ae708c5452529bb563e43f44a3ba970e5522976579977a9add",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img7.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img7.json"
+    },
+    {
+      "image_idx": 10,
+      "declared_path": "results/rand17d3l_eps010_img10.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img10.json",
+      "expected_sha256": "07281e3015aa0e4a448282f6652938b3c8b6f38b3716382a5c0b311a573f67b5",
+      "observed_sha256": "07281e3015aa0e4a448282f6652938b3c8b6f38b3716382a5c0b311a573f67b5",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img10.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img10.json"
+    },
+    {
+      "image_idx": 11,
+      "declared_path": "results/rand17d3l_eps010_img11.json",
+      "corrected_campaign_relative_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img11.json",
+      "expected_sha256": "934e12a2a8868dec01737d01809bff9233ffeab4424728a42297cc5a9cbcf36a",
+      "observed_sha256": "934e12a2a8868dec01737d01809bff9233ffeab4424728a42297cc5a9cbcf36a",
+      "existence": true,
+      "hash_match": true,
+      "local_verification_path": "results/mi_server_17d3l_010/rand17d3l_eps010_img11.json",
+      "remote_verification_path": "results/rand17d3l_eps010_img11.json"
+    }
+  ],
+  "verification_summary": {
+    "reference_count": 10,
+    "existing_count": 10,
+    "hash_match_count": 10,
+    "all_exist_and_match": true
+  }
+}

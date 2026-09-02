@@ -1,0 +1,4 @@
+banerjee_smt: sample 0
+wrote results/atva_camera_ready_20260814/fashion_smt_table1/banerjee/smt_baseline_results.jsonl
+wrote results/atva_camera_ready_20260814/fashion_smt_table1/banerjee/smt_baseline_summary.json
+wrote results/atva_camera_ready_20260814/fashion_smt_table1/banerjee/baseline_comparison_report.md

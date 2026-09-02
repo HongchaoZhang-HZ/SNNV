@@ -1,0 +1,49 @@
+{
+  "baseline": {
+    "checkpoint_sha256": "f0b750d4ce196ae8c17b4e07890752cbff4303c9bb7123b4d796509a6a2b9b8c",
+    "clean_test_accuracy_pct": 36.81,
+    "correct": 3681,
+    "samples": 10000
+  },
+  "candidates": [
+    {
+      "checkpoint_sha256": "1dd4a311919061fdd4ca93681a027a0190b80b4035c289f9622d9d8de4bc7399",
+      "clean_test_accuracy_pct": 42.51,
+      "improvement_percentage_points": 5.70,
+      "name": "H1-512-crop-flip",
+      "passed": false
+    },
+    {
+      "checkpoint_sha256": "c5f875a835279865b3d8d87395a50b0f4a541d3e3c3e3883da1eb81069fe23b5",
+      "clean_test_accuracy_pct": 37.72,
+      "improvement_percentage_points": 0.91,
+      "name": "H2-1024-none",
+      "passed": false
+    },
+    {
+      "checkpoint_sha256": "ce11560d9c5164f8253710f3aaf35260742a658bf2093312f89d5fc3d02c320c",
+      "clean_test_accuracy_pct": 43.52,
+      "improvement_percentage_points": 6.71,
+      "name": "H3-1024-crop-flip",
+      "passed": false
+    },
+    {
+      "checkpoint_sha256": "c7d0af6075503b503b8bafb207790c02ff0a345b03a7b628feb010cc06d6cde0",
+      "clean_test_accuracy_pct": 40.13,
+      "improvement_percentage_points": 3.32,
+      "name": "H4-1024-flip-only",
+      "passed": false
+    }
+  ],
+  "decision": {
+    "epsilon_sweep_executed": false,
+    "promoted_checkpoint": null,
+    "reason": "No candidate met both frozen clean-test gates; the training search stopped before robustness verification.",
+    "training_search_stopped": true
+  },
+  "gates": {
+    "minimum_clean_test_accuracy_pct": 50.0,
+    "minimum_improvement_percentage_points": 8.0
+  },
+  "schema_version": 1
+}

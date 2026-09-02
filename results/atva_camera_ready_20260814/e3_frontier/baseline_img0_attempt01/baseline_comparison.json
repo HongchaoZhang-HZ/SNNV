@@ -1,0 +1,22 @@
+{
+  "baseline_path": "/home/hongchao/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt01/result.json",
+  "baseline_sha256": "43016703c2f4c0d6c0bea20b2cacd8983bdd7916263eb442c9f704bacaa05c3b",
+  "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+  "compared_at_utc": "2026-08-14T06:23:29.232402+00:00",
+  "effective_structural_differences": [
+    {
+      "baseline": "scipy",
+      "field": "lp_backend",
+      "retained": "highspy",
+      "scope": "meta"
+    }
+  ],
+  "retained_path": "/home/hongchao/SNNV/results/rand17d3l_eps010_img0.json",
+  "retained_sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8",
+  "timing": {
+    "baseline_adaptive_time_sec": 0.12955833598971367,
+    "difference_sec": 0.01683313585817814,
+    "retained_adaptive_time_sec": 0.11272520013153553
+  },
+  "verdict": "STOP_STRUCTURAL_MISMATCH"
+}

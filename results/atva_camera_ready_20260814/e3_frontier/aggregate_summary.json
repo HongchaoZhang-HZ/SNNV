@@ -1,0 +1,657 @@
+{
+  "aggregate": {
+    "certified": 7,
+    "certified_fraction": 0.7,
+    "external_timeouts": 2,
+    "n": 10,
+    "not_certified_within_budget": 3,
+    "paired_certified_fraction_change": 0.09999999999999998,
+    "retained_17d3l_certified": 6,
+    "retained_17d3l_certified_fraction": 0.6,
+    "unknown_with_result": 1
+  },
+  "budget": {
+    "all_e3_process_seconds_including_two_baselines": 1979.574044495821,
+    "configured_campaign_process_budget_seconds": 7920,
+    "external_timeout_exit_codes": {
+      "11": 124,
+      "4": 124
+    },
+    "observed_max_concurrency": 5,
+    "timeout_wrapper_measurement_note": "Wrapper status recording completed 0.036-0.037 s after the 660 s timeout signal; both are within the declared 30 s kill grace.",
+    "treatment_orchestrator_makespan_seconds": 663.9403228759766,
+    "treatment_process_seconds": 1976.2360380366445,
+    "within_campaign_process_budget": true
+  },
+  "config_path": "e3_frontier/e3_config_attempt02.json",
+  "config_sha256": "419cddc72ecabb781c2762febe15f85000c7200c73d023f696c3755dd9a5142e",
+  "created_at_utc": "2026-08-14T06:43:00.016601+00:00",
+  "exact_image_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    11
+  ],
+  "experiment_id": "E3-foreground-fraction-frontier-20260814-attempt02",
+  "interpretation": "The frozen ten-image result does not support the directional hypothesis that 15D+5L reduces certified fraction relative to 17D+3L; this is a descriptive paired result, not a broadened claim.",
+  "observation": "Seven of ten 15D+5L queries certified within budget; one returned unknown after its internal adaptive timeout and two were externally timed out before result emission. The certified fraction was 0.70 versus 0.60 in the paired retained 17D+3L pixel_seed=0 records.",
+  "rows": [
+    {
+      "adaptive_wall_time_seconds": 0.08580338023602962,
+      "attempt_id": "e3-treatment-img0-attempt02",
+      "certified": true,
+      "certified_depth": 0,
+      "conclusion": "certified",
+      "depth_reached": 0,
+      "exit_code": 0,
+      "final_gap": 1.8523861227034009,
+      "image_idx": 0,
+      "internal_timed_out": false,
+      "label": 7,
+      "last_logged_depth": 0,
+      "num_subproblems": 1,
+      "pixel_indices": [
+        1,
+        184,
+        391,
+        424,
+        440,
+        472,
+        490,
+        501,
+        527,
+        565,
+        624,
+        641,
+        705,
+        732,
+        755,
+        267,
+        271,
+        382,
+        465,
+        629
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 4.313379347766913,
+        "source_path": "results/rand17d3l_eps010_img0.json",
+        "source_sha256": "e0074a6d7480ef5f7afce393821f7a11a894dd634e3fcbef6d5e2e8aadc48fa8"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img0_attempt02/result.json",
+          "sha256": "d7b3d91d5bae474e95cc51ce738da4d6dde40930d73f09e126bafe34ae5c9aad"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img0_attempt02/status.json",
+          "sha256": "0a94bbfb3566077eef3b93b2dde731c4ab76c7bb9be90f861ae9ff1719faad28"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img0_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img0_attempt02.stdout.log",
+          "sha256": "0f62e05e49efe7c591fd1787f5a0d20d13b3a4e468e6aaa2b97c774e282c088e"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 1.9457557555288076
+    },
+    {
+      "adaptive_wall_time_seconds": 0.10587854962795973,
+      "attempt_id": "e3-treatment-img1-attempt02",
+      "certified": true,
+      "certified_depth": 0,
+      "conclusion": "certified",
+      "depth_reached": 0,
+      "exit_code": 0,
+      "final_gap": 6.25442862882836,
+      "image_idx": 1,
+      "internal_timed_out": false,
+      "label": 2,
+      "last_logged_depth": 0,
+      "num_subproblems": 1,
+      "pixel_indices": [
+        0,
+        2,
+        23,
+        35,
+        38,
+        67,
+        169,
+        188,
+        190,
+        379,
+        468,
+        559,
+        644,
+        752,
+        758,
+        241,
+        457,
+        487,
+        606,
+        633
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 5.234702449591287,
+        "source_path": "results/rand17d3l_eps010_img1.json",
+        "source_sha256": "60fe4765f6944781951fbd2b04885f0fd5ceb244bdb0b58158c841bc8834cc97"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img1_attempt02/result.json",
+          "sha256": "2aa640479379cc527ef2fbba6e6b80324a43d0a1e51eb3315084a3d429b8514e"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img1_attempt02/status.json",
+          "sha256": "92ad08fab2541a9ed92eeb3c93dbade0fd356f0c29ea6ad48fc65d17d2f3e6c9"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img1_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img1_attempt02.stdout.log",
+          "sha256": "0039e546fc9fa756ce1af8b3c8c1e267a5ab13dfcdd184cbebc444fb3c81d189"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 1.9745572451502085
+    },
+    {
+      "adaptive_wall_time_seconds": 0.5254734521731734,
+      "attempt_id": "e3-treatment-img2-attempt02",
+      "certified": true,
+      "certified_depth": 2,
+      "conclusion": "certified",
+      "depth_reached": 2,
+      "exit_code": 0,
+      "final_gap": 0.8570556039745019,
+      "image_idx": 2,
+      "internal_timed_out": false,
+      "label": 1,
+      "last_logged_depth": 2,
+      "num_subproblems": 13,
+      "pixel_indices": [
+        34,
+        46,
+        81,
+        84,
+        195,
+        245,
+        261,
+        285,
+        297,
+        302,
+        368,
+        371,
+        690,
+        741,
+        742,
+        157,
+        267,
+        294,
+        352,
+        628
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 2.5410234762072523,
+        "source_path": "results/rand17d3l_eps010_img2.json",
+        "source_sha256": "6079ee5ea55aba732a97eb62b352ad44019d4a03d78a9c3e676d0411aad3a946"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img2_attempt02/result.json",
+          "sha256": "512ed0d42cc398b0a315d9014a343f6e9fa6128375ecf7a72b66bb909286a643"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img2_attempt02/status.json",
+          "sha256": "b98ca3da15ff1ff3f90af43a9e73d860c1f179997cc3660c5e9070ce6c177d04"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img2_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img2_attempt02.stdout.log",
+          "sha256": "543071f2129392b4d7fca402c7e025c1acd5e818c8144cac9cf8a93b36e19916"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 2.2996486043557525
+    },
+    {
+      "adaptive_wall_time_seconds": 0.10394945833832026,
+      "attempt_id": "e3-treatment-img3-attempt02",
+      "certified": true,
+      "certified_depth": 0,
+      "conclusion": "certified",
+      "depth_reached": 0,
+      "exit_code": 0,
+      "final_gap": 1.8452491182761204,
+      "image_idx": 3,
+      "internal_timed_out": false,
+      "label": 0,
+      "last_logged_depth": 0,
+      "num_subproblems": 1,
+      "pixel_indices": [
+        37,
+        54,
+        96,
+        103,
+        121,
+        148,
+        188,
+        202,
+        421,
+        498,
+        536,
+        585,
+        710,
+        727,
+        740,
+        400,
+        521,
+        596,
+        601,
+        629
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 1.6044310041362797,
+        "source_path": "results/rand17d3l_eps010_img3.json",
+        "source_sha256": "f8aab370afb171083d4c39fae1fac2d129ae7c6101aa9944fe89a9746791902e"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img3_attempt02/result.json",
+          "sha256": "505bdcf647f8491a4c86e1cf3eee734db623eee5bfd0112e8bce91655581b765"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img3_attempt02/status.json",
+          "sha256": "4b9d720d2c831f363cb838140eb01cb4968138cc327daac543c812964a9056a1"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img3_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img3_attempt02.stdout.log",
+          "sha256": "cdb95a3a609abdb6ad6db1c4f10a46f36af3b8e8bb2487ef61d617ab8e73778b"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 1.9838283024728298
+    },
+    {
+      "adaptive_wall_time_seconds": null,
+      "attempt_id": "e3-treatment-img4-attempt02",
+      "certified": false,
+      "certified_depth": null,
+      "conclusion": "external_timeout",
+      "depth_reached": null,
+      "exit_code": 124,
+      "final_gap": null,
+      "image_idx": 4,
+      "internal_timed_out": null,
+      "last_logged_depth": 8,
+      "num_subproblems": null,
+      "result_emitted": false,
+      "retained_17d3l_reference": {
+        "certified_depth": null,
+        "conclusion": "unknown",
+        "final_gap": -0.6950711062524255,
+        "source_path": "results/rand17d3l_eps010_img4.json",
+        "source_sha256": "50131598da8a11813ab5826ab473044f35cb1ebeaeeb8064f6918eaad131b851"
+      },
+      "sources": {
+        "status": {
+          "path": "e3_frontier/treatment_img4_attempt02/status.json",
+          "sha256": "ca79ff73a7184ef7b2c1657fc6e711bcca01078d9bce42490febfc1f2217bab2"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img4_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img4_attempt02.stdout.log",
+          "sha256": "1d8d06a006965ba30744504808b0b2e1716c1863276733c724206df6190d59af"
+        }
+      },
+      "status_class": "timeout",
+      "wrapper_elapsed_seconds": 660.0358002120629
+    },
+    {
+      "adaptive_wall_time_seconds": 0.11789523158222437,
+      "attempt_id": "e3-treatment-img5-attempt02",
+      "certified": true,
+      "certified_depth": 0,
+      "conclusion": "certified",
+      "depth_reached": 0,
+      "exit_code": 0,
+      "final_gap": 3.023717495873048,
+      "image_idx": 5,
+      "internal_timed_out": false,
+      "label": 1,
+      "last_logged_depth": 0,
+      "num_subproblems": 1,
+      "pixel_indices": [
+        53,
+        68,
+        95,
+        116,
+        165,
+        222,
+        290,
+        321,
+        354,
+        473,
+        474,
+        496,
+        588,
+        625,
+        767,
+        325,
+        350,
+        433,
+        491,
+        574
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 7.999709981719004,
+        "source_path": "results/rand17d3l_eps010_img5.json",
+        "source_sha256": "dcffe220572e407ba7189a6609e6b88f0e6cb54cc101dbb5bbb6bda048fe6e12"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img5_attempt02/result.json",
+          "sha256": "446f13d8510b58ad470db7b749fad412789473a611b516db227a3d50b9dd90a2"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img5_attempt02/status.json",
+          "sha256": "82880226fd954a327c7f0a4407a7b8b36842d20d417779841f35aa65636c0a91"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img5_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img5_attempt02.stdout.log",
+          "sha256": "691463b8e589a26cbce06dae48cfc715310ffc3e432debfab2008f753f42b93a"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 1.9904915913939476
+    },
+    {
+      "adaptive_wall_time_seconds": 0.07869104482233524,
+      "attempt_id": "e3-treatment-img6-attempt02",
+      "certified": true,
+      "certified_depth": 0,
+      "conclusion": "certified",
+      "depth_reached": 0,
+      "exit_code": 0,
+      "final_gap": 0.6110245211192353,
+      "image_idx": 6,
+      "internal_timed_out": false,
+      "label": 4,
+      "last_logged_depth": 0,
+      "num_subproblems": 1,
+      "pixel_indices": [
+        11,
+        45,
+        54,
+        84,
+        103,
+        306,
+        391,
+        431,
+        473,
+        503,
+        528,
+        534,
+        580,
+        588,
+        650,
+        245,
+        343,
+        348,
+        371,
+        686
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": 0,
+        "conclusion": "certified",
+        "final_gap": 1.5500608134611085,
+        "source_path": "results/rand17d3l_eps010_img6.json",
+        "source_sha256": "1799da2b32812feb908562ab794dd327a74b28f4fff413d03e03233e091c8131"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img6_attempt02/result.json",
+          "sha256": "a26fe7ea088a84bc77a9bdb0aa5c5eb748ed21c0117d3f5b6c157f639b82e0d5"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img6_attempt02/status.json",
+          "sha256": "e774d21826d6165261c9aefc2fd5c245a280be5833763b50f1bfc7250fa8a1b9"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img6_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img6_attempt02.stdout.log",
+          "sha256": "3e325dcd85db610aebfa1fc0dfdbda70676791b85275b40e140d446fa7a5bd0b"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 1.924841090105474
+    },
+    {
+      "adaptive_wall_time_seconds": 640.2884870562702,
+      "attempt_id": "e3-treatment-img7-attempt02",
+      "certified": false,
+      "certified_depth": null,
+      "conclusion": "unknown",
+      "depth_reached": 9,
+      "exit_code": 0,
+      "final_gap": -5.718182523881773,
+      "image_idx": 7,
+      "internal_timed_out": true,
+      "label": 9,
+      "last_logged_depth": 9,
+      "num_subproblems": 25150,
+      "pixel_indices": [
+        26,
+        52,
+        79,
+        131,
+        286,
+        339,
+        348,
+        416,
+        446,
+        560,
+        659,
+        663,
+        686,
+        717,
+        738,
+        206,
+        291,
+        429,
+        495,
+        722
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": null,
+        "conclusion": "unknown",
+        "final_gap": -4.235290000711347,
+        "source_path": "results/rand17d3l_eps010_img7.json",
+        "source_sha256": "76bb7d497a8840ae708c5452529bb563e43f44a3ba970e5522976579977a9add"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img7_attempt02/result.json",
+          "sha256": "63a6525b99121fcd27bb8a279acd74d9ed87cb9e1855b4c6b7bbac7b8c019efe"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img7_attempt02/status.json",
+          "sha256": "4c2c54c23f8e224691c415ad74b6b415e157787ec3f4731af98fccbe2af6d987"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img7_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img7_attempt02.stdout.log",
+          "sha256": "0de1293a451dfc0c3488a7a2b2bfb86faffcca814f9889d7a57bf18e2a398de7"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 642.092762671411
+    },
+    {
+      "adaptive_wall_time_seconds": 0.10149226803332567,
+      "attempt_id": "e3-treatment-img10-attempt02",
+      "certified": true,
+      "certified_depth": 0,
+      "conclusion": "certified",
+      "depth_reached": 0,
+      "exit_code": 0,
+      "final_gap": 0.3436279120576886,
+      "image_idx": 10,
+      "internal_timed_out": false,
+      "label": 0,
+      "last_logged_depth": 0,
+      "num_subproblems": 1,
+      "pixel_indices": [
+        13,
+        44,
+        45,
+        70,
+        84,
+        117,
+        190,
+        268,
+        280,
+        303,
+        362,
+        433,
+        467,
+        639,
+        774,
+        205,
+        234,
+        384,
+        412,
+        608
+      ],
+      "result_emitted": true,
+      "retained_17d3l_reference": {
+        "certified_depth": null,
+        "conclusion": "unknown",
+        "final_gap": -1.840069430900014,
+        "source_path": "results/rand17d3l_eps010_img10.json",
+        "source_sha256": "07281e3015aa0e4a448282f6652938b3c8b6f38b3716382a5c0b311a573f67b5"
+      },
+      "sources": {
+        "result": {
+          "path": "e3_frontier/treatment_img10_attempt02/result.json",
+          "sha256": "63ecc6396bd0af33ef853b754d249a68dd8df57a933773aa871e2f332e19ee3a"
+        },
+        "status": {
+          "path": "e3_frontier/treatment_img10_attempt02/status.json",
+          "sha256": "d38c1e30de1079de56d46a40aa9a4013c0e8428da512413cddccbafb50f54785"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img10_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img10_attempt02.stdout.log",
+          "sha256": "c5081e72f997fe09d59e767b3ccda851ae5e793870323a870da0494614c4bb09"
+        }
+      },
+      "status_class": "completed",
+      "wrapper_elapsed_seconds": 1.950920662842691
+    },
+    {
+      "adaptive_wall_time_seconds": null,
+      "attempt_id": "e3-treatment-img11-attempt02",
+      "certified": false,
+      "certified_depth": null,
+      "conclusion": "external_timeout",
+      "depth_reached": null,
+      "exit_code": 124,
+      "final_gap": null,
+      "image_idx": 11,
+      "internal_timed_out": null,
+      "last_logged_depth": 8,
+      "num_subproblems": null,
+      "result_emitted": false,
+      "retained_17d3l_reference": {
+        "certified_depth": null,
+        "conclusion": "unknown",
+        "final_gap": -4.832065526657742,
+        "source_path": "results/rand17d3l_eps010_img11.json",
+        "source_sha256": "934e12a2a8868dec01737d01809bff9233ffeab4424728a42297cc5a9cbcf36a"
+      },
+      "sources": {
+        "status": {
+          "path": "e3_frontier/treatment_img11_attempt02/status.json",
+          "sha256": "1ceb446480abc163e54f9e659070be1d2826210969e322d0f95df825857e40e0"
+        },
+        "stderr": {
+          "path": "logs/e3_treatment_img11_attempt02.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "path": "logs/e3_treatment_img11_attempt02.stdout.log",
+          "sha256": "a5e09444f640d4571b6456b4fb79d52fb9741ee5f2d89546a2c03b96e70bacf7"
+        }
+      },
+      "status_class": "timeout",
+      "wrapper_elapsed_seconds": 660.0374319013208
+    }
+  ],
+  "schema_version": 1,
+  "setting": {
+    "adaptive_max_depth": 20,
+    "adaptive_timeout_seconds": 600,
+    "dataset": "MNIST",
+    "epsilon": 0.1,
+    "external_timeout_seconds": 660,
+    "k": 20,
+    "kill_grace_seconds": 30,
+    "lp_backend": "highspy",
+    "method": "adaptive",
+    "pixel_seed": 0,
+    "setting": "15D+5L",
+    "workers": 2
+  }
+}

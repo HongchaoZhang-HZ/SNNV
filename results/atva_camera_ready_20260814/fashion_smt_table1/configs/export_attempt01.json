@@ -1,0 +1,8 @@
+{
+  "run_id": "fashion_table1_export_attempt01",
+  "experiment_id": "fashion_table1_exact_export",
+  "artifact_path": "results/atva_camera_ready_20260814/fashion_smt_table1/export/fashion-mnist_ftf_mlp_k5_instances.json",
+  "timeout_seconds": 300,
+  "code_fingerprint": "sha256:7e367957322b74338fdd9ce4bb35ac2dfede780f99163f33cd597f13fcf46f48",
+  "checkpoint_fingerprint": "sha256:dd47668ee74fd1e1a87565ad102b2281d5918b8d0a1680189608ef6ea5c655fc"
+}

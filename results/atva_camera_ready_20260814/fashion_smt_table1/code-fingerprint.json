@@ -1,0 +1,25 @@
+{
+  "schema": "ordered_sha256_lines_v1",
+  "algorithm": "Compute SHA-256 for each file in the listed order; render each line as '<hex><two spaces><relative path><newline>'; compute SHA-256 over the concatenated UTF-8 lines.",
+  "replay_command_linux": "sha256sum experiments/export_baseline_instances.py experiments/ftf_mlp_benchmark.py experiments/run_smt_baselines.py experiments/run_bounded_attempt.py | sha256sum",
+  "files": [
+    {
+      "path": "experiments/export_baseline_instances.py",
+      "sha256": "1d5013b7bdbb86b038b86f408fe65993a59e38090a543c611242146e8a607a3d"
+    },
+    {
+      "path": "experiments/ftf_mlp_benchmark.py",
+      "sha256": "a790a96d3a942093245482f219384a09e62b21c1917189cfef7262a064d46196"
+    },
+    {
+      "path": "experiments/run_smt_baselines.py",
+      "sha256": "4b923d3e4aa840d857d547bc87a4fe978c7f48061107178ff62c09d950877228"
+    },
+    {
+      "path": "experiments/run_bounded_attempt.py",
+      "sha256": "168189f1bdb14fb012fe627d1f55641a407f16ba09390234538fcd46872ff676"
+    }
+  ],
+  "combined_sha256": "7e367957322b74338fdd9ce4bb35ac2dfede780f99163f33cd597f13fcf46f48",
+  "remote_replay": "PASS"
+}

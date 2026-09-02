@@ -1,0 +1,8 @@
+{
+  "artifact_path": "results/cifar10_retrain_eps_sweep_20260814/treatment_h3/result.json",
+  "checkpoint_fingerprint": "dataset-sha256:3fd6f8324a3658f5c89d46bf7838052969aaa890acac9adfd731aa3bb70760ff",
+  "code_fingerprint": "sha256:c2c6a38594f53d3c632ca4fdbc3546b2cc77ce37232381508f95b614d48dd42b",
+  "experiment_id": "cifar10_capacity_regularized_training",
+  "run_id": "cifar10_capacity_regularized_training_attempt01",
+  "timeout_seconds": 21600
+}

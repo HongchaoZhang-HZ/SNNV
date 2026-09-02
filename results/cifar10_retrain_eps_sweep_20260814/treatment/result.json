@@ -1,0 +1,40 @@
+{
+  "best_epoch": 37,
+  "best_validation_accuracy_pct": 42.74,
+  "checkpoint_path": "/home/hongchao/SNNV/results/cifar10_retrain_eps_sweep_20260814/treatment/ftf_mlp_checkpoint.pt",
+  "checkpoint_sha256": "1dd4a311919061fdd4ca93681a027a0190b80b4035c289f9622d9d8de4bc7399",
+  "checkpoint_train_summary": {
+    "best_epoch": 37,
+    "best_validation_accuracy_pct": 42.74
+  },
+  "dataset": "CIFAR-10",
+  "elapsed_seconds": 274.9519782066345,
+  "mode": "train",
+  "model_config": {
+    "beta": 0.9,
+    "hidden_size": 512,
+    "input_size": 3072,
+    "num_classes": 10,
+    "num_steps": 10,
+    "threshold": 1.0
+  },
+  "schema_version": 1,
+  "selection_metric": "validation_accuracy_pct",
+  "test_metrics": {
+    "accuracy_pct": 42.51,
+    "correct": 4251,
+    "mean_loss": 1.6225749095916748,
+    "samples": 10000
+  },
+  "torch_version": "2.8.0+cu128",
+  "training_config": {
+    "augmentation": "random_crop_padding4+horizontal_flip",
+    "batch_size": 256,
+    "epochs": 40,
+    "label_smoothing": 0.05,
+    "learning_rate": 0.001,
+    "seed": 0,
+    "validation_size": 5000,
+    "weight_decay": 0.0001
+  }
+}
