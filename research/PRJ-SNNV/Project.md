@@ -37,6 +37,20 @@ tags:
 - `SRC-011` · document · [[Sources/SRC-011-verification.tex|Current manuscript source: sections/verification.tex]]
 - `SRC-012` · document · [[Sources/SRC-012-Experiments.tex|Current manuscript source: sections/Experiments.tex]]
 - `SRC-013` · document · [[Sources/SRC-013-conclusion.tex|Current manuscript source: sections/conclusion.tex]]
+- `SRC-014` · code · [[Sources/SRC-014-ftf_mlp_benchmark.py|Quantizer and verifier implementation at SNNV commit 29d734e]]
+- `SRC-015` · code · [[Sources/SRC-015-test_run_cifar10_eps_sweep.py|Quantizer boundary regression tests at SNNV commit 29d734e]]
+- `SRC-016` · document · [[Sources/SRC-016-report|CIFAR-10 quantizer correction report]]
+- `SRC-017` · document · [[Sources/SRC-017-baseline-scout-20260902|DROID Z team baseline scout report]]
+- `SRC-018` · document · [[Sources/SRC-018-experiment-audit-20260902|DROID Z team experiment audit]]
+- `SRC-019` · document · [[Sources/SRC-019-paper-clarity-audit-20260902|DROID Z team paper clarity audit]]
+- `SRC-020` · data · [[Sources/SRC-020-pytest-20260902.xml|SNNV pytest JUnit evidence on 2026-09-02]]
+- `SRC-021` · data · [[Sources/SRC-021-e3_frontier.csv|Existing hard-case frontier analysis]]
+- `SRC-022` · data · [[Sources/SRC-022-foreground_fraction_frontier_mnist_k20.json|Existing MNIST foreground-fraction frontier evidence]]
+- `SRC-023` · code · [[Sources/SRC-023-run_smt_baselines.py|Adapted SMT and DCS baseline runner at SNNV commit 29d734e]]
+- `SRC-024` · document · [[Sources/SRC-024-verification-fashion-smt-artifact|Fashion-MNIST SMT artifact verification boundary]]
+- `SRC-025` · code · [[Sources/SRC-025-gitignore|SNNV tracked artifact ignore policy after DE initialization]]
+- `SRC-026` · document · [[Sources/SRC-026-SKILL|SNN reachability evidence classification contract]]
+- `SRC-027` · document · [[Sources/SRC-027-index|Current local SNN verification Wiki index]]
 
 See [[Sources/README|Source Inventory]].
 

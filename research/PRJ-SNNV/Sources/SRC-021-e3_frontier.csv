@@ -1,0 +1,11 @@
+sample_id,pixel_seed,control_setting,control_outcome,control_depth,control_time_s,treatment_setting,treatment_outcome,treatment_depth,treatment_time_s,treatment_wrapper_time_s,treatment_timed_out,treatment_result_emitted,treatment_total_cells,treatment_lp_backend
+0,0,17D+3L,certified,0,,15D+5L,certified,0,0.08580338023602962,1.9457557555288076,False,True,459165024,highspy
+1,0,17D+3L,certified,0,,15D+5L,certified,0,0.10587854962795973,1.9745572451502085,False,True,1549681956,highspy
+2,0,17D+3L,certified,0,,15D+5L,certified,2,0.5254734521731734,2.2996486043557525,False,True,1549681956,highspy
+3,0,17D+3L,certified,0,,15D+5L,certified,0,0.10394945833832026,1.9838283024728298,False,True,688747536,highspy
+4,0,17D+3L,unknown,,,15D+5L,external_timeout,,,660.0358002120629,True,False,,highspy
+5,0,17D+3L,certified,0,,15D+5L,certified,0,0.11789523158222437,1.9904915913939476,False,True,2066242608,highspy
+6,0,17D+3L,certified,0,,15D+5L,certified,0,0.07869104482233524,1.924841090105474,False,True,1549681956,highspy
+7,0,17D+3L,unknown,,,15D+5L,unknown,9,640.2884870562702,642.092762671411,True,True,3486784401,highspy
+10,0,17D+3L,unknown,,,15D+5L,certified,0,0.10149226803332567,1.950920662842691,False,True,2324522934,highspy
+11,0,17D+3L,unknown,,,15D+5L,external_timeout,,,660.0374319013208,True,False,,highspy

@@ -108,6 +108,118 @@
       "locator": "conclusion.tex",
       "stored_path": "Sources/SRC-013-conclusion.tex",
       "sha256": "a5aa5786c4ef1ad0ca7d0666a394e457943a164e67660c27dbf72490c43fae2e"
+    },
+    {
+      "source_id": "SRC-014",
+      "kind": "code",
+      "title": "Quantizer and verifier implementation at SNNV commit 29d734e",
+      "locator": "ftf_mlp_benchmark.py",
+      "stored_path": "Sources/SRC-014-ftf_mlp_benchmark.py",
+      "sha256": "a790a96d3a942093245482f219384a09e62b21c1917189cfef7262a064d46196"
+    },
+    {
+      "source_id": "SRC-015",
+      "kind": "code",
+      "title": "Quantizer boundary regression tests at SNNV commit 29d734e",
+      "locator": "test_run_cifar10_eps_sweep.py",
+      "stored_path": "Sources/SRC-015-test_run_cifar10_eps_sweep.py",
+      "sha256": "b9fb35d3751d95ccfa101f96bf9ea9bcf77d66dea187626e8a64b6c011fdb277"
+    },
+    {
+      "source_id": "SRC-016",
+      "kind": "document",
+      "title": "CIFAR-10 quantizer correction report",
+      "locator": "report.md",
+      "stored_path": "Sources/SRC-016-report.md",
+      "sha256": "fa8ff0e096fd224048512a7d8521839395f9f0c43bf72bdf84ee1a1e257e5ef5"
+    },
+    {
+      "source_id": "SRC-017",
+      "kind": "document",
+      "title": "DROID Z team baseline scout report",
+      "locator": "baseline-scout-20260902.md",
+      "stored_path": "Sources/SRC-017-baseline-scout-20260902.md",
+      "sha256": "c0405fc8f4e11a35235de885f7002af65690201ff78a9696f4a4ee2c9329d8c1"
+    },
+    {
+      "source_id": "SRC-018",
+      "kind": "document",
+      "title": "DROID Z team experiment audit",
+      "locator": "experiment-audit-20260902.md",
+      "stored_path": "Sources/SRC-018-experiment-audit-20260902.md",
+      "sha256": "791492ae895656b6093ac604ea159324d61c06112246ae167634f14b055d1bec"
+    },
+    {
+      "source_id": "SRC-019",
+      "kind": "document",
+      "title": "DROID Z team paper clarity audit",
+      "locator": "paper-clarity-audit-20260902.md",
+      "stored_path": "Sources/SRC-019-paper-clarity-audit-20260902.md",
+      "sha256": "f0b749b7fa22af85f5074c9f2177bf9bacd1ed9fd2398eae137badf785919bdc"
+    },
+    {
+      "source_id": "SRC-020",
+      "kind": "data",
+      "title": "SNNV pytest JUnit evidence on 2026-09-02",
+      "locator": "pytest-20260902.xml",
+      "stored_path": "Sources/SRC-020-pytest-20260902.xml",
+      "sha256": "9d672b8e621640381dabe5607cdb57efbc92f8899a53e70dbfcbb38e5017c7ec"
+    },
+    {
+      "source_id": "SRC-021",
+      "kind": "data",
+      "title": "Existing hard-case frontier analysis",
+      "locator": "e3_frontier.csv",
+      "stored_path": "Sources/SRC-021-e3_frontier.csv",
+      "sha256": "5c72f86a7b2fe90385f0b20be33e1a2a87d008cb5e4a0627f8d302f6b421bcb6"
+    },
+    {
+      "source_id": "SRC-022",
+      "kind": "data",
+      "title": "Existing MNIST foreground-fraction frontier evidence",
+      "locator": "foreground_fraction_frontier_mnist_k20.json",
+      "stored_path": "Sources/SRC-022-foreground_fraction_frontier_mnist_k20.json",
+      "sha256": "70ff4461ce63d448e3249647608da9bef37e1338c880fd14bbf0511ecaabfc6b"
+    },
+    {
+      "source_id": "SRC-023",
+      "kind": "code",
+      "title": "Adapted SMT and DCS baseline runner at SNNV commit 29d734e",
+      "locator": "run_smt_baselines.py",
+      "stored_path": "Sources/SRC-023-run_smt_baselines.py",
+      "sha256": "4b923d3e4aa840d857d547bc87a4fe978c7f48061107178ff62c09d950877228"
+    },
+    {
+      "source_id": "SRC-024",
+      "kind": "document",
+      "title": "Fashion-MNIST SMT artifact verification boundary",
+      "locator": "verification-fashion-smt-artifact.md",
+      "stored_path": "Sources/SRC-024-verification-fashion-smt-artifact.md",
+      "sha256": "c9f5375147f548ee5277720e3cb51d1e77ff405fbab228a563d5153b44d173ca"
+    },
+    {
+      "source_id": "SRC-025",
+      "kind": "code",
+      "title": "SNNV tracked artifact ignore policy after DE initialization",
+      "locator": ".gitignore",
+      "stored_path": "Sources/SRC-025-gitignore",
+      "sha256": "8f59367a36b3ee3d9fa78dd8d9916243a1e5072490a3751eab64a3c7695ee94a"
+    },
+    {
+      "source_id": "SRC-026",
+      "kind": "document",
+      "title": "SNN reachability evidence classification contract",
+      "locator": "SKILL.md",
+      "stored_path": "Sources/SRC-026-SKILL.md",
+      "sha256": "c0da5084efd2ad2a9de717ca1fc476a3b7021d334016dcc68517b069d4e35e6a"
+    },
+    {
+      "source_id": "SRC-027",
+      "kind": "document",
+      "title": "Current local SNN verification Wiki index",
+      "locator": "index.md",
+      "stored_path": "Sources/SRC-027-index.md",
+      "sha256": "29b9b5ea5d530d48263c94670055d797ae446b7b2437b795262887be1ac33f9d"
     }
   ],
   "background": {

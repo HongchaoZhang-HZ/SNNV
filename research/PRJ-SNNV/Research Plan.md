@@ -10,30 +10,30 @@ the production float32 encoder and the legacy real-valued
 certificate labels must remain provisional until the affected experiments are
 replayed with one canonical quantizer.
 
-% source: ../../experiments/ftf_mlp_benchmark.py:194
-% source: ../../experiments/ftf_mlp_benchmark.py:251
-% source: ../../results/cifar10_retrain_eps_sweep_20260814/report.md:39
+% source: Sources/SRC-014-ftf_mlp_benchmark.py:194
+% source: Sources/SRC-014-ftf_mlp_benchmark.py:251
+% source: Sources/SRC-016-report.md:43
 
 The second gate is reproducibility. Some README reproduction paths point into
 ignored `experiments/outputs/` content, and the main experiment checkpoints are
 not available from a clean checkout. Saved summaries can be audited, but a new
 clone cannot yet reproduce the full chain.
 
-% source: ../../README.md:91
-% source: ../../.gitignore:214
+% source: Sources/SRC-002-README.md:91
+% source: Sources/SRC-025-gitignore:214
 
 ## Evidence boundary
 
 - Current code and result snapshot: Git commit `29d734e`.
-- Current unit-test evidence: 387 passed, 1 skipped, 2 expected failures, and 9
-  warnings on macOS with Python 3.13.7.
+- The saved JUnit run records 390 tests, zero failures or errors, and three
+  skipped/expected-failure entries.
 - Test success establishes implementation regression behavior. It does not
   establish paper-level exactness, soundness, or empirical superiority.
-- The local SNN verification Wiki scope file matches its recorded hash, but its
-  index contains no compiled research pages. It is not used as result evidence.
+- The local SNN verification Wiki index contains no compiled research pages. It
+  is not used as result evidence.
 
-% source: ../../tests
-% source: /Users/ericzhang/Library/Mobile Documents/iCloud~md~obsidian/Documents/Projects/Wikis/snn-verification/wiki/index.md:1
+% source: Sources/SRC-020-pytest-20260902.xml
+% source: Sources/SRC-027-index.md:1
 
 ## P0 — restore claim validity
 
@@ -53,8 +53,8 @@ Acceptance gates:
    exactly one evidence class: exact, sound over-approximation, incomplete, or
    empirical.
 
-% source: ../../tests/test_run_cifar10_eps_sweep.py:82
-% source: /Users/ericzhang/.agents/skills/verify-snn-reachability/SKILL.md:25
+% source: Sources/SRC-015-test_run_cifar10_eps_sweep.py:82
+% source: Sources/SRC-026-SKILL.md:25
 
 ### P0.2 Replay in increasing cost order
 
@@ -67,8 +67,8 @@ Acceptance gates:
 Every `NR` outcome must include a replayable concrete witness. Every `C` outcome
 must bind either complete corrected enumeration or a sound joint bound.
 
-% source: ../../results/atva_camera_ready_20260814/analysis/independent_evidence_audit.md:3
-% source: ../../results/cifar10_retrain_eps_sweep_20260814/report.md:29
+% source: Sources/SRC-003-independent_evidence_audit.md:3
+% source: Sources/SRC-016-report.md:29
 
 ### P0.3 Clean-clone artifact gate
 
@@ -88,7 +88,7 @@ Freeze 50 MNIST and 50 Fashion-MNIST clean-correct queries at `k=5` and
 `epsilon=0.05`. Every method must consume the same immutable instance,
 checkpoint, property, thread limit, host class, and timeout.
 
-% source: team dispatch snnv-baseline-scout-20260902
+% source: Sources/SRC-017-baseline-scout-20260902.md:51
 
 Direct comparison paths:
 
@@ -102,8 +102,8 @@ The two SMT paths must be labeled “adapted encoding.” The local runner borro
 encoding ideas but substitutes the SNNV first-to-fire model, latency choices,
 and property; it is not an execution of the upstream tools.
 
-% source: ../../experiments/run_smt_baselines.py:130
-% source: ../../experiments/run_smt_baselines.py:456
+% source: Sources/SRC-023-run_smt_baselines.py:130
+% source: Sources/SRC-023-run_smt_baselines.py:456
 
 Report per query:
 
@@ -118,8 +118,8 @@ Do not mix a single-query SMT result with a multi-query median in one comparison
 table. Timeouts remain censored or unresolved; they are not ordinary completed
 runtimes.
 
-% source: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/sections/Experiments.tex:88
-% source: ../../tasks/verification-fashion-smt-artifact.md:44
+% source: Sources/SRC-012-Experiments.tex:88
+% source: Sources/SRC-024-verification-fashion-smt-artifact.md:44
 
 ### P1.2 Hard-case frontier
 
@@ -129,8 +129,8 @@ Pre-register four strata from existing evidence: `19D+1L, epsilon=0.20`,
 runtime and memory gates pass. Compare Adaptive, Full-depth, and DCS under one
 cap and report solved fraction, outcome, depth, subproblems, and peak memory.
 
-% source: ../../results/atva_camera_ready_20260814/analysis/e3_frontier.csv
-% source: ../../results/foreground_fraction_frontier_mnist_k20.json
+% source: Sources/SRC-021-e3_frontier.csv
+% source: Sources/SRC-022-foreground_fraction_frontier_mnist_k20.json
 
 ### P1.3 Statistical protocol
 
@@ -154,9 +154,7 @@ cap and report solved fraction, outcome, depth, subproblems, and peak memory.
    checking. Do not claim ONNX/VNN-LIB compatibility or competition
    participation.
 
-% source: ../../tests/test_paper_verifier_nlayer.py:26
-% source: ../../tests/test_nir_paper_verifier.py:23
-% source: ../../src/snn_decomp/nir_export.py:9
+% source: Sources/SRC-018-experiment-audit-20260902.md:41
 
 ## Baseline scope
 
@@ -175,7 +173,7 @@ cap and report solved fraction, outcome, depth, subproblems, and peak memory.
 - [VNN-COMP 2026 rules](https://github.com/VNN-COMP/vnncomp2026/blob/main/rules.md)
   inform protocol design only.
 
-% source: team dispatch snnv-baseline-scout-20260902
+% source: Sources/SRC-017-baseline-scout-20260902.md:28
 
 ## Paper revision sequence
 
@@ -198,10 +196,11 @@ set.
    timeout censoring, and hardware differences.
 8. Update abstract and conclusion last, with regenerated source bindings.
 
-% source: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/sections/problem.tex:35
-% source: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/sections/verification.tex:41
-% source: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/sections/Experiments.tex:237
-% source: /Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SAIV-SNN-draft/sections/conclusion.tex:4
+% source: Sources/SRC-009-problem.tex:35
+% source: Sources/SRC-011-verification.tex:41
+% source: Sources/SRC-012-Experiments.tex:237
+% source: Sources/SRC-013-conclusion.tex:4
+% source: Sources/SRC-019-paper-clarity-audit-20260902.md:12
 
 ## Candidate Derivation Engine work units
 
