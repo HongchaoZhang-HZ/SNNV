@@ -37,8 +37,8 @@ def test_paper_verifier_depth0_certified():
                                  num_steps=6, pixel_indices=PIX)
     assert r["certified"] is True
     assert r["depth_reached"] == 0 and r["n_cases"] == 1
-    assert r["gap"] == pytest.approx(0.207312, abs=1e-4)
-    assert np.allclose(r["lb"], [0.207312, 0.0, 0.0], atol=1e-4)
+    assert r["gap"] == pytest.approx(0.222859, abs=1e-4)
+    assert np.allclose(r["lb"], [0.222859, 0.0, 0.0], atol=1e-4)
     assert np.allclose(r["ub"], [2.0, 0.0, 0.0], atol=1e-4)
 
 

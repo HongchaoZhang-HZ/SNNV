@@ -248,23 +248,43 @@ def spike_train_from_latencies(latencies: np.ndarray, num_steps: int) -> torch.T
     return torch.from_numpy(spikes)
 
 
+def _float32_latency_witness(
+    low: np.float32,
+    high: np.float32,
+    target_latency: int,
+    num_steps: int,
+) -> np.float32 | None:
+    """Find a float32 in the closed interval with the requested latency."""
+    left = int(np.asarray([low], dtype=np.float32).view(np.uint32)[0])
+    right = int(np.asarray([high], dtype=np.float32).view(np.uint32)[0])
+    while left < right:
+        midpoint = (left + right) // 2
+        candidate = np.asarray([midpoint], dtype=np.uint32).view(np.float32)
+        latency = int(latency_from_values(torch.from_numpy(candidate), num_steps)[0])
+        if latency <= target_latency:
+            right = midpoint
+        else:
+            left = midpoint + 1
+    candidate = np.asarray([left], dtype=np.uint32).view(np.float32)
+    latency = int(latency_from_values(torch.from_numpy(candidate), num_steps)[0])
+    return candidate[0] if latency == target_latency else None
+
+
 def feasible_latencies(lb: float, ub: float, num_steps: int) -> list[int]:
-    vals = []
-    if lb <= 0.0:
-        vals.append(num_steps)
-    lo = max(lb, np.nextafter(0.0, 1.0))
-    hi = ub
-    if hi <= 0.0:
-        return vals
-    for t in range(num_steps):
-        # floor((T-1)(1-x)+0.5)=t
-        x_low = 1.0 - (t + 0.5) / (num_steps - 1)
-        x_high = 1.0 - (t - 0.5) / (num_steps - 1)
-        x_low = max(0.0, x_low)
-        x_high = min(1.0, x_high)
-        if max(lo, x_low) <= min(hi, x_high):
-            vals.append(t)
-    return sorted(set(vals))
+    """Return latency cells reachable through the production float32 encoder."""
+    if not (0.0 <= lb <= ub <= 1.0):
+        raise ValueError(f"expected normalized bounds, got [{lb}, {ub}]")
+    low = np.float32(lb)
+    high = np.float32(ub)
+    endpoint_latencies = latency_from_values(
+        torch.from_numpy(np.asarray([high, low], dtype=np.float32)), num_steps
+    ).tolist()
+    early_latency, late_latency = (int(value) for value in endpoint_latencies)
+    return [
+        latency
+        for latency in range(early_latency, late_latency + 1)
+        if _float32_latency_witness(low, high, latency, num_steps) is not None
+    ]
 
 
 def select_pixels(image_flat: np.ndarray, k: int) -> np.ndarray:

@@ -125,6 +125,51 @@ def test_float32_endpoint_closure_includes_latency_eight_regression():
     assert outcome["counterexample"]["encoded_coordinate_latencies"] == [8]
 
 
+def test_production_feasible_latencies_uses_float32_quantizer_contract():
+    image_value = float(np.float32(68 / 255))
+
+    assert sweep.feasible_latencies(
+        image_value - 0.1, image_value + 0.1, num_steps=10
+    ) == [6, 7, 8]
+
+
+def test_production_feasible_latencies_excludes_codes_without_float32_witnesses():
+    lower = np.float32(0.5)
+    upper = np.nextafter(lower, np.float32(1.0))
+
+    assert sweep.feasible_latencies(
+        float(lower), float(upper), num_steps=33_554_432
+    ) == [16_777_214, 16_777_216]
+
+
+@pytest.mark.parametrize(
+    ("lower", "upper", "num_steps"),
+    [
+        (0.0, 0.0, 10),
+        (0.25, 0.25, 3),
+        (0.75, 0.75, 3),
+        (
+            float(np.float32(68 / 255)) - 0.1,
+            float(np.float32(68 / 255)) + 0.1,
+            10,
+        ),
+        (
+            0.5,
+            float(np.nextafter(np.float32(0.5), np.float32(1.0))),
+            33_554_432,
+        ),
+    ],
+)
+def test_production_feasible_latencies_matches_concrete_witness_oracle(
+    lower, upper, num_steps
+):
+    expected = sorted(
+        sweep.concrete_latency_representatives(lower, upper, num_steps=num_steps)
+    )
+
+    assert sweep.feasible_latencies(lower, upper, num_steps=num_steps) == expected
+
+
 def test_adaptive_path_fails_closed_without_joint_margin(monkeypatch):
     monkeypatch.setattr(
         sweep,
