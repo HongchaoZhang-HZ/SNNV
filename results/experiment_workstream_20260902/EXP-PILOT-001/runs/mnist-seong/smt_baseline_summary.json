@@ -1,0 +1,156 @@
+{
+  "schema": "ftf_mlp_smt_baseline_results_v1",
+  "instances": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/mnist/mnist_ftf_mlp_k5_instances.json",
+  "timeout_s": 600,
+  "methods": [
+    "seong_smt"
+  ],
+  "summary": [
+    {
+      "method": "seong_smt",
+      "samples": 10,
+      "resolved": 1,
+      "resolved_pct": 10.0,
+      "certified": 1,
+      "certified_pct": 10.0,
+      "counterexample": 0,
+      "timeout": 9,
+      "unknown": 0,
+      "error": 0,
+      "median_runtime_s": 601.928911082985,
+      "max_runtime_s": 606.4544513330038
+    }
+  ],
+  "rows": [
+    {
+      "method": "seong_smt",
+      "sample_id": 0,
+      "image_idx": 0,
+      "label": 7,
+      "status": "certified",
+      "solver_status": "unsat",
+      "build_time_s": 1.287280415999703,
+      "solve_time_s": 220.99558508300106,
+      "runtime_s": 222.28286549900076,
+      "max_rss_raw": 238338048,
+      "n_assertions": 2374
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 1,
+      "image_idx": 1,
+      "label": 2,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.277001249982277,
+      "solve_time_s": 600.0938510000124,
+      "runtime_s": 601.3708522499946,
+      "max_rss_raw": 238338048,
+      "n_assertions": 1560
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 2,
+      "image_idx": 2,
+      "label": 1,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.2764343329763506,
+      "solve_time_s": 600.4311771670182,
+      "runtime_s": 601.7076114999945,
+      "max_rss_raw": 238338048,
+      "n_assertions": 1559
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 3,
+      "image_idx": 3,
+      "label": 0,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.2847066249814816,
+      "solve_time_s": 600.0553358750185,
+      "runtime_s": 601.3400425,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1560
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 4,
+      "image_idx": 4,
+      "label": 4,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.2817829169798642,
+      "solve_time_s": 600.2825853340037,
+      "runtime_s": 601.5643682509835,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1560
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 5,
+      "image_idx": 5,
+      "label": 1,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.2869544999848586,
+      "solve_time_s": 600.8632561659906,
+      "runtime_s": 602.1502106659755,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1558
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 6,
+      "image_idx": 6,
+      "label": 4,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.8900812499923632,
+      "solve_time_s": 600.9621658329852,
+      "runtime_s": 602.8522470829776,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1558
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 7,
+      "image_idx": 7,
+      "label": 9,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 5.975606708001578,
+      "solve_time_s": 600.2960427500075,
+      "runtime_s": 606.271649458009,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1559
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 8,
+      "image_idx": 10,
+      "label": 0,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 1.2963830830121879,
+      "solve_time_s": 605.1580682499916,
+      "runtime_s": 606.4544513330038,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1559
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 9,
+      "image_idx": 11,
+      "label": 6,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 3.2791863340244163,
+      "solve_time_s": 600.234309417021,
+      "runtime_s": 603.5134957510454,
+      "max_rss_raw": 344506368,
+      "n_assertions": 1559
+    }
+  ]
+}

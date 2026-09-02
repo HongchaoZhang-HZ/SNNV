@@ -1,0 +1,45 @@
+{
+  "schema_version": "snnv.exp-pilot-independent-verdict.v1",
+  "experiment_id": "EXP-PILOT-001",
+  "role": "independent-verifier",
+  "verdict": "PASS",
+  "hypothesis_verdict_supported": "NOT_FALSIFIED_BOUNDED",
+  "scope": {
+    "datasets": {
+      "fashion-mnist": 10,
+      "mnist": 10
+    },
+    "epsilon": 0.05,
+    "k": 5
+  },
+  "evidence": {
+    "attempts_completed": 8,
+    "attempts_unique": 8,
+    "charter_sha256": "5eb229b82c8f672c974d04d1b83076f4cc3b6418ef9066480c265cfe6a91d3b5",
+    "corrected_interval_checks": 100,
+    "corrected_interval_mismatches": 0,
+    "dcs_resolved": 20,
+    "audited_manifest_entries_replayed": 68,
+    "audited_manifest_entries_total": 68,
+    "paired_analysis_sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654",
+    "resolved_method_dcs_agreements": 45,
+    "resolved_method_dcs_disagreements": 0,
+    "unresolved_smt_timeouts": 35,
+    "validation_checks_failed": 0,
+    "validation_checks_total": 50,
+    "validation_sha256": "d0d66337395e080dc5a4637dd3dd74bae4c94f2a81ba4757ad0c1eeec068f502"
+  },
+  "budget_audit": {
+    "max_concurrency": 4,
+    "process_hours": 6.334895411944445,
+    "process_hours_limit": 7.0,
+    "wall_hours": 1.7998719444444444,
+    "wall_hours_limit": 2.5
+  },
+  "limitations": [
+    "All resolved outcomes were C; empirical NR, U, and error paths were not exercised.",
+    "No scalability, dataset-wide SMT, or general runtime conclusion follows.",
+    "Charter sequencing is supported by local filesystem and ledger timestamps, not an externally timestamped pre-run hash."
+  ],
+  "paper_modified": false
+}

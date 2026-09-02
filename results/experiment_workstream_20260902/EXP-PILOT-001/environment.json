@@ -1,0 +1,18 @@
+{
+  "experiment_id": "EXP-PILOT-001",
+  "git_revision": "4d5e627033f272603d55cc50e6ff006a89d3b284",
+  "packages": {
+    "highspy": "1.14.0",
+    "numpy": "2.3.3",
+    "torch": "2.8.0",
+    "torchvision": "0.23.0",
+    "z3-solver": "4.15.3.0"
+  },
+  "platform": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+  "python": {
+    "executable": "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/.venv/bin/python",
+    "version": "3.13.7"
+  },
+  "recorded_at": "2026-09-02T19:38:10.051623+00:00",
+  "schema_version": "snnv.exp-pilot-environment.v1"
+}

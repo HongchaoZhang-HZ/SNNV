@@ -1,0 +1,1974 @@
+{
+  "claim_boundary": "The verdict covers only the frozen 10+10, k=5, epsilon=0.05 packet. Unresolved SMT rows do not support runtime ratios or outcome agreement.",
+  "datasets": {
+    "fashion-mnist": {
+      "checkpoint_sha256": "dd47668ee74fd1e1a87565ad102b2281d5918b8d0a1680189608ef6ea5c655fc",
+      "method_summaries": {
+        "adaptive": {
+          "counts": {
+            "C": 10,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 2.524030540982494,
+            "median": 0.25088731248979457,
+            "total": 5.088527206971776
+          }
+        },
+        "banerjee_smt": {
+          "counts": {
+            "C": 3,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 7
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 639.1869013340329,
+            "median": 602.3767002085078,
+            "total": 5186.363108251069
+          }
+        },
+        "full": {
+          "counts": {
+            "C": 10,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 0.06563341699074954,
+            "median": 0.027352104007150047,
+            "total": 0.32303133301320486
+          }
+        },
+        "seong_dcs": {
+          "counts": {
+            "C": 10,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 0.025838458008365706,
+            "median": 0.011004312997101806,
+            "total": 0.13052520898054354
+          }
+        },
+        "seong_smt": {
+          "counts": {
+            "C": 0,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 10
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 614.7406548330036,
+            "median": 603.8340092295111,
+            "total": 6066.101296542009
+          }
+        }
+      },
+      "pixel_source_sha256": "95c8ccdb9b65e7b55f2db142f2e6635f6351ea2c7c941db7226fb9e54eb29bea",
+      "rows": [
+        {
+          "cell_count": 4,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 73.52191268629086
+            },
+            "banerjee_smt": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 64999.15365334922
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.4444598693012702
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 0,
+          "label": 9,
+          "methods": {
+            "adaptive": {
+              "image_idx": 0,
+              "label": 9,
+              "outcome": "C",
+              "runtime_s": 0.24219345799065195
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.626586500002304,
+              "image_idx": 0,
+              "label": 9,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 214.11806649999926,
+              "solve_time_s": 212.49147999999695,
+              "solver_status": "unsat"
+            },
+            "full": {
+              "image_idx": 0,
+              "label": 9,
+              "outcome": "C",
+              "runtime_s": 0.008052459015743807
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 0,
+              "label": 9,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.003294166992418468,
+              "solve_time_s": 0.003294166992418468,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 2.5292137500073295,
+              "image_idx": 0,
+              "label": 9,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.7909535829967,
+              "solve_time_s": 600.2617398329894,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 0,
+          "selected_indices": [
+            387,
+            408,
+            475,
+            511,
+            566
+          ]
+        },
+        {
+          "cell_count": 32,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 135.82013954230857
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.328490324706622
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 1,
+          "label": 2,
+          "methods": {
+            "adaptive": {
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "C",
+              "runtime_s": 2.524030540982494
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.6423953750054352,
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.9511040420039,
+              "solve_time_s": 600.3087086669984,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "C",
+              "runtime_s": 0.043271791015286
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.018583625002065673,
+              "solve_time_s": 0.018583625002065673,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 2.5195807499985676,
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 603.6454171250225,
+              "solve_time_s": 601.1258363750239,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 1,
+          "selected_indices": [
+            411,
+            484,
+            511,
+            620,
+            686
+          ]
+        },
+        {
+          "cell_count": 8,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 48.54517860029159
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.484934162332985
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 2,
+          "label": 1,
+          "methods": {
+            "adaptive": {
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.22769708299892955
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.6257388330122922,
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 604.0593097080127,
+              "solve_time_s": 602.4335708750004,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.01165537498309277
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.004690416011726484,
+              "solve_time_s": 0.004690416011726484,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 2.5358524580078665,
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 603.1579875830212,
+              "solve_time_s": 600.6221351250133,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 2,
+          "selected_indices": [
+            185,
+            401,
+            492,
+            627,
+            716
+          ]
+        },
+        {
+          "cell_count": 16,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 16.4323188654829
+            },
+            "banerjee_smt": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 49939.604059857054
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.445745422004368
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 3,
+          "label": 1,
+          "methods": {
+            "adaptive": {
+              "image_idx": 3,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.15237758299917914
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.67370558399125,
+              "image_idx": 3,
+              "label": 1,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 463.0920459170011,
+              "solve_time_s": 461.41834033300984,
+              "solver_status": "unsat"
+            },
+            "full": {
+              "image_idx": 3,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.022679500019876286
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 3,
+              "label": 1,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.009273042000131682,
+              "solve_time_s": 0.009273042000131682,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 2.5141898749861866,
+              "image_idx": 3,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.6732519169746,
+              "solve_time_s": 600.1590620419884,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 3,
+          "selected_indices": [
+            17,
+            103,
+            494,
+            522,
+            606
+          ]
+        },
+        {
+          "cell_count": 32,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 16.951814218379766
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.306910434829032
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 4,
+          "label": 6,
+          "methods": {
+            "adaptive": {
+              "image_idx": 4,
+              "label": 6,
+              "outcome": "C",
+              "runtime_s": 0.3161626250075642
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.6583030829788186,
+              "image_idx": 4,
+              "label": 6,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.7383656250022,
+              "solve_time_s": 600.0800625420234,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 4,
+              "label": 6,
+              "outcome": "C",
+              "runtime_s": 0.043025416001910344
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 4,
+              "label": 6,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.018650665995664895,
+              "solve_time_s": 0.018650665995664895,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 2.5290797089983243,
+              "image_idx": 4,
+              "label": 6,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 604.0226013339998,
+              "solve_time_s": 601.4935216250014,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 4,
+          "selected_indices": [
+            78,
+            248,
+            325,
+            342,
+            380
+          ]
+        },
+        {
+          "cell_count": 24,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 20.382352871275096
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.5145849620504594
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 5,
+          "label": 1,
+          "methods": {
+            "adaptive": {
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.2595811669889372
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.6567754580173641,
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 603.316253958008,
+              "solve_time_s": 601.6594784999907,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.03202470799442381
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.01273558399407193,
+              "solve_time_s": 0.01273558399407193,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 3.6849889580043964,
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 611.1191963330202,
+              "solve_time_s": 607.4342073750158,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 5,
+          "selected_indices": [
+            182,
+            356,
+            434,
+            458,
+            466
+          ]
+        },
+        {
+          "cell_count": 8,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 62.21846367330558
+            },
+            "banerjee_smt": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 58886.418819633895
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.559348460406188
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 6,
+          "label": 4,
+          "methods": {
+            "adaptive": {
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "runtime_s": 0.2603194999974221
+            },
+            "banerjee_smt": {
+              "build_time_s": 2.4431653329811525,
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 246.37836099998094,
+              "solve_time_s": 243.9351956669998,
+              "solver_status": "unsat"
+            },
+            "full": {
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "runtime_s": 0.010708208981668577
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.004183958983048797,
+              "solve_time_s": 0.004183958983048797,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 13.391073250008048,
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 613.7272090829792,
+              "solve_time_s": 600.3361358329712,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 6,
+          "selected_indices": [
+            321,
+            526,
+            605,
+            706,
+            749
+          ]
+        },
+        {
+          "cell_count": 48,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 7.359404799635816
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.5634715447797514
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 7,
+          "label": 6,
+          "methods": {
+            "adaptive": {
+              "image_idx": 7,
+              "label": 6,
+              "outcome": "C",
+              "runtime_s": 0.18357483300496824
+            },
+            "banerjee_smt": {
+              "build_time_s": 2.4323626669938676,
+              "image_idx": 7,
+              "label": 6,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.8022963750118,
+              "solve_time_s": 600.3699337080179,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 7,
+              "label": 6,
+              "outcome": "C",
+              "runtime_s": 0.06394387502223253
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 7,
+              "label": 6,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.024944249977124855,
+              "solve_time_s": 0.024944249977124855,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 9.151886333012953,
+              "image_idx": 7,
+              "label": 6,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 614.7406548330036,
+              "solve_time_s": 605.5887684999907,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 7,
+          "selected_indices": [
+            155,
+            346,
+            483,
+            576,
+            682
+          ]
+        },
+        {
+          "cell_count": 16,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 24.073569263469363
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.6451172549721362
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 8,
+          "label": 5,
+          "methods": {
+            "adaptive": {
+              "image_idx": 8,
+              "label": 5,
+              "outcome": "C",
+              "runtime_s": 0.20055791700724512
+            },
+            "banerjee_smt": {
+              "build_time_s": 5.104230500000995,
+              "image_idx": 8,
+              "label": 5,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 609.7204037920164,
+              "solve_time_s": 604.6161732920154,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 8,
+              "label": 5,
+              "outcome": "C",
+              "runtime_s": 0.0220365829882212
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 8,
+              "label": 5,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.00833104201592505,
+              "solve_time_s": 0.00833104201592505,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 5.839308750000782,
+              "image_idx": 8,
+              "label": 5,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 607.5185036670009,
+              "solve_time_s": 601.6791949170001,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 8,
+          "selected_indices": [
+            322,
+            397,
+            411,
+            436,
+            456
+          ]
+        },
+        {
+          "cell_count": 48,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 27.944101763371947
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 2.5401444997027083
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 9,
+          "label": 7,
+          "methods": {
+            "adaptive": {
+              "image_idx": 9,
+              "label": 7,
+              "outcome": "C",
+              "runtime_s": 0.7220324999943841
+            },
+            "banerjee_smt": {
+              "build_time_s": 38.32684791702195,
+              "image_idx": 9,
+              "label": 7,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 639.1869013340329,
+              "solve_time_s": 600.8600534170109,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 9,
+              "label": 7,
+              "outcome": "C",
+              "runtime_s": 0.06563341699074954
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 9,
+              "label": 7,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.025838458008365706,
+              "solve_time_s": 0.025838458008365706,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 2.5216685419727582,
+              "image_idx": 9,
+              "label": 7,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.7055210839899,
+              "solve_time_s": 600.1838525420171,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 9,
+          "selected_indices": [
+            357,
+            378,
+            438,
+            446,
+            478
+          ]
+        }
+      ]
+    },
+    "mnist": {
+      "checkpoint_sha256": "387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f",
+      "method_summaries": {
+        "adaptive": {
+          "counts": {
+            "C": 10,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 1.6236437920015305,
+            "median": 0.33377466700039804,
+            "total": 5.557689039997058
+          }
+        },
+        "banerjee_smt": {
+          "counts": {
+            "C": 1,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 9
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 612.1598145419848,
+            "median": 601.9607744165114,
+            "total": 5886.624143456953
+          }
+        },
+        "full": {
+          "counts": {
+            "C": 10,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 0.0956314169743564,
+            "median": 0.022148438001750037,
+            "total": 0.3075995009567123
+          }
+        },
+        "seong_dcs": {
+          "counts": {
+            "C": 10,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 0.03051879198756069,
+            "median": 0.006607062503462657,
+            "total": 0.09405162496841513
+          }
+        },
+        "seong_smt": {
+          "counts": {
+            "C": 1,
+            "NR": 0,
+            "U": 0,
+            "error": 0,
+            "timeout": 9
+          },
+          "coverage": 10,
+          "runtime_s": {
+            "max": 606.4544513330038,
+            "median": 601.928911082985,
+            "total": 5649.507794290985
+          }
+        }
+      },
+      "pixel_source_sha256": "95c8ccdb9b65e7b55f2db142f2e6635f6351ea2c7c941db7226fb9e54eb29bea",
+      "rows": [
+        {
+          "cell_count": 2,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 43.06674605832592
+            },
+            "banerjee_smt": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 224626.0792776424
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 1.689643879849219
+            },
+            "seong_smt": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 111809.9443818958
+            }
+          },
+          "image_idx": 0,
+          "label": 7,
+          "methods": {
+            "adaptive": {
+              "image_idx": 0,
+              "label": 7,
+              "outcome": "C",
+              "runtime_s": 0.08561849998659454
+            },
+            "banerjee_smt": {
+              "build_time_s": 0.8376678749918938,
+              "image_idx": 0,
+              "label": 7,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 446.5660799999896,
+              "solve_time_s": 445.7284121249977,
+              "solver_status": "unsat"
+            },
+            "full": {
+              "image_idx": 0,
+              "label": 7,
+              "outcome": "C",
+              "runtime_s": 0.003359082998940721
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 0,
+              "label": 7,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.0019880420004483312,
+              "solve_time_s": 0.0019880420004483312,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.287280415999703,
+              "image_idx": 0,
+              "label": 7,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 222.28286549900076,
+              "solve_time_s": 220.99558508300106,
+              "solver_status": "unsat"
+            }
+          },
+          "sample_id": 0,
+          "selected_indices": [
+            267,
+            271,
+            382,
+            465,
+            629
+          ]
+        },
+        {
+          "cell_count": 72,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 4.113004113983549
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.133525632775219
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 1,
+          "label": 2,
+          "methods": {
+            "adaptive": {
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "C",
+              "runtime_s": 0.1255239169986453
+            },
+            "banerjee_smt": {
+              "build_time_s": 0.8525699590099975,
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.5111015420116,
+              "solve_time_s": 600.6585315830016,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "C",
+              "runtime_s": 0.0956314169743564
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.03051879198756069,
+              "solve_time_s": 0.03051879198756069,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.277001249982277,
+              "image_idx": 1,
+              "label": 2,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.3708522499946,
+              "solve_time_s": 600.0938510000124,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 1,
+          "selected_indices": [
+            433,
+            543,
+            548,
+            583,
+            610
+          ]
+        },
+        {
+          "cell_count": 16,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 10.724203289189498
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.1512842007725452
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 2,
+          "label": 1,
+          "methods": {
+            "adaptive": {
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.07317704099114053
+            },
+            "banerjee_smt": {
+              "build_time_s": 0.843311291973805,
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.3234440829547,
+              "solve_time_s": 600.4801327909809,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.021502916992176324
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.006823541014455259,
+              "solve_time_s": 0.006823541014455259,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.2764343329763506,
+              "image_idx": 2,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.7076114999945,
+              "solve_time_s": 600.4311771670182,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 2,
+          "selected_indices": [
+            294,
+            433,
+            516,
+            574,
+            627
+          ]
+        },
+        {
+          "cell_count": 32,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 104.0225879526888
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.369340113731243
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 3,
+          "label": 0,
+          "methods": {
+            "adaptive": {
+              "image_idx": 3,
+              "label": 0,
+              "outcome": "C",
+              "runtime_s": 1.3443359160155524
+            },
+            "banerjee_smt": {
+              "build_time_s": 0.8425158750033006,
+              "image_idx": 3,
+              "label": 0,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.1662102080008,
+              "solve_time_s": 600.3236943329975,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 3,
+              "label": 0,
+              "outcome": "C",
+              "runtime_s": 0.043543666979530826
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 3,
+              "label": 0,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.012923500005854294,
+              "solve_time_s": 0.012923500005854294,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.2847066249814816,
+              "image_idx": 3,
+              "label": 0,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.3400425,
+              "solve_time_s": 600.0553358750185,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 3,
+          "selected_indices": [
+            153,
+            242,
+            540,
+            546,
+            578
+          ]
+        },
+        {
+          "cell_count": 32,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 70.18111060775641
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.4202266849346348
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 4,
+          "label": 4,
+          "methods": {
+            "adaptive": {
+              "image_idx": 4,
+              "label": 4,
+              "outcome": "C",
+              "runtime_s": 0.9161909579997882
+            },
+            "banerjee_smt": {
+              "build_time_s": 0.8430947089800611,
+              "image_idx": 4,
+              "label": 4,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 612.1598145419848,
+              "solve_time_s": 611.3167198330048,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 4,
+              "label": 4,
+              "outcome": "C",
+              "runtime_s": 0.044649916992057115
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 4,
+              "label": 4,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.013054665992967784,
+              "solve_time_s": 0.013054665992967784,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.2817829169798642,
+              "image_idx": 4,
+              "label": 4,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.5643682509835,
+              "solve_time_s": 600.2825853340037,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 4,
+          "selected_indices": [
+            206,
+            316,
+            370,
+            372,
+            400
+          ]
+        },
+        {
+          "cell_count": 8,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 201.36648420140517
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.6450672395377315
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 5,
+          "label": 1,
+          "methods": {
+            "adaptive": {
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.6476616659783758
+            },
+            "banerjee_smt": {
+              "build_time_s": 10.029363875015406,
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 610.2521437499963,
+              "solve_time_s": 600.2227798749809,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "C",
+              "runtime_s": 0.011723750008968636
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.0032163329888135195,
+              "solve_time_s": 0.0032163329888135195,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.2869544999848586,
+              "image_idx": 5,
+              "label": 1,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.1502106659755,
+              "solve_time_s": 600.8632561659906,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 5,
+          "selected_indices": [
+            267,
+            407,
+            463,
+            488,
+            489
+          ]
+        },
+        {
+          "cell_count": 8,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 30.25341411473491
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.3977622647789865
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 6,
+          "label": 4,
+          "methods": {
+            "adaptive": {
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "runtime_s": 0.09757104201707989
+            },
+            "banerjee_smt": {
+              "build_time_s": 1.3249564580037259,
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 601.4793730409874,
+              "solve_time_s": 600.1544165829837,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "runtime_s": 0.010958208004012704
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.0032251249940600246,
+              "solve_time_s": 0.0032251249940600246,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.8900812499923632,
+              "image_idx": 6,
+              "label": 4,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.8522470829776,
+              "solve_time_s": 600.9621658329852,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 6,
+          "selected_indices": [
+            325,
+            409,
+            519,
+            661,
+            662
+          ]
+        },
+        {
+          "cell_count": 16,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 254.68422853994213
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.532603989359812
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 7,
+          "label": 9,
+          "methods": {
+            "adaptive": {
+              "image_idx": 7,
+              "label": 9,
+              "outcome": "C",
+              "runtime_s": 1.6236437920015305
+            },
+            "banerjee_smt": {
+              "build_time_s": 2.3874230830115266,
+              "image_idx": 7,
+              "label": 9,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 606.5740967500024,
+              "solve_time_s": 604.1866736669908,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 7,
+              "label": 9,
+              "outcome": "C",
+              "runtime_s": 0.02252079200115986
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 7,
+              "label": 9,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.006375124998157844,
+              "solve_time_s": 0.006375124998157844,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 5.975606708001578,
+              "image_idx": 7,
+              "label": 9,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 606.271649458009,
+              "solve_time_s": 600.2960427500075,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 7,
+          "selected_indices": [
+            262,
+            350,
+            431,
+            487,
+            580
+          ]
+        },
+        {
+          "cell_count": 24,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 10.690192781074451
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.3487776817384383
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 10,
+          "label": 0,
+          "methods": {
+            "adaptive": {
+              "image_idx": 10,
+              "label": 0,
+              "outcome": "C",
+              "runtime_s": 0.10194079100620002
+            },
+            "banerjee_smt": {
+              "build_time_s": 2.1801706250116695,
+              "image_idx": 10,
+              "label": 0,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 602.4104472910112,
+              "solve_time_s": 600.2302766659996,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 10,
+              "label": 0,
+              "outcome": "C",
+              "runtime_s": 0.03193366600316949
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 10,
+              "label": 0,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.009535916993627325,
+              "solve_time_s": 0.009535916993627325,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 1.2963830830121879,
+              "image_idx": 10,
+              "label": 0,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 606.4544513330038,
+              "solve_time_s": 605.1580682499916,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 8,
+          "selected_indices": [
+            153,
+            318,
+            372,
+            549,
+            624
+          ]
+        },
+        {
+          "cell_count": 16,
+          "comparisons": {
+            "adaptive": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 84.81625742511365
+            },
+            "banerjee_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            },
+            "full": {
+              "agreement": true,
+              "paired_resolved": true,
+              "runtime_ratio_vs_dcs": 3.4075264526682845
+            },
+            "seong_smt": {
+              "agreement": null,
+              "paired_resolved": false,
+              "runtime_ratio_vs_dcs": null
+            }
+          },
+          "image_idx": 11,
+          "label": 6,
+          "methods": {
+            "adaptive": {
+              "image_idx": 11,
+              "label": 6,
+              "outcome": "C",
+              "runtime_s": 0.5420254170021508
+            },
+            "banerjee_smt": {
+              "build_time_s": 2.7063766249921173,
+              "image_idx": 11,
+              "label": 6,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 603.181432250014,
+              "solve_time_s": 600.4750556250219,
+              "solver_status": "timeout"
+            },
+            "full": {
+              "image_idx": 11,
+              "label": 6,
+              "outcome": "C",
+              "runtime_s": 0.021776084002340212
+            },
+            "seong_dcs": {
+              "build_time_s": 0.0,
+              "image_idx": 11,
+              "label": 6,
+              "outcome": "C",
+              "raw_status": "certified",
+              "runtime_s": 0.006390583992470056,
+              "solve_time_s": 0.006390583992470056,
+              "solver_status": "exhaustive"
+            },
+            "seong_smt": {
+              "build_time_s": 3.2791863340244163,
+              "image_idx": 11,
+              "label": 6,
+              "outcome": "timeout",
+              "raw_status": "timeout",
+              "runtime_s": 603.5134957510454,
+              "solve_time_s": 600.234309417021,
+              "solver_status": "timeout"
+            }
+          },
+          "sample_id": 9,
+          "selected_indices": [
+            322,
+            344,
+            455,
+            468,
+            519
+          ]
+        }
+      ]
+    }
+  },
+  "experiment_id": "EXP-PILOT-001",
+  "hypothesis_verdict": "NOT_FALSIFIED_BOUNDED",
+  "outcome_vocabulary": [
+    "C",
+    "NR",
+    "U",
+    "timeout",
+    "error"
+  ],
+  "paired_disagreements": [],
+  "schema_version": "snnv.exp-pilot-paired-analysis.v1",
+  "unresolved_method_rows": [
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 1
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 1
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 2
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 2
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 3
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 3
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 4
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 4
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 5
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 5
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 6
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 6
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 7
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 7
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 8
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 8
+    },
+    {
+      "dataset": "mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 9
+    },
+    {
+      "dataset": "mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 9
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 0
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 1
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 1
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 2
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 2
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 3
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 4
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 4
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 5
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 5
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 6
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 7
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 7
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 8
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 8
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "banerjee_smt",
+      "outcome": "timeout",
+      "sample_id": 9
+    },
+    {
+      "dataset": "fashion-mnist",
+      "method": "seong_smt",
+      "outcome": "timeout",
+      "sample_id": 9
+    }
+  ]
+}

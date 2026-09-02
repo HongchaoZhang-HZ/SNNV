@@ -1,0 +1,13 @@
+banerjee_smt: sample 0
+banerjee_smt: sample 1
+banerjee_smt: sample 2
+banerjee_smt: sample 3
+banerjee_smt: sample 4
+banerjee_smt: sample 5
+banerjee_smt: sample 6
+banerjee_smt: sample 7
+banerjee_smt: sample 8
+banerjee_smt: sample 9
+wrote results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-banerjee/smt_baseline_results.jsonl
+wrote results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-banerjee/smt_baseline_summary.json
+wrote results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-banerjee/baseline_comparison_report.md

@@ -1,0 +1,156 @@
+{
+  "schema": "ftf_mlp_smt_baseline_results_v1",
+  "instances": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/fashion/fashion-mnist_ftf_mlp_k5_instances.json",
+  "timeout_s": 600,
+  "methods": [
+    "seong_smt"
+  ],
+  "summary": [
+    {
+      "method": "seong_smt",
+      "samples": 10,
+      "resolved": 0,
+      "resolved_pct": 0.0,
+      "certified": 0,
+      "certified_pct": 0.0,
+      "counterexample": 0,
+      "timeout": 10,
+      "unknown": 0,
+      "error": 0,
+      "median_runtime_s": 603.8340092295111,
+      "max_runtime_s": 614.7406548330036
+    }
+  ],
+  "rows": [
+    {
+      "method": "seong_smt",
+      "sample_id": 0,
+      "image_idx": 0,
+      "label": 9,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 2.5292137500073295,
+      "solve_time_s": 600.2617398329894,
+      "runtime_s": 602.7909535829967,
+      "max_rss_raw": 436600832,
+      "n_assertions": 2901
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 1,
+      "image_idx": 1,
+      "label": 2,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 2.5195807499985676,
+      "solve_time_s": 601.1258363750239,
+      "runtime_s": 603.6454171250225,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2904
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 2,
+      "image_idx": 2,
+      "label": 1,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 2.5358524580078665,
+      "solve_time_s": 600.6221351250133,
+      "runtime_s": 603.1579875830212,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2902
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 3,
+      "image_idx": 3,
+      "label": 1,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 2.5141898749861866,
+      "solve_time_s": 600.1590620419884,
+      "runtime_s": 602.6732519169746,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2903
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 4,
+      "image_idx": 4,
+      "label": 6,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 2.5290797089983243,
+      "solve_time_s": 601.4935216250014,
+      "runtime_s": 604.0226013339998,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2904
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 5,
+      "image_idx": 5,
+      "label": 1,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 3.6849889580043964,
+      "solve_time_s": 607.4342073750158,
+      "runtime_s": 611.1191963330202,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2903
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 6,
+      "image_idx": 6,
+      "label": 4,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 13.391073250008048,
+      "solve_time_s": 600.3361358329712,
+      "runtime_s": 613.7272090829792,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2902
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 7,
+      "image_idx": 7,
+      "label": 6,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 9.151886333012953,
+      "solve_time_s": 605.5887684999907,
+      "runtime_s": 614.7406548330036,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2904
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 8,
+      "image_idx": 8,
+      "label": 5,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 5.839308750000782,
+      "solve_time_s": 601.6791949170001,
+      "runtime_s": 607.5185036670009,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2903
+    },
+    {
+      "method": "seong_smt",
+      "sample_id": 9,
+      "image_idx": 9,
+      "label": 7,
+      "status": "timeout",
+      "solver_status": "timeout",
+      "build_time_s": 2.5216685419727582,
+      "solve_time_s": 600.1838525420171,
+      "runtime_s": 602.7055210839899,
+      "max_rss_raw": 649592832,
+      "n_assertions": 2904
+    }
+  ]
+}

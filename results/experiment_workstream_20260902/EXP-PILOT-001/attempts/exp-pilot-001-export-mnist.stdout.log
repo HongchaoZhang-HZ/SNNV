@@ -1,0 +1,2 @@
+wrote 10 instances to results/experiment_workstream_20260902/EXP-PILOT-001/exports/mnist/mnist_ftf_mlp_k5_instances.json
+wrote weights to results/experiment_workstream_20260902/EXP-PILOT-001/exports/mnist/mnist_ftf_mlp_weights.npz

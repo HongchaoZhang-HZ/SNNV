@@ -1,0 +1,366 @@
+{
+  "checks": [
+    {
+      "detail": 8,
+      "name": "ledger_has_eight_attempts",
+      "passed": true
+    },
+    {
+      "detail": [
+        "exp-pilot-001-export-fashion",
+        "exp-pilot-001-export-mnist",
+        "exp-pilot-001-fashion-banerjee",
+        "exp-pilot-001-mnist-seong",
+        "exp-pilot-001-mnist-banerjee",
+        "exp-pilot-001-mnist-dcs",
+        "exp-pilot-001-fashion-dcs",
+        "exp-pilot-001-fashion-seong"
+      ],
+      "name": "ledger_run_ids_unique",
+      "passed": true
+    },
+    {
+      "detail": {
+        "exp-pilot-001-export-fashion": "completed",
+        "exp-pilot-001-export-mnist": "completed",
+        "exp-pilot-001-fashion-banerjee": "completed",
+        "exp-pilot-001-fashion-dcs": "completed",
+        "exp-pilot-001-fashion-seong": "completed",
+        "exp-pilot-001-mnist-banerjee": "completed",
+        "exp-pilot-001-mnist-dcs": "completed",
+        "exp-pilot-001-mnist-seong": "completed"
+      },
+      "name": "ledger_all_terminal",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-export-fashion.json",
+      "name": "record_matches_ledger:exp-pilot-001-export-fashion",
+      "passed": true
+    },
+    {
+      "detail": "60db627488c598011d1f707d72001f751687934e4af81d1a378d357087456a25",
+      "name": "config_hash:exp-pilot-001-export-fashion",
+      "passed": true
+    },
+    {
+      "detail": "629671e2e775f4298d25eb7f3c8d27967ece491a62224ef86221d9591eaf444a",
+      "name": "artifact_hash:exp-pilot-001-export-fashion",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-export-mnist.json",
+      "name": "record_matches_ledger:exp-pilot-001-export-mnist",
+      "passed": true
+    },
+    {
+      "detail": "387882371fe22139488e742bb4f31481230cb909503d6c5edaca8698a3182051",
+      "name": "config_hash:exp-pilot-001-export-mnist",
+      "passed": true
+    },
+    {
+      "detail": "8ddf5b93cf1dd1567b689fd6ab38943706b959189605444937b5023336479c58",
+      "name": "artifact_hash:exp-pilot-001-export-mnist",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-fashion-banerjee.json",
+      "name": "record_matches_ledger:exp-pilot-001-fashion-banerjee",
+      "passed": true
+    },
+    {
+      "detail": "2332adf526c1bb9f2db1e1d56e7e018cbe40dffce84602d32d146153730c4a5d",
+      "name": "config_hash:exp-pilot-001-fashion-banerjee",
+      "passed": true
+    },
+    {
+      "detail": "26969f7df2a67686c39bf37af9b9eae6c2bac57afe5e601a5da68ad99273f251",
+      "name": "artifact_hash:exp-pilot-001-fashion-banerjee",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-mnist-seong.json",
+      "name": "record_matches_ledger:exp-pilot-001-mnist-seong",
+      "passed": true
+    },
+    {
+      "detail": "ac5c7b4d8be4647b8be9dc8c0a12413b5d21c1e678c3d7ba19691261c892a372",
+      "name": "config_hash:exp-pilot-001-mnist-seong",
+      "passed": true
+    },
+    {
+      "detail": "e6c73bab286c4eefd39575325f6ac4ad96645bfa00119bc95018e46f1c939cb4",
+      "name": "artifact_hash:exp-pilot-001-mnist-seong",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-mnist-banerjee.json",
+      "name": "record_matches_ledger:exp-pilot-001-mnist-banerjee",
+      "passed": true
+    },
+    {
+      "detail": "fbdd95f5adb637baeeec9aace8719bef156aed2537e9bf3fce9334d67a98288a",
+      "name": "config_hash:exp-pilot-001-mnist-banerjee",
+      "passed": true
+    },
+    {
+      "detail": "f443e812444131e5d32211bc8267c00edb1e23264dbb0ad6caee9191839c9643",
+      "name": "artifact_hash:exp-pilot-001-mnist-banerjee",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-mnist-dcs.json",
+      "name": "record_matches_ledger:exp-pilot-001-mnist-dcs",
+      "passed": true
+    },
+    {
+      "detail": "a8af97b53bc8eae99f3f8bb4a275e0e5437551dc4c03a5c0bea359cb7b3b2f1f",
+      "name": "config_hash:exp-pilot-001-mnist-dcs",
+      "passed": true
+    },
+    {
+      "detail": "1e07da231bd1fa42beafaa906eee26c8e550cfa83a4ef1f194b23d749fd6858e",
+      "name": "artifact_hash:exp-pilot-001-mnist-dcs",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-fashion-dcs.json",
+      "name": "record_matches_ledger:exp-pilot-001-fashion-dcs",
+      "passed": true
+    },
+    {
+      "detail": "84519ca84dcf5d6c59d6ab58f6bc88b3b1b8783ecb1bcc62c279e520d2f35ce0",
+      "name": "config_hash:exp-pilot-001-fashion-dcs",
+      "passed": true
+    },
+    {
+      "detail": "3959f07ce6a2c8bedb9950722c100f42bee7b7bbd10fa154f20df11a268ca582",
+      "name": "artifact_hash:exp-pilot-001-fashion-dcs",
+      "passed": true
+    },
+    {
+      "detail": "attempts/exp-pilot-001-fashion-seong.json",
+      "name": "record_matches_ledger:exp-pilot-001-fashion-seong",
+      "passed": true
+    },
+    {
+      "detail": "e57d307917aaaaf20779bbd65e70aaf6791ea0538421800a2187ba645cdc16e7",
+      "name": "config_hash:exp-pilot-001-fashion-seong",
+      "passed": true
+    },
+    {
+      "detail": "d976d332647544fcd8fe48a47dc6a112b11297bb77c5bde5c5a13d4b687736c7",
+      "name": "artifact_hash:exp-pilot-001-fashion-seong",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "export_count:mnist",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "export_sample_ids:mnist",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "export_full_certified:mnist",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "export_adaptive_certified:mnist",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "export_count:fashion-mnist",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "export_sample_ids:fashion-mnist",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "export_full_certified:fashion-mnist",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "export_adaptive_certified:fashion-mnist",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "solver_count:mnist-banerjee",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "solver_sample_ids:mnist-banerjee",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "solver_count:mnist-seong",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "solver_sample_ids:mnist-seong",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "solver_count:mnist-dcs",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "solver_sample_ids:mnist-dcs",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "solver_count:fashion-banerjee",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "solver_sample_ids:fashion-banerjee",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "solver_count:fashion-seong",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "solver_sample_ids:fashion-seong",
+      "passed": true
+    },
+    {
+      "detail": 10,
+      "name": "solver_count:fashion-dcs",
+      "passed": true
+    },
+    {
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "solver_sample_ids:fashion-dcs",
+      "passed": true
+    },
+    {
+      "detail": "EXP-PILOT-001",
+      "name": "paired_analysis_experiment_id",
+      "passed": true
+    },
+    {
+      "detail": [],
+      "name": "paired_analysis_no_disagreements",
+      "passed": true
+    },
+    {
+      "detail": "NOT_FALSIFIED_BOUNDED",
+      "name": "paired_analysis_bounded_verdict",
+      "passed": true
+    }
+  ],
+  "experiment_id": "EXP-PILOT-001",
+  "failures": [],
+  "ledger_sha256": "87be8d770d0a1bd65db6212ffabb7733dbe1a2177c8da804fb66f0b2e6d743d3",
+  "paired_analysis_sha256": "6f75b93364fa4f207f4b958e745d6682223990c28f0e30b6fa7defcc75d4c654",
+  "schema_version": "snnv.exp-pilot-validation.v1",
+  "status": "PASS"
+}

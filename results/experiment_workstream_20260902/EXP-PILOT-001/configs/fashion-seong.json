@@ -1,0 +1,8 @@
+{
+  "run_id": "exp-pilot-001-fashion-seong",
+  "experiment_id": "EXP-PILOT-001",
+  "artifact_path": "results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-seong/smt_baseline_summary.json",
+  "timeout_seconds": 6300,
+  "code_fingerprint": "sha256:4b923d3e4aa840d857d547bc87a4fe978c7f48061107178ff62c09d950877228",
+  "checkpoint_fingerprint": "sha256:629671e2e775f4298d25eb7f3c8d27967ece491a62224ef86221d9591eaf444a"
+}

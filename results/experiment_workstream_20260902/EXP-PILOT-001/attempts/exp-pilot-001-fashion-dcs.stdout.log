@@ -1,0 +1,13 @@
+seong_dcs: sample 0
+seong_dcs: sample 1
+seong_dcs: sample 2
+seong_dcs: sample 3
+seong_dcs: sample 4
+seong_dcs: sample 5
+seong_dcs: sample 6
+seong_dcs: sample 7
+seong_dcs: sample 8
+seong_dcs: sample 9
+wrote results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-dcs/smt_baseline_results.jsonl
+wrote results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-dcs/smt_baseline_summary.json
+wrote results/experiment_workstream_20260902/EXP-PILOT-001/runs/fashion-dcs/baseline_comparison_report.md

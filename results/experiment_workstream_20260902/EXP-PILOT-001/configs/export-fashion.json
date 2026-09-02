@@ -1,0 +1,8 @@
+{
+  "run_id": "exp-pilot-001-export-fashion",
+  "experiment_id": "EXP-PILOT-001",
+  "artifact_path": "results/experiment_workstream_20260902/EXP-PILOT-001/exports/fashion/fashion-mnist_ftf_mlp_k5_instances.json",
+  "timeout_seconds": 900,
+  "code_fingerprint": "sha256:1d5013b7bdbb86b038b86f408fe65993a59e38090a543c611242146e8a607a3d",
+  "checkpoint_fingerprint": "sha256:dd47668ee74fd1e1a87565ad102b2281d5918b8d0a1680189608ef6ea5c655fc"
+}
