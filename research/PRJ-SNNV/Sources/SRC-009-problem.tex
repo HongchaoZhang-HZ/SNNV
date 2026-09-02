@@ -1,0 +1,184 @@
+\begin{figure}[t]
+    \centering
+    \includegraphics[scale=0.9]{figs/ann_vs_snn.pdf}
+    \vspace{-0.6cm}
+    \caption{Static NN inference and F2F SNN inference.}
+    \label{fig:NN_vs_SNN}
+    \vspace{-0.5cm}
+\end{figure}
+
+\section{Background and Problem Formulation}
+In this section, we define the operation models and encoding dynamics for SNNs and formalize the verification problem.
+\label{sec:prelim}
+
+\subsection{Spiking Neural Networks (SNNs)}
+
+SNNs communicate via discrete spike events rather than continuous activations. We focus on feedforward SNNs with LIF neurons, the most widely studied model for neuromorphic computing~\cite{eshraghian2023training,maass1997networks}. We compare the difference between NNs and SNNs in Figure~\ref{fig:NN_vs_SNN}. In NNs, each layer applies a linear transformation followed by a nonlinearity to produce simultaneous activations. In contrast, SNNs operate on discrete timesteps, where each neuron integrates incoming spikes into its membrane potential and emits a spike when the potential exceeds a threshold. The dynamics of SNNs are governed by the interplay of temporal integration, thresholding, and reset mechanisms, leading to complex spatiotemporal patterns of activity.
+
+\textbf{LIF Neuron Model.}
+A LIF neuron is commonly introduced in continuous time through a membrane potential $V(t)$ governed by:
+\begin{equation}
+  \tau_m \frac{dV(t)}{dt} = -(V(t) - V_{\text{rest}}) + R_m I(t),
+  \label{eq:lif_continuous}
+\end{equation}
+where $\tau_m$ is the membrane time constant, $V_{\text{rest}}$ is the resting potential, $R_m$ is membrane resistance, and $I(t)$ is input current.
+When $V(t)$ reaches threshold $V_{\text{th}}$, the neuron fires a spike and the membrane resets.
+% The verifier uses the discrete-time update $V[t]=\beta V[t{-}1]+I[t]-V_{\text{th}}s[t{-}1]$ with $s[t]=\mathbf{1}\{V[t]\geq V_{\text{th}}\}$; the layer-indexed form appears next.
+
+\textbf{SNN Dynamics.}
+For a discrete-time simulation, an $L$-layer SNN processes inputs over $T$ timesteps.
+This is the form used by \texttt{snnTorch}-style LIF updates: each step decays the previous membrane state, adds the current synaptic input, and applies the chosen reset rule.
+% source: external/baselines/seong-smt-dcs/snntorch/_neurons/leaky.py:18
+% source: external/baselines/seong-smt-dcs/snntorch/_neurons/leaky.py:238
+Layer $i$ contains $N_i$ LIF neurons with one-step decay factor $\beta_i \in [0,1]$, weight matrix $\mathbf{W}_i \in \mathbb{R}^{N_i \times N_{i-1}}$, and bias $\mathbf{b}_i \in \mathbb{R}^{N_i}$.
+The term $\sum_k W_{ijk}s_{i-1,k}[t] + b_{ij}$ is the synaptic input current received by neuron $j$ at timestep $t$.
+The membrane potential evolves as:
+\begin{align}
+  V_{ij}[t] &= \beta_i V_{ij}[t{-}1] +
+               \textstyle\sum_{k} W_{ijk}\, s_{i-1,k}[t] + b_{ij}
+               - V_{\text{th}} \cdot s_{ij}[t{-}1],
+  \label{eq:lif_discrete}\\
+  s_{ij}[t] &= \mathbf{1}\{V_{ij}[t] \geq V_{\text{th}}\},
+  \label{eq:lif_fire}
+\end{align}
+with $V_{ij}[0] = 0$.
+The term $-V_{\text{th}} \cdot s_{ij}[t{-}1]$ implements \emph{subtract reset}: after a spike the membrane is reduced by exactly $V_{\text{th}}$, retaining any excess. In compact matrix form:
+\begin{equation}
+  \mathbf{V}_i[t] = \beta_i \mathbf{V}_i[t{-}1]
+                    + \mathbf{W}_i \mathbf{s}_{i-1}[t] + \mathbf{b}_i
+                    - V_{\text{th}} \mathbf{s}_i[t{-}1].
+  \label{eq:lif_matrix}
+\end{equation}
+
+\begin{definition}[Spike Train]
+\label{def:spiketrain}
+The spike train of layer $i$ over $T$ timesteps is $\mathbf{S}_i \in \{0,1\}^{T \times N_i}$, where $\mathbf{S}_i[t,j] = s_{ij}[t]$ indicates whether neuron $j$ in layer $i$ emits a spike at time $t$.
+\end{definition}
+
+\noindent\textbf{Motivating Example.}
+Figure~\ref{fig:NN_vs_SNN} shows the SNN computation on the MNIST digit ``7'' with $T=25$, $\beta=0.95$, and $V_{\rm th}=1.0$.
+The F2F Encoding panel depicts four representative input pixels: intensities $0.82$, $0.51$, $0.17$, and $0$ are mapped by Eq.~\eqref{eq:f2f_latency} with $Q=\operatorname{round}$ to spike times $5$, $13$, $21$, and $\infty$, respectively.
+These spike trains drive the first convolutional LIF layer; the LIF Dynamics panel traces the membrane potentials of four hidden neurons.
+One neuron's membrane rises from $V[1]=0.02$ to $V[4]=0.95$, crosses $V_{\rm th}$ at $t=5$, and resets to $V=0.24$; two further neurons fire at $t=14$ and $t=25$; one remains silent.
+The Output Spikes panel records the resulting firing times $\{5,\,14,\,25,\,\infty\}$.
+Under F2F decoding, the class whose output neuron fires earliest receives the highest score.
+We revisit this example in Section~\ref{sec:snn-repr} to show how the spike pattern and effective synapses formalize this computation.
+Here $\mathbf{W}_1$ and $\mathbf{b}_1$ denote the first-layer weights and biases that map the input spike vector $\mathbf{s}_0[t]$ to the synaptic current $\mathbf{W}_1\mathbf{s}_0[t]+\mathbf{b}_1$ at timestep $t$.
+
+\subsection{F2F Encoding and Decoding}
+Since SNNs operate on discrete timesteps, continuous inputs such as images must be encoded as spike trains before they can be processed by the network.
+For classification, the output spike trains must also be decoded into class scores.
+This paper focuses on F2F latency coding because it assigns each nonzero input to a single spike time and induces the finite input-latency regions used by the verifier~\cite{goeltz2021fast}.
+
+\noindent\textbf{First-to-Fire (Latency) Encoding.}
+In First-to-Fire (F2F) encoding, continuous (normalized) inputs $\mathbf{x} \in [0,1]^{n_x}$ are converted to spike trains via a
+monotonically decreasing latency function. 
+We first define the continuous latency value
+\begin{equation}
+  \ell_i(x_i) = (T-1)(1-x_i),
+  \qquad
+  \mathcal{L}_Q(x_i) =
+  \begin{cases}
+    Q(\ell_i(x_i)) + 1, & x_i > 0,\\
+    \infty, & x_i = 0.
+  \end{cases}
+  \label{eq:f2f_latency}
+\end{equation}
+Here $Q:[0,T-1]\to\{0,\ldots,T-1\}$ is a fixed monotone integer quantizer with $Q(0)=0$ and $Q(T-1)=T-1$.
+The quantizer converts the continuous latency value $\ell_i(x_i)$ into an integer timestep, thereby producing a discrete spike train.
+For example, $Q=\operatorname{round}$ gives rounding-based latency quantization.
+When finite, neuron $i$ fires once at time $\mathcal{L}_Q(x_i)$ and is silent thereafter.
+Thus $x_i=1$ fires at $t=1$, values $x_i \to 0^+$ fire near $t=T$, and $x_i=0$ produces no input spike.
+The verification method is agnostic to the particular choice of $Q$, but this choice changes the induced latency partition and can affect runtime, bound tightness, and empirical encoding performance.
+For classification tasks, the native F2F decision rule selects the output neuron with the earliest finite spike time, with ties resolved by a fixed deterministic rule.
+Under F2F latency coding, every neuron fires at most once per inference: input neurons fire at exactly their assigned latency and are silent thereafter; hidden and output neurons are prevented from re-firing by a has-fired mask applied during forward propagation.
+This single-spike-per-neuron property is a defining characteristic of latency coding, not an additional constraint.
+
+\subsection{Problem Formulation}
+We formalize reachability-based robustness verification for a finite-horizon SNN under F2F encoding.
+Let $\mathcal{N} = (L_1, L_2, \ldots, L_{n_L})$ denote an $n_L$-layer feedforward SNN with parameters $\{\mathbf{W}_i, \mathbf{b}_i, \beta_i\}_{i=1}^{n_L}$ and time horizon $T$.
+Let $n_x$ denote the input dimension and $n_c$ denote the number of output classes.
+The F2F computation is
+\begin{equation}
+  F_{\mathrm{F2F}}
+  \triangleq
+  \mathcal{D}_{\mathrm{F2F}} \circ L_{n_L} \circ \cdots \circ L_1 \circ \mathcal{E}_{\mathrm{F2F}},
+  \label{eq:snn_map}
+\end{equation}
+where $\mathcal{E}_{\mathrm{F2F}}$ maps a continuous input to an F2F spike train and $\mathcal{D}_{\mathrm{F2F}}$ maps the output temporal activity to class scores in $\mathbb{R}^{n_c}$.
+The standard composition order in Eq.~\eqref{eq:snn_map} means that $\mathcal{E}_{\mathrm{F2F}}$ is applied first, followed by $L_1,\ldots,L_{n_L}$ and then $\mathcal{D}_{\mathrm{F2F}}$.
+The first layer $L_1$ consumes the encoded input spike train $\mathbf{s}_0[t]$ over timesteps; each subsequent LIF layer updates its membrane state and emits a spike train according to Eqs.~\eqref{eq:lif_discrete}--\eqref{eq:lif_fire}; and $\mathcal{D}_{\mathrm{F2F}}$ maps the output spike times to class scores.
+
+We specify the input set $\mathcal{I} \subseteq \mathbb{R}^{n_x}$ using a generalized star representation.
+
+\begin{definition}[Generalized Star Set~\cite{tran2019star}]
+\label{def:star}
+A generalized star set (or simply \emph{star}) $\Theta = \langle \mathbf{c}, V, P \rangle$ represents the set of states
+\begin{equation}
+  \llbracket \Theta \rrbracket = \bigl\{\mathbf{x} \mid \mathbf{x} = \mathbf{c} + \textstyle\sum_{i=1}^{m} \alpha_i \mathbf{v}_i \text{ such that } P(\alpha_1, \ldots, \alpha_m) = \top \bigr\}.
+  \label{eq:star_def}
+\end{equation}
+The predicate is a conjunction of linear constraints, $P(\boldsymbol{\alpha}) \triangleq \mathbf{C}\boldsymbol{\alpha} \leq \mathbf{d}$, where $\mathbf{C} \in \mathbb{R}^{p \times m}$, $\boldsymbol{\alpha} = [\alpha_1, \ldots, \alpha_m]^\top$, and $\mathbf{d} \in \mathbb{R}^{p}$.
+A star is empty if and only if $P(\boldsymbol{\alpha})$ is infeasible.
+\end{definition}
+
+We write the input star as $\mathcal{I} = \langle \mathbf{c}, V, P \rangle$ with $\mathbf{c} \in \mathbb{R}^{n_x}$ and $V = \{\mathbf{v}_1, \dots, \mathbf{v}_m\} \subseteq \mathbb{R}^{n_x}$.
+This formulation generalizes hyperrectangles, zonotopes, and convex polytopes through appropriate choices of $\mathbf{c}$, $V$, and $P$.
+
+\textbf{Output Specification.}
+For classification, $F_{\mathrm{F2F}}(\mathbf{x}) \in \mathbb{R}^{n_c}$ returns decoded class scores.
+For each class $c$, let
+\begin{equation}
+    t_c^{\mathrm{out}}(\mathbf{x})
+    \triangleq
+    \min\{t \in \{1,\ldots,T\} \mid [\mathbf{y}_{n}(t)]_c = 1\},
+    \quad \min \emptyset \triangleq \infty .
+    \label{eq:first_output_spike}
+\end{equation}
+We define the F2F score map by
+\begin{equation}
+    y_c(\mathbf{x}) \triangleq [F_{\mathrm{F2F}}(\mathbf{x})]_c
+    =
+    \begin{cases}
+      T+1-t_c^{\mathrm{out}}(\mathbf{x}), & t_c^{\mathrm{out}}(\mathbf{x}) < \infty,\\
+      0, & t_c^{\mathrm{out}}(\mathbf{x}) = \infty.
+    \end{cases}
+    \label{eq:class_score}
+\end{equation}
+Earlier output spikes therefore produce larger scores, and a no-spike class receives score zero.
+The predicted class is $\arg\max_c y_c(\mathbf{x})$ with the fixed tie-breaking rule; the strict robustness condition below does not certify tied outputs.  Thus an exact tie violates the strict specification, even if the implementation's tie-breaking rule would select $c^*$.
+
+\begin{definition}[SNN Reachable Set]
+    \label{def:snn_reachability}
+    Given an input set $\mathcal{I}$, the output reachable set of $\mathcal{N}$ under F2F encoding is $\mathcal{R}_{\mathcal{N}}(\mathcal{I}) \triangleq \{ F_{\mathrm{F2F}}(\mathbf{x}) \mid \mathbf{x} \in \mathcal{I} \}$.
+\end{definition}
+
+The exact reachable set in Definition~\ref{def:snn_reachability} contains every decoded score vector produced by inputs in $\mathcal{I}$.
+For verification, we work with a certified box enclosure of this set, which gives one lower and upper bound for each class score.
+
+\begin{definition}[Reachable Set Enclosure]
+    \label{def:reachable_enclosure}
+    A box $\widehat{\mathcal{R}}_{\mathcal{N}}(\mathcal{I})
+    \triangleq \prod_{c=1}^{n_c}[\underline{y}_c,\overline{y}_c]$
+    is a sound enclosure of $\mathcal{R}_{\mathcal{N}}(\mathcal{I})$ if $\mathcal{R}_{\mathcal{N}}(\mathcal{I}) \subseteq \widehat{\mathcal{R}}_{\mathcal{N}}(\mathcal{I})$.
+\end{definition}
+
+\begin{definition}[SNN Robustness]
+\label{def:snn_robustness}
+An input set $\mathcal{I}$ is robust for class $c^*$ if every reachable score vector assigns class $c^*$ a strictly larger score than every competing class:
+\begin{equation}
+    y_{c^*} > y_c
+    \quad
+    \text{for all } \mathbf{y}\in\mathcal{R}_{\mathcal{N}}(\mathcal{I})
+    \text{ and all } c\neq c^*.
+    \label{eq:snn_robustness}
+\end{equation}
+A sound box enclosure certifies robustness if $\underline{y}_{c^*} > \overline{y}_c$ for all $c\neq c^*$.
+\end{definition}
+
+\begin{styledproblem}[Reachability-Based SNN Robustness Verification]
+    \label{prob:reachability}
+    Given an SNN $\mathcal{N}$, time horizon $T$, F2F encoder--decoder pair $(\mathcal{E}_{\mathrm{F2F}},\mathcal{D}_{\mathrm{F2F}})$, input set $\mathcal{I} \subseteq \mathbb{R}^{n_x}$, and ground-truth class $c^*$, construct a sound enclosure $\widehat{\mathcal{R}}_{\mathcal{N}}(\mathcal{I})$ of the reachable set and determine whether $\mathcal{I}$ is certified robust for class $c^*$.
+\end{styledproblem}
+
+The following section constructs the enclosure $\widehat{\mathcal{R}}_{\mathcal{N}}(\mathcal{I})$ using adaptive latency splitting and symbolic spike-decision relaxation.

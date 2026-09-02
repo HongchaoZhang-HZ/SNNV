@@ -1,0 +1,26 @@
+{
+  "dispatch_id": "snnv-paper-clarity",
+  "host": "codex",
+  "objective": "Audit manuscript structure and claim-to-evidence mapping without editing prose, then propose a clarity revision sequence.",
+  "operation_id": "snnv-paper-clarity-20260902",
+  "packet_hash": "sha256:d7682aaded5483eb93343d8367cc241bf14516830f1d0fa8d1c624c8392fbf3a",
+  "parameters": {
+    "agent": "snnv_paper_clarity",
+    "mode": "read-only"
+  },
+  "project_id": "PRJ-SNNV",
+  "references": [
+    {
+      "path": "Sources/SRC-001-samplepaper.tex",
+      "sha256": "sha256:75b874fe38c189dc84ff6222c0b727b1bf019058274d65c28b757ed6a3a20c60",
+      "size": 4501
+    },
+    {
+      "path": "Sources/SRC-003-independent_evidence_audit.md",
+      "sha256": "sha256:d25bb5d049fb9d0cc23d16ae97198b5cbd3cd1f51c66812f3c8307269cfedb5b",
+      "size": 13072
+    }
+  ],
+  "schema_version": "de.manager.dispatch.v1",
+  "target_module": "project-workspace"
+}

@@ -212,3 +212,12 @@ examples/trained_models/
 *.json
 !site/_static/results_viz/data/*.json
 experiments/outputs/
+
+# Derivation Engine durable state and transient runtime markers
+!research/PRJ-SNNV/.de/project.json
+!research/PRJ-SNNV/.de/manager/state.json
+!research/PRJ-SNNV/.de/manager/dispatch/*.json
+!research/PRJ-SNNV/Sources/*.json
+research/PRJ-SNNV/.de/**/*.lock
+results/**/*.pid
+results/**/*.lock

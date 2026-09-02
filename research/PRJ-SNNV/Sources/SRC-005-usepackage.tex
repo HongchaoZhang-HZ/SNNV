@@ -1,0 +1,128 @@
+\usepackage{fancyhdr}
+
+% \usepackage{algorithmic}
+% \usepackage[ruled,vlined]{algorithm2e}
+\usepackage[linesnumbered,ruled,vlined,noend]{algorithm2e}
+\usepackage[noend]{algpseudocode}
+\SetAlgoNlRelativeSize{-1} % Smaller algorithm line numbers
+% \SetNlSty{textbf}{(}{)} % Formatting line numbers
+\SetNlSty{textnormal}{}{}
+\SetAlgoNlRelativeSize{0} % Normal size algorithm line numbers
+% \SetInd{0.5em}{0.5em} % Indentation
+% Reduce the tab space
+\SetInd{0.5em}{0.2em}  % Adjust these values as needed
+
+%\usepackage{array}
+\usepackage{url}
+%\usepackage{color}
+% \usepackage{amssymb}
+\SetKwComment{Comment}{$\rhd$\ }{}  % \rhd followed by a space
+\usepackage{times}
+%\usepackage{epsfig}
+%\usepackage{textcomp}
+% \usepackage{amssymb}
+\usepackage{newtxmath}
+\usepackage{etoolbox}
+\AtEndEnvironment{proof}{\qed}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta, calc, decorations.pathreplacing,
+  positioning, shapes.geometric, backgrounds, fit, patterns
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ── TikZ figure colors (shared across all \input-ed figures) ──
+\definecolor{annblue}{HTML}{4682B4}
+\definecolor{annfill}{HTML}{B0C4DE}
+\definecolor{anndeep}{HTML}{4169E1}
+\definecolor{annbg}{HTML}{F0F4FA}
+\definecolor{snnorg}{HTML}{CC5500}
+\definecolor{snnfill}{HTML}{FFE0A0}
+\definecolor{snnamber}{HTML}{FFBF00}
+\definecolor{snnbg}{HTML}{FFF8F0}
+\definecolor{thresh}{HTML}{E04000}
+\definecolor{connline}{HTML}{CCCCCC}
+\definecolor{dimgray}{HTML}{E8E8E8}
+\definecolor{midgray}{HTML}{999999}
+\definecolor{dg}{HTML}{333333}
+\definecolor{diffbg}{HTML}{FFFDE8}
+\definecolor{newgreen}{HTML}{2E8B57}
+
+% ── Shared TikZ styles for verification figures ──
+\tikzset{
+  panel/.style={draw=snnorg, fill=snnbg, rounded corners=2pt, line width=0.6pt},
+  apanel/.style={draw=annblue, fill=annbg, rounded corners=2pt, line width=0.6pt},
+  conn/.style={-{Stealth[length=3pt]}, line width=0.6pt, dg},
+  dashconn/.style={-{Stealth[length=2.5pt]}, dashed, line width=0.45pt, midgray},
+  sl/.style={font=\sffamily\fontsize{5.5}{5.5}\selectfont},
+  tl/.style={font=\sffamily\fontsize{4.5}{4.5}\selectfont},
+  xl/.style={font=\sffamily\fontsize{3.8}{3.8}\selectfont},
+  steplbl/.style={fill=white, draw=midgray, rounded corners=1.5pt,
+    line width=0.4pt, inner sep=2pt,
+    font=\sffamily\bfseries\fontsize{5}{5}\selectfont},
+  diffbox/.style={draw=midgray, fill=diffbg, rounded corners=2pt,
+    line width=0.4pt, inner sep=2.5pt,
+    font=\sffamily\fontsize{5.5}{6}\selectfont, align=center},
+  newbadge/.style={fill=newgreen!15, draw=newgreen, rounded corners=1.5pt,
+    line width=0.4pt, inner sep=1.5pt,
+    font=\sffamily\bfseries\fontsize{4}{4}\selectfont, text=newgreen},
+}
+
+\usepackage{makecell}
+\usepackage{vcell}
+\usepackage{booktabs}
+
+\usepackage{amsmath}
+
+
+
+%\usepackage{mathtools}
+%\usepackage{url}
+%\usepackage{multirow}
+% \usepackage{rotating}
+\usepackage{rotating}
+\usepackage{tabularray}
+%\usepackage{fancyhdr}
+
+\usepackage{wrapfig}
+%\usepackage{geometry}
+%\usepackage{usenix,endnotes}
+
+%\usepackage{fancybox}
+%\usepackage{psboxit}
+%\usepackage{shadow}
+%\usepackage{xspace}
+%\usepackage{ifthen}
+%\usepackage{calc}
+%\usepackage{psboxit}
+%\usepackage{ctable}
+%\usepackage{url}
+
+%\usepackage{threeparttable}
+%\usepackage{caption}
+% \usepackage{subcaption}
+\usepackage{color}
+\usepackage{subfigure}
+\usepackage{listings}
+% \usepackage[algo2e,ruled,linesnumbered]{algorithm2e}
+
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage[toc, page]{appendix} %Package used to create appendix
+%package for squeezing spaces
+%\usepackage{mdwlist}
+%\usepackage{paralist}
+%\usepackage[compact]{titlesec}
+%\titlespacing{\section}{0pt}{*1.5}{*0.5}
+%\titlespacing{\subsection}{0pt}{*1.5}{*0.5}
+%\titlespacing{\subsubsection}{0pt}{*1.5}{*0.5}
+
+%this is for pdf graphs
+\usepackage{graphicx}
+%this specify where to find all images
+\graphicspath{{./figures/}}
+\usepackage{threeparttable}
+
+\usepackage{pdflscape}

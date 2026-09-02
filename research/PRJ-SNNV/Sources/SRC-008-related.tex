@@ -1,0 +1,23 @@
+\section{Related Work}
+\label{sec:related}
+% \BW{In general 18 references for the whole paper seems light, probably want 30+}
+Formal verification of neural networks (NNs) has been studied through constraint solving, bound propagation, abstract interpretation, optimization, and reachability analysis. Reluplex and Marabou encode rectified linear unit (ReLU) verification as constraint-solving problems~\cite{katz2022reluplex,katz2019marabou}; earlier piecewise-linear methods use phase splitting~\cite{ehlers2017formal}. $\beta$-CROWN adds per-neuron split constraints~\cite{wang2021beta}; abstract interpretation refines symbolic relaxations for large networks~\cite{gehr2018ai2,singh2019abstract}. Recent branch-and-bound and adaptive-refinement methods further use relaxation gaps, counterexamples, or adversarial search to guide splitting~\cite{henriksen2020efficient,li2026drgbab}. Convex-relaxation barriers and semidefinite-programming analyses explain limits and alternatives for global relaxations~\cite{fazlyab2020safety,salman2019convex}. Output-range analysis and star-set reachability propagate symbolic sets through affine layers and activation-case splits~\cite{dutta2018output,tran2019star,tran2019parallelizable}, and the Neural Network Verification (NNV) toolbox implements reachability analysis for deep neural networks and learning-enabled cyber-physical systems~\cite{tran2020nnv}. These methods target networks with static, memoryless activations. SNNs instead combine binary firing decisions, membrane recurrence, and reset dynamics, so their activation regions are temporal as well as spatial.
+% source: ref.bib:207
+% source: ref.bib:217
+% source: ref.bib:229
+% source: ref.bib:239
+% source: ref.bib:249
+% source: ref.bib:259
+% source: ref.bib:269
+
+Temporal and spatiotemporal reachability methods provide the closest analogue to the time-indexed structure considered here. ImageStar and VolumeStar~\cite{sasaki2025robustness} abstractions extend star-set ideas to image, volumetric, and video inputs~\cite{lopez2023nnv2,tran2020imagestar}, where the verification object is a temporal stack of correlated frames or volumes. Hybrid-system reachability has also been used for neural controllers in temporal closed-loop systems~\cite{dutta2019neuralfeedback,ivanov2019verisig}. Abstract-interpretation and linear-programming (LP)-based relaxations can be applied to unrolled temporal networks when the activation model is piecewise affine. These abstractions motivate our use of time-indexed symbolic sets but spikes and reset-dependent membrane state cannot be encoded by existing representation. F2F LIF verification therefore requires a representation that treats time-indexed activation decisions as part of the neuron dynamics, not only as structure in the input signal.
+% source: ref.bib:281
+% source: ref.bib:291
+
+SNN-specific verification has received less attention. Earlier formal models translate weighted spiking systems to timed automata or synchronous reactive systems~\cite{aman2016weighted,demaria2020timed,demaria2016neuronal}. Prior model-based verification work targets spiking neural networks in cyber-physical systems~\cite{pradhan2023model}, and recent satisfiability modulo theories (SMT) and direct counterexample search (DCS) methods provide formal guarantees for temporally encoded SNNs under different neuron and perturbation models~\cite{banerjee2023smt,seong2024towards}. These approaches can be sound and complete for their encodings, but solver search over time-indexed spikes can become large. Our experiments therefore include a head-to-head feasibility comparison on the same one-pixel F2F MNIST instances.
+% source: ref.bib:301
+% source: ref.bib:312
+% source: ref.bib:324
+
+This paper contributes a star-set reachability framework for F2F LIF robustness verification. Spike patterns and effective synapses separate the discrete firing case structure from affine propagation, while the practical verifier avoids full hidden-pattern enumeration through sound relaxation and input-latency splitting.
+The input-latency splitting step is therefore best viewed as domain partitioning for a temporal spike model, not as a direct reuse of NN branch-and-bound. Accelerator-friendly abstractions such as quantization-aware interval bound propagation (QA-IBP) for quantized networks~\cite{lechner2023qaibp} suggest a possible future path for verifier-aware SNN training, but our current implementation uses CPU LP queries and does not train networks against the relaxation.

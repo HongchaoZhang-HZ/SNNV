@@ -1,0 +1,25 @@
+\section{Introduction}
+\label{sec:intro}
+Neuromorphic processors such as Intel Loihi~\cite{davies2018loihi} and IBM TrueNorth~\cite{sawada2016truenorth} are inspired by biological nervous systems: they process sparse spike events rather than dense activations. This event-driven model makes Spiking Neural Networks (SNNs)~\cite{eshraghian2023training,maass1997networks} attractive for resource-constrained cyber-physical systems (CPS), where energy use is a key constraint~\cite{davies2018loihi,desislavov2023trends}. Yet the temporal spike dynamics that give SNNs their efficiency also make it difficult to provide formal guarantees under perturbation.
+% source: ref.bib:152
+% source: ref.bib:164
+
+Techniques based on mixed-integer linear programming~\cite{katz2022reluplex}, abstract interpretation~\cite{wang2021beta}, and set-based reachability analysis~\cite{tran2019parallelizable,tran2020nnv} are well developed for conventional NNs. These methods exploit a static computation graph: affine layers and memoryless activations define spatial activation regions that can be split, relaxed, or propagated as symbolic sets. First-to-fire (F2F) Leaky Integrate-and-Fire (LIF) SNNs have a different verification structure. Their outputs depend on when spikes occur, how membrane state accumulates and decays, when thresholds are crossed, and how reset changes later firing decisions. A perturbation to one input pixel can change an input latency, which can change downstream spike times across multiple layers. The verification object is therefore temporal as well as spatial.
+% source: ref.bib:42
+% source: ref.bib:54
+% source: ref.bib:97
+% source: ref.bib:128
+
+Existing SNN verification methods address parts of this temporal behavior, but they usually encode the dynamics directly in a solver or unroll them into a time-indexed graph. These encodings can provide formal guarantees for their models, but they do not expose a reusable symbolic object analogous to a star set for spike timing. As a result, the verifier has limited structure to reuse across related spike cases, and scalability can depend on search over feasible input-latency or neuron-time firing assignments. Direct counterexample search are also insufficient for certification unless all latency cases are covered. These limitations motivate an intermediate representation that separates what is discrete, the spike pattern, from what remains affine once that pattern is fixed.
+
+This paper introduces the \emph{spiking star set} as this symbolic intermediate representation. The representation augments a star set with reachable spike-pattern information. For each fixed pattern, effective synapses and reset terms are fixed, so the finite-horizon F2F LIF computation reduces to affine propagation over the input star. This turns temporal spike dynamics into set-reachability subproblems while preserving the structure needed for formal certification.
+Building on this representation, we develop a \emph{sound set-based verifier} for F2F LIF robustness. The verifier propagates input sets symbolically over the full perturbation set and adaptively partitions feasible input-latency regions only when tighter bounds are needed for certification. This gives a single verification path: coarse symbolic relaxations can certify easy cases, while hard cases can be refined through latency splitting. At full splitting, the method reaches the exact latency-level limit of the same verifier, which lets us measure the potential computational gain or loss of adaptive refinement. This paper makes the following contributions.
+% \vspace{-0.3em}
+\begin{itemize}
+  \item We introduce the spiking star set formalism (\Cref{sec:representation}), which represents reachable temporal spike patterns separately from affine propagation and enables exact star-set propagation for each fixed pattern.
+  \item We develop a sound adaptive verifier for F2F LIF robustness (\Cref{sec:verification}). The verifier starts from symbolic propagation over the full input set and refines by partitioning feasible input-latency regions when certification requires tighter bounds.
+  \item We evaluate the verifier on F2F robustness queries (\Cref{sec:experiments}), compare it with existing SNN verification approaches and baseline checks, and show how adaptive splitting affects certification and scalability.
+\end{itemize}
+% \vspace{-0.3em}
+\noindent\Cref{sec:related} positions the work against related work. \Cref{sec:prelim} introduces the technical background and problem formulation. \Cref{sec:representation} presents the spiking star set and \Cref{sec:verification} proposes the verification algorithms. \Cref{sec:experiments} reports experiments and \Cref{sec:conclusion} concludes with future directions. 
+%

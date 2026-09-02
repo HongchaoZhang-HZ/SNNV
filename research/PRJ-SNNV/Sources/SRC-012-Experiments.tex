@@ -1,0 +1,247 @@
+
+\section{Experiments}
+\label{sec:experiments}
+
+The experiments evaluate the F2F robustness query defined in
+Problem~\ref{prob:reachability} and answer two questions:
+% \par\smallskip\noindent
+\emph{RQ1:} does the proposed verifier distinguish robust from non-robust F2F
+perturbation sets, and how does it compare with SMT baselines?
+% \par\noindent
+\emph{RQ2:} how do latency splitting and direct cell search scale as
+perturbation size and split depth grow?
+% \par\smallskip
+
+\subsection{Experimental Settings}
+
+All experiments use F2F input encoding, F2F output decoding, deterministic
+finite-horizon LIF dynamics, subtractive reset, and a has-fired mask.  For each
+dataset, we train a flattened feedforward F2F LIF network and verify 20
+correctly classified test images.  For MNIST, the horizon is $T=10$, with
+$\beta=0.9$ and firing threshold $\vartheta=1.0$; the model is trained for
+three epochs on 12,000 training images, and verified samples are selected by
+scanning the first 2,000 test images.  Fashion-MNIST, CIFAR-10, and GTSRB use
+dataset-specific F2F MLPs with architectures shown in
+Table~\ref{tab:rq1_method_quality}.  The current evaluation targets flattened
+models rather than convolutional or event-based SNNs.
+The experiments are run on a MacBook Pro with an Apple M2 Max processor (12 CPU
+cores) and 32 GB RAM.
+% source: local system_profiler SPHardwareDataType; local sysctl -n machdep.cpu.brand_string hw.logicalcpu hw.memsize
+
+The sample-scale and new ablation runs use frozen checkpoints on a CPU server
+with 64 logical cores and 124~GiB RAM.  Linear programs use HiGHS with one
+solver thread per process.  Because the retained studies use different
+hardware and timeout policies, we do not pool their runtimes into a single
+speedup factor.
+% source: ../SNNV/results/atva_camera_ready_20260814/g0_env/environment.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_19d1l_eps020.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps005.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps010.json
+
+Each robustness query perturbs $k$ selected pixels within
+$[x_i-\varepsilon,x_i+\varepsilon]$, clipped to $[0,1]$.
+\textcolor{red}{For flattened RGB inputs, one selected ``pixel'' denotes one
+scalar channel coordinate, not all three channels at a spatial location.}
+Table~\ref{tab:rq1_method_quality} uses uniformly sampled non-background
+pixels.  Table~\ref{tab:rq2_scalability} uses top-$k$ or uniformly sampled
+non-background pixels for the split-depth study, and includes a 19D+1L smoke
+test where 19 background pixels and one non-background pixel are perturbed to
+stress direct latency-cell search.  The running example in
+Fig.~\ref{fig:verif_example} illustrates how one perturbed pixel can induce
+multiple feasible F2F latency cases.
+
+We compare with two SMT-based SNN verifiers and one direct-search baseline.
+Banerjee et al.~\cite{banerjee2023smt} encode SNN robustness using Z3 and
+linear real arithmetic constraints.  Seong et al.~\cite{seong2024towards}
+provide a temporal SMT encoding and a direct counterexample search (DCS)
+procedure.  We report SMT results in Table~\ref{tab:rq1_method_quality}; a
+solver timeout is marked T.  We report DCS separately in
+Table~\ref{tab:rq2_scalability} because it searches input-latency cells
+directly: it can find counterexamples, but absence of a counterexample is a
+certificate only after exhaustive cell coverage.  Our verifier instead reasons
+over unions of latency cells through symbolic relaxation and refines only when
+needed.
+The verifier implementation and experiment scripts are available at
+\url{https://anonymous.4open.science/r/SNNV-ATVA/}
+
+\subsection{Results}
+
+Tables~\ref{tab:rq1_method_quality} and~\ref{tab:rq2_scalability} show that our
+verifier reaches conclusive outcomes on the tested F2F SNN queries.  The SMT
+baselines certify the MNIST query.  On the tested Fashion-MNIST query,
+Banerjee SMT certifies while Seong SMT times out.  DCS is limited by exhaustive
+input-latency cell coverage.
+% source: ../SNNV/results/atva_camera_ready_20260814/fashion_smt_table1/paired-analysis.json
+
+\noindent\textbf{Answer to RQ1.}
+Table~\ref{tab:rq1_method_quality} separates the single-query MNIST SMT
+comparisons from the 20-image dataset summaries.  Both retained SMT baselines
+certify the tested MNIST query.  On the exact Fashion-MNIST query, Banerjee SMT
+certifies in 116.84~s, while Seong SMT records a solver timeout after 602.40~s.
+Our exact verifier resolves all 20 queries per dataset, with the C/NR/U counts
+shown in the table.  The regenerated result corrects the submitted statement
+that both Fashion-MNIST SMT queries time out.
+% source: ../SNNV/experiments/outputs/baselines/mnist_table1_uniform_k5_eps005_seed0/smt_600s/smt_baseline_results.jsonl
+% source: ../SNNV/experiments/outputs/table1_uniform_k5_eps005_full_depth.json
+% source: ../SNNV/results/atva_camera_ready_20260814/fashion_smt_table1/paired-analysis.json
+
+\begin{table}[t]
+\centering
+\caption{Uniformly sampled non-background pixels with
+$\varepsilon=0.05$ and $k=5$.  The SMT rows are single-query results; the
+``Our'' rows summarize 20 correctly classified images.  For summary rows,
+$\Delta$ and time are medians and the outcome is
+certified/not-robust/unknown/timeout (C/NR/U/T).  Numeric times are seconds.}
+\label{tab:rq1_method_quality}
+\scriptsize
+\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllcccl@{}}
+\toprule
+Method & Dataset & Arch. & $\Delta$ & Time & Scope & Outcome \\
+\midrule
+SMT~\cite{banerjee2023smt} & MNIST & $28{\times}28$-64-10 & -- & 235.33 & 1 query & C \\
+SMT~\cite{seong2024towards} & MNIST & $28{\times}28$-64-10 & -- & 66.29 & 1 query & C \\
+Our & MNIST & $28{\times}28$-64-10 & 5.00 & \textbf{0.022} & 20 images & 20/0/0 \\
+\midrule
+SMT~\cite{banerjee2023smt} & Fashion-MNIST & $28{\times}28$-128-10 & -- & 116.84 & 1 query & C \\
+SMT~\cite{seong2024towards} & Fashion-MNIST & $28{\times}28$-128-10 & -- & 602.40 & 1 query & T \\
+Our & Fashion-MNIST & $28{\times}28$-128-10 & 4.00 & \textbf{0.021} & 20 images & 19/1/0 \\
+\midrule
+Our & CIFAR-10 & $32{\times}32{\times}3$-256-10 & 1.00 & 0.046 & 20 images & 14/6/0 \\
+\midrule
+Our & GTSRB & $32{\times}32{\times}3$-256-43 & 3.00 & 0.037 & 20 images & 17/3/0 \\
+% source: ../SNNV/experiments/outputs/baselines/mnist_table1_uniform_k5_eps005_seed0/smt_600s/smt_baseline_results.jsonl
+% source: ../SNNV/experiments/outputs/table1_uniform_k5_eps005_full_depth.json
+% source: ../SNNV/results/atva_camera_ready_20260814/fashion_smt_table1/paired-analysis.json
+\bottomrule
+\end{tabular*}
+\vspace{-2em}
+\end{table}
+
+To test sensitivity to sample count, we apply the same exact full-depth query to
+the first 1,000 correctly classified images found by the frozen scan for each
+available checkpoint.  Table~\ref{tab:rq1_scale} reports query-level outcomes.
+\textcolor{red}{A post-run audit found that the ideal-real helper and production
+float32 encoder can induce different cells.  All retained RQ1/RQ2 C/NR labels
+are provisional pending a unified-quantizer replay.}
+% source: ../SNNV/results/atva_camera_ready_20260814/e1_scale/mnist/results.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e1_scale/fashion-mnist/results.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e1_scale/cifar10/results.json
+% source: ../SNNV/results/cifar10_retrain_eps_sweep_20260814/report.md
+
+\begin{table}[t]
+\centering
+\caption{Exact full-depth verification with $k=5$ and $\varepsilon=0.05$ on
+1,000 correctly classified images per dataset.
+\textcolor{red}{Rates are fixed-set fractions.}}
+\label{tab:rq1_scale}
+\scriptsize
+\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrcc@{}}
+\toprule
+Dataset & C & NR & U & \textcolor{red}{Rate} & Med. $\Delta$ & Med. time (s) \\
+\midrule
+MNIST & 930 & 70 & 0 & \textcolor{red}{93.0\%} & 6 & 0.00156 \\
+Fashion-MNIST & 950 & 50 & 0 & \textcolor{red}{95.0\%} & 4 & 0.01249 \\
+CIFAR-10 & 669 & 331 & 0 & \textcolor{red}{66.9\%} & 1 & 0.06027 \\
+% source: ../SNNV/results/atva_camera_ready_20260814/e1_scale/mnist/results.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e1_scale/fashion-mnist/results.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e1_scale/cifar10/results.json
+\bottomrule
+\end{tabular*}
+\vspace{-2em}
+\end{table}
+
+\textcolor{red}{The retained 66.9\% CIFAR-10 fraction is conditional on
+clean-correct queries, not clean accuracy or a probabilistic guarantee.  A
+full-test audit measured 36.81\% clean accuracy; the best of four compatible
+retraining candidates reached 43.52\% ($+6.71$ points), below both gates.  No
+checkpoint was promoted and no epsilon sweep was run.}
+% source: ../SNNV/results/atva_camera_ready_20260814/analysis/summary.json
+% source: ../SNNV/results/cifar10_retrain_eps_sweep_20260814/baseline/result.json
+% source: ../SNNV/results/cifar10_retrain_eps_sweep_20260814/treatment_h3/result.json
+% source: ../SNNV/results/cifar10_retrain_eps_sweep_20260814/gate-decision.json
+
+\noindent\textbf{Answer to RQ2.}
+We evaluate three 300-query regimes, each formed by 30 images and 10 pixel
+selections per image.  Table~\ref{tab:rq2_scalability} reports
+certified/not-robust/unknown (C/NR/U) counts.  Full-depth and DCS enumerate
+latency cells; Adaptive propagates the symbolic input set and splits only
+unresolved regions.
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_19d1l_eps020.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps005.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps010.json
+
+\begin{table}[t]
+\centering
+\caption{Aggregate RQ2 outcomes over 300 queries per regime.  Entries are
+C/NR/U counts.  The pixel composition gives the number of perturbed background
+(D) and non-background (L) pixels.}
+\label{tab:rq2_scalability}
+\scriptsize
+\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Setting & $\varepsilon$ & $k$ & Adaptive & Full-depth & DCS \\
+\midrule
+19D+1L & 0.20 & 20 & 269/0/31 & 0/3/297 & 0/3/297 \\
+17D+3L & 0.05 & 20 & 293/7/0 & 292/7/1 & 292/7/1 \\
+17D+3L & 0.10 & 20 & 218/0/82 & 0/12/288 & 0/12/288 \\
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_19d1l_eps020.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps005.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps010.json
+\bottomrule
+\end{tabular*}
+\vspace{-2em}
+\end{table}
+
+At 17D+3L and $\varepsilon=0.05$, all three methods resolve at least 299 of
+300 queries.  Full-depth and DCS are therefore practical in this regime.  At
+19D+1L and $\varepsilon=0.20$, and at 17D+3L and $\varepsilon=0.10$, the two
+enumeration methods leave 297 and 288 queries unresolved, whereas Adaptive
+certifies 269 and 218.  The advantage is conditional on the latency-cell
+regime; the retained runs use different timeout policies, so we do not report
+a pooled speedup.
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_19d1l_eps020.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps005.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps010.json
+
+We compare retained 17D+3L controls with a fixed ten-image 15D+5L composition
+ablation at $k=20$ and $\varepsilon=0.10$.  Adaptive
+certifies 6/10 controls and 7/10 treatments.  Among the four unresolved
+controls, one treatment becomes certified, one remains unknown after the
+internal budget, and two reach the 660~s external limit.  This sample does not
+support the directional hypothesis that increasing the foreground count from
+three to five reduces the certified fraction.  We treat it as a bounded
+composition check rather than a monotonic sensitivity claim.
+% source: ../SNNV/results/atva_camera_ready_20260814/e3_frontier/aggregate_summary.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e3_frontier/retained-reference-path-correction.json
+
+Finally, we compare three available split orders on ten paired MNIST queries at
+$k=20$, $\varepsilon=0.10$, and depth cap 6.  All strategies remain unknown at
+the cap.  Nine samples solve the same 127 subproblems per strategy; on the
+remaining sample, the influence order solves 280 subproblems, compared with 418
+for the selected and choice-influence orders.  This ablation shows a local tree
+size difference but no certification-rate improvement.  On that sample, a
+depth-20 follow-up reaches the 660~s limit for all three orders without an
+overall certificate.  Through their common completed depth 11, influence
+solves 9,208 subproblems, compared with 13,810 for each alternative; influence
+completes depth 12 with 537/9,216 nodes certified.  The result supports a
+bounded pruning-cost difference, not a certificate-outcome improvement.
+% source: ../SNNV/results/atva_camera_ready_20260814/e2_split/paired-analysis.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/paired-analysis.json
+
+\noindent\textbf{Limitations.}
+The guarantees cover deterministic finite-horizon F2F LIF dynamics with
+subtractive reset and a has-fired mask.  The implementation currently targets
+flattened fully connected feedforward models.  It does not yet support
+convolutional or recurrent SNNs, event-based inputs, rate coding, multi-spike
+hidden layers, refractory dynamics, alternative reset policies, hardware
+variability, or memory profiling.  We report a depth-capped split-order
+ablation, but dynamic margin-aware splitting, AMO-aware bounds, singleton
+pinning, quantizer $Q$, and horizon $T$ remain future work.
+% source: ../SNNV/results/atva_camera_ready_20260814/e2_split/paired-analysis.json
+% source: ../SNNV/results/atva_camera_ready_20260814/e2_split/depth20_rank2_followup/paired-analysis.json

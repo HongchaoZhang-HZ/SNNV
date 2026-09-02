@@ -1,0 +1,286 @@
+{
+  "campaign_root": "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814",
+  "e1": [
+    {
+      "certified": 930,
+      "certified_pct": 93.0,
+      "dataset": "MNIST",
+      "exact_nonrobust": 70,
+      "first_selected_index": 0,
+      "last_selected_index": 1249,
+      "median_gap": 6.0,
+      "median_runtime_s": 0.00155626330524683,
+      "n": 1000,
+      "unknown": 0,
+      "wilson95_high_pct": 94.4223635853706,
+      "wilson95_low_pct": 91.24853518487167
+    },
+    {
+      "certified": 950,
+      "certified_pct": 95.0,
+      "dataset": "Fashion-MNIST",
+      "exact_nonrobust": 50,
+      "first_selected_index": 0,
+      "last_selected_index": 1191,
+      "median_gap": 4.0,
+      "median_runtime_s": 0.01248931372538209,
+      "n": 1000,
+      "unknown": 0,
+      "wilson95_high_pct": 96.18697376072512,
+      "wilson95_low_pct": 93.46861797557492
+    },
+    {
+      "certified": 669,
+      "certified_pct": 66.9,
+      "dataset": "CIFAR-10",
+      "exact_nonrobust": 331,
+      "first_selected_index": 1,
+      "last_selected_index": 2695,
+      "median_gap": 1.0,
+      "median_runtime_s": 0.06027322728186846,
+      "n": 1000,
+      "unknown": 0,
+      "wilson95_high_pct": 69.74704861619725,
+      "wilson95_low_pct": 63.92360694699099
+    }
+  ],
+  "e2": {
+    "all_unknown_at_depth_cap_6": true,
+    "n_ranks": 10,
+    "paired_outcome_difference_ranks": [],
+    "paired_structural_depth_trajectory_difference_ranks": [
+      2
+    ],
+    "per_strategy": {
+      "choice-influence": {
+        "certified": 0,
+        "median_solved_subproblems": 127.0,
+        "median_wall_seconds": 10.274695999999999
+      },
+      "influence": {
+        "certified": 0,
+        "median_solved_subproblems": 127.0,
+        "median_wall_seconds": 10.355641
+      },
+      "selected": {
+        "certified": 0,
+        "median_solved_subproblems": 127.0,
+        "median_wall_seconds": 9.956101499999999
+      }
+    }
+  },
+  "e3": {
+    "attempt01_backend": "scipy",
+    "attempt02_backend": "highspy",
+    "baseline_scientific_fields_match": {
+      "delta": true,
+      "depth": true,
+      "outcome": true,
+      "pixel_indices": true,
+      "sample_id": true
+    },
+    "control_outcomes": {
+      "certified": 6,
+      "unknown": 4
+    },
+    "directional_reduction_hypothesis_supported": false,
+    "n_pairs": 10,
+    "paired_transitions": {
+      "certified->certified": 6,
+      "unknown->certified": 1,
+      "unknown->external_timeout": 2,
+      "unknown->unknown": 1
+    },
+    "treatment_outcomes": {
+      "certified": 7,
+      "external_timeout": 2,
+      "unknown": 1
+    }
+  },
+  "e4": [
+    {
+      "actual_max_s": 1811.3811823439319,
+      "actual_mean_s": 101.44885391959066,
+      "actual_median_s": 0.11681543756276369,
+      "certified": 269,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 61.24834943887545,
+      "method": "adaptive",
+      "missing": 0,
+      "n_clipped": 30,
+      "not_robust": 0,
+      "regime": "19D+1L, eps=0.20",
+      "unknown": 31
+    },
+    {
+      "actual_max_s": 300.03966812510043,
+      "actual_mean_s": 297.0007553347526,
+      "actual_median_s": 300.0001392494887,
+      "certified": 0,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 297.0007553347526,
+      "method": "dcs",
+      "missing": 0,
+      "n_clipped": 0,
+      "not_robust": 3,
+      "regime": "19D+1L, eps=0.20",
+      "unknown": 297
+    },
+    {
+      "actual_max_s": 300.0265515418723,
+      "actual_mean_s": 297.0005341966388,
+      "actual_median_s": 300.0001474171877,
+      "certified": 0,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 297.0005341966388,
+      "method": "full_depth",
+      "missing": 0,
+      "n_clipped": 0,
+      "not_robust": 3,
+      "regime": "19D+1L, eps=0.20",
+      "unknown": 297
+    },
+    {
+      "actual_max_s": 1033.6066754981875,
+      "actual_mean_s": 27.832939537030956,
+      "actual_median_s": 0.11031675455160439,
+      "certified": 293,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 22.678003542810522,
+      "method": "adaptive",
+      "missing": 0,
+      "n_clipped": 6,
+      "not_robust": 7,
+      "regime": "17D+3L, eps=0.05",
+      "unknown": 0
+    },
+    {
+      "actual_max_s": 300.0000950789545,
+      "actual_mean_s": 121.4249998654627,
+      "actual_median_s": 147.4134498235071,
+      "certified": 292,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 121.4249998654627,
+      "method": "dcs",
+      "missing": 0,
+      "n_clipped": 0,
+      "not_robust": 7,
+      "regime": "17D+3L, eps=0.05",
+      "unknown": 1
+    },
+    {
+      "actual_max_s": 300.00010178796947,
+      "actual_mean_s": 125.4458699075381,
+      "actual_median_s": 152.06412150943652,
+      "certified": 292,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 125.4458699075381,
+      "method": "full_depth",
+      "missing": 0,
+      "n_clipped": 0,
+      "not_robust": 7,
+      "regime": "17D+3L, eps=0.05",
+      "unknown": 1
+    },
+    {
+      "actual_max_s": 1510.5204294440337,
+      "actual_mean_s": 260.9195222270023,
+      "actual_median_s": 0.14848534599877894,
+      "certified": 218,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 171.7575204733177,
+      "method": "adaptive",
+      "missing": 0,
+      "n_clipped": 75,
+      "not_robust": 0,
+      "regime": "17D+3L, eps=0.10",
+      "unknown": 82
+    },
+    {
+      "actual_max_s": 300.0002583488822,
+      "actual_mean_s": 288.0001164660587,
+      "actual_median_s": 300.00008443393745,
+      "certified": 0,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 288.0001164660587,
+      "method": "dcs",
+      "missing": 0,
+      "n_clipped": 0,
+      "not_robust": 12,
+      "regime": "17D+3L, eps=0.10",
+      "unknown": 288
+    },
+    {
+      "actual_max_s": 300.00015748105943,
+      "actual_mean_s": 288.00011360037917,
+      "actual_median_s": 300.00007313489914,
+      "certified": 0,
+      "clipped_at_s": 600.0,
+      "clipped_mean_s": 288.00011360037917,
+      "method": "full_depth",
+      "missing": 0,
+      "n_clipped": 0,
+      "not_robust": 12,
+      "regime": "17D+3L, eps=0.10",
+      "unknown": 288
+    }
+  ],
+  "schema": "snnv-atva-campaign-analysis-v1",
+  "source_sha256": {
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e1_scale/cifar10/results.json": "311c4676411b79bc23c13f7cc8b27472ed61d52db088f1763baa899087f5144c",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e1_scale/fashion-mnist/results.json": "d4b4d1ed9658b39410148e39dec3fd24c75c66ef2bbe34f405a3c5e7d54c5540",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e1_scale/mnist/results.json": "c89451c6c3e0623d0690e7f7bb1c23dc97eb464628611aeab8324b43496055b1",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e2_split/paired-analysis.json": "9499f122245bda7477034bb3218594d82f4b9a3f76407497705b8876646a6997",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/aggregate_summary.json": "40ce3c57c54391f2ef57ceacf3d5a186c9a41d217d154bd83b227b965f7a16a7",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt01/result.json": "43016703c2f4c0d6c0bea20b2cacd8983bdd7916263eb442c9f704bacaa05c3b",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/baseline_img0_attempt02/result.json": "8572aba35737336f854c1fc42647fc5d3a904beba6698dca1c783e11ef6dba1f",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/retained-reference-path-correction.json": "bf0eb9cb7e703b32a61a1b41b6d03ec4543d88cca9caa3a5f2cd8545ad0bb638",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img0_attempt02/result.json": "d7b3d91d5bae474e95cc51ce738da4d6dde40930d73f09e126bafe34ae5c9aad",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img0_attempt02/status.json": "0a94bbfb3566077eef3b93b2dde731c4ab76c7bb9be90f861ae9ff1719faad28",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img10_attempt02/result.json": "63ecc6396bd0af33ef853b754d249a68dd8df57a933773aa871e2f332e19ee3a",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img10_attempt02/status.json": "d38c1e30de1079de56d46a40aa9a4013c0e8428da512413cddccbafb50f54785",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img11_attempt02/status.json": "1ceb446480abc163e54f9e659070be1d2826210969e322d0f95df825857e40e0",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img1_attempt02/result.json": "2aa640479379cc527ef2fbba6e6b80324a43d0a1e51eb3315084a3d429b8514e",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img1_attempt02/status.json": "92ad08fab2541a9ed92eeb3c93dbade0fd356f0c29ea6ad48fc65d17d2f3e6c9",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/result.json": "512ed0d42cc398b0a315d9014a343f6e9fa6128375ecf7a72b66bb909286a643",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img2_attempt02/status.json": "b98ca3da15ff1ff3f90af43a9e73d860c1f179997cc3660c5e9070ce6c177d04",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img3_attempt02/result.json": "505bdcf647f8491a4c86e1cf3eee734db623eee5bfd0112e8bce91655581b765",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img3_attempt02/status.json": "4b9d720d2c831f363cb838140eb01cb4968138cc327daac543c812964a9056a1",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img4_attempt02/status.json": "ca79ff73a7184ef7b2c1657fc6e711bcca01078d9bce42490febfc1f2217bab2",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img5_attempt02/result.json": "446f13d8510b58ad470db7b749fad412789473a611b516db227a3d50b9dd90a2",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img5_attempt02/status.json": "82880226fd954a327c7f0a4407a7b8b36842d20d417779841f35aa65636c0a91",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img6_attempt02/result.json": "a26fe7ea088a84bc77a9bdb0aa5c5eb748ed21c0117d3f5b6c157f639b82e0d5",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img6_attempt02/status.json": "e774d21826d6165261c9aefc2fd5c245a280be5833763b50f1bfc7250fa8a1b9",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img7_attempt02/result.json": "63a6525b99121fcd27bb8a279acd74d9ed87cb9e1855b4c6b7bbac7b8c019efe",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e3_frontier/treatment_img7_attempt02/status.json": "4c2c54c23f8e224691c415ad74b6b415e157787ec3f4731af98fccbe2af6d987",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps005.json": "ef141dc695adeb30debf1bbdda2af7fdc1d21cc9dae19729bb39cb65334ee5eb",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_17d3l_eps010.json": "8715b1fe321630d2244942efcdd0dfe528a4d689b651cf3ec8653f5b9e606713",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/e4_analysis/canonical_19d1l_eps020.json": "2d14092096124e65b29cb8a0617e489cc9fbfd5fe1175b0720fcf59d3c62b513",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img0_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img0_attempt02.stdout.log": "0f62e05e49efe7c591fd1787f5a0d20d13b3a4e468e6aaa2b97c774e282c088e",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img10_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img10_attempt02.stdout.log": "c5081e72f997fe09d59e767b3ccda851ae5e793870323a870da0494614c4bb09",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img11_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img11_attempt02.stdout.log": "a5e09444f640d4571b6456b4fb79d52fb9741ee5f2d89546a2c03b96e70bacf7",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img1_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img1_attempt02.stdout.log": "0039e546fc9fa756ce1af8b3c8c1e267a5ab13dfcdd184cbebc444fb3c81d189",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img2_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img2_attempt02.stdout.log": "543071f2129392b4d7fca402c7e025c1acd5e818c8144cac9cf8a93b36e19916",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img3_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img3_attempt02.stdout.log": "cdb95a3a609abdb6ad6db1c4f10a46f36af3b8e8bb2487ef61d617ab8e73778b",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img4_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img4_attempt02.stdout.log": "1d8d06a006965ba30744504808b0b2e1716c1863276733c724206df6190d59af",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img5_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img5_attempt02.stdout.log": "691463b8e589a26cbce06dae48cfc715310ffc3e432debfab2008f753f42b93a",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img6_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img6_attempt02.stdout.log": "3e325dcd85db610aebfa1fc0dfdbda70676791b85275b40e140d446fa7a5bd0b",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img7_attempt02.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/ericzhang/Dropbox/Mac (2)/Documents/GitHub/SNNV/results/atva_camera_ready_20260814/logs/e3_treatment_img7_attempt02.stdout.log": "0de1293a451dfc0c3488a7a2b2bfb86faffcca814f9889d7a57bf18e2a398de7"
+  },
+  "statistical_policy": {
+    "e1": "Wilson score interval, two-sided 95%, query-level descriptive rate",
+    "e2": "paired descriptive analysis only; n=10 and depth-capped outcomes",
+    "e3": "paired transition counts only; n=10 exploratory extension",
+    "e4": "actual and clipped runtimes reported separately; no cross-cap speedup"
+  }
+}

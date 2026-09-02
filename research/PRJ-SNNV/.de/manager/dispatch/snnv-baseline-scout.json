@@ -1,0 +1,26 @@
+{
+  "dispatch_id": "snnv-baseline-scout",
+  "host": "codex",
+  "objective": "Survey reproducible first-to-fire SNN verification baselines and design a fair paired-instance comparison plan using primary sources.",
+  "operation_id": "snnv-baseline-scout-20260902",
+  "packet_hash": "sha256:aafaf260d99b98bbecdd9ab6d9a3b678f129d10cd348c6b0fae10daf8a39a472",
+  "parameters": {
+    "agent": "snnv_baseline_scout",
+    "mode": "read-only"
+  },
+  "project_id": "PRJ-SNNV",
+  "references": [
+    {
+      "path": "Sources/SRC-001-samplepaper.tex",
+      "sha256": "sha256:75b874fe38c189dc84ff6222c0b727b1bf019058274d65c28b757ed6a3a20c60",
+      "size": 4501
+    },
+    {
+      "path": "Sources/SRC-002-README.md",
+      "sha256": "sha256:fbaccebaea83a5e993e131fe40f4d97d00949006a565563da603c85d77520b0b",
+      "size": 8848
+    }
+  ],
+  "schema_version": "de.manager.dispatch.v1",
+  "target_module": "project-workspace"
+}

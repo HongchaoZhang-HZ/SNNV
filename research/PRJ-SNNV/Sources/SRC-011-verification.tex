@@ -1,0 +1,356 @@
+
+\section{SNN Verification}
+\label{sec:verification}
+
+The intermediate representations of Section~\ref{sec:representation} reduce the robustness problem to constructing a sound output reachable-set enclosure for the input star.
+This section presents a single adaptive verifier for Problem~\ref{prob:reachability}.
+The verifier starts with one symbolic relaxation over the full input set and refines it by fixing input latencies only when the current relaxation cannot certify the pairwise class margins.
+With no latency split, the method is purely symbolic; with all perturbed-pixel latencies fixed, it becomes exact latency-level analysis, the verifier's worst-case limit.
+
+\subsection{Adaptive Latency-Splitting Verification}
+\label{sec:adaptive-verification}
+
+The F2F encoder induces a finite set of feasible latency vectors,
+\begin{equation}
+  \Lambda(\mathcal{I})
+  \triangleq
+  \{\boldsymbol{\lambda} \in \{1,\ldots,T,\infty\}^{n_x}
+  \mid \exists \mathbf{x}\in\mathcal{I},\;
+  \lambda_i=\mathcal{L}_Q(x_i)\ \forall i\}.
+  \label{eq:latency_vectors}
+\end{equation}
+Each $\boldsymbol{\lambda}\in\Lambda(\mathcal{I})$ defines one concrete input spike train $\mathbf{S}_0^{(\boldsymbol{\lambda})} \in \{0,1\}^{T \times n_x}$ through~\eqref{eq:f2f_latency}.
+Let $\Lambda_i(\mathcal{I})$ denote the feasible latency values for pixel $i$
+induced by $\mathcal{I}$.  For a subset $D \subseteq K$ of split pixels and a
+latency assignment
+$\boldsymbol{\eta} \in \prod_{i\in D}\Lambda_i(\mathcal{I})$, define the
+latency subproblem
+\begin{equation}
+  \mathcal{I}_{\boldsymbol{\eta}}
+  \triangleq
+  \{\mathbf{x}\in\mathcal{I}
+  \mid \mathcal{L}_Q(x_i)=\eta_i,\; i\in D\}.
+  \label{eq:latency_subproblem}
+\end{equation}
+Depth $d$ fixes the latencies of $d$ perturbed pixels and verifies every
+nonempty subproblem $\mathcal{I}_{\boldsymbol{\eta}}$.  Depth $0$ has
+$D=\emptyset$ and therefore solves one relaxed problem over the full input
+star.  Depth $k$ fixes every perturbed-pixel latency; since the remaining
+unperturbed pixels are fixed, each subproblem has a single input spike train.
+
+On each subproblem, the verifier propagates an augmented star rather than
+enumerating hidden spike patterns.  At step $(i,t)$, the membrane is an affine
+function of $\boldsymbol{\gamma}=(\boldsymbol{\alpha},\boldsymbol{\sigma})$,
+where $\boldsymbol{\alpha}$ parameterizes the input star and
+$\boldsymbol{\sigma}$ collects relaxed spike decisions introduced so far.
+Reset terms $-V_{\rm th}s_j[t{-}1]$ remain linear because previous spike
+variables are components of $\boldsymbol{\gamma}$.
+Let $U=\mathbf{a}^{\top}\boldsymbol{\gamma}+b$ be the no-reset potential for
+the current neuron-time decision, and let
+$[\underline{U},\overline{U}]$ be LP bounds on $U$ under the current augmented
+predicate.  Writing $\vartheta=V_{\rm th}$ for the firing threshold, if
+$\overline{U}<\vartheta$, the spike is fixed to $0$; if
+$\underline{U}\geq\vartheta$, it is fixed to $1$.  Only the remaining
+threshold-crossing case is relaxed.  When
+$\underline{U}<\vartheta<\overline{U}$, the verifier introduces
+$\sigma\in[0,1]$ and appends the step-hull constraints
+\begin{equation}
+  \mathcal{T}_{[\underline{U},\overline{U}]} =
+  \Bigl\{ (U, \sigma) \;\Big|\;
+    0 \leq \sigma \leq 1,\;\;
+    \frac{U - \vartheta}{\overline{U} - \vartheta} \leq \sigma \leq \frac{U - \underline{U}}{\vartheta - \underline{U}} \Bigr\}.
+  \label{eq:triangle}
+\end{equation}
+$\{(U,0):U\in[\underline{U},\vartheta]\}\cup
+\{(U,1):U\in[\vartheta,\overline{U}]\}$.  The vertical segment at
+$U=\vartheta$ is intentional: it gives a sound outer approximation of the
+discontinuous firing rule, and the strict margin test later rejects tied or
+ambiguous output certificates.  If a bound touches the threshold, the
+implementation uses the corresponding one-sided hull and never divides by a
+zero denominator; numerically, denominators below tolerance are treated as this
+degenerate case.  All constraints in~\eqref{eq:triangle} are linear, so they
+are appended to the star predicate.  After all layers and timesteps, the
+verifier obtains an augmented output star
+$\mathcal{S}_{\mathrm{rel}}^{\boldsymbol{\eta}}$ for the current latency
+subproblem.
+
+\begin{lemma}[Binary spikes lie in the step hull]
+\label{lem:binaryInTriangle}
+For any $U \in [\underline{U}, \overline{U}]$ with
+$\underline{U} < \vartheta < \overline{U}$, the binary spike
+$s = \mathbf{1}\{U \geq \vartheta\}$ satisfies
+$(U, s) \in \mathcal{T}_{[\underline{U},\overline{U}]}$.
+\end{lemma}
+
+\begin{proof}
+The interval assumption gives $U-\underline{U}\geq 0$,
+$\overline{U}-\vartheta>0$, and $\vartheta-\underline{U}>0$.
+If $U\geq\vartheta$, then $s=1$: the box constraint is immediate, the upper
+facet follows from $U-\underline{U}\geq\vartheta-\underline{U}$, i.e.,
+$1\leq (U-\underline{U})/(\vartheta-\underline{U})$, and the lower facet follows
+from $U\leq\overline{U}$, i.e.,
+$1\geq (U-\vartheta)/(\overline{U}-\vartheta)$.
+If $U<\vartheta$, then $s=0$: the box constraint is immediate, the upper facet
+holds since $(U-\underline{U})/(\vartheta-\underline{U})\geq 0$, and the lower
+facet holds since $U-\vartheta<0$, hence
+$0\geq (U-\vartheta)/(\overline{U}-\vartheta)$.
+Thus all defining inequalities of
+$\mathcal{T}_{[\underline{U},\overline{U}]}$ hold in both cases.
+\end{proof}
+
+Under the F2F has-fired mask, each output neuron fires at most once per
+inference, so the F2F class score~\eqref{eq:class_score} is the linear
+function
+\begin{equation}
+  y_c = \textstyle\sum_{t=1}^{T}(T+1-t)\,s_c[t],
+  \label{eq:linear_score}
+\end{equation}
+which is affine in the output spike variables.
+
+\begin{theorem}[Relaxed Subproblem Soundness]
+\label{thm:relaxed_soundness}
+For any latency subproblem $\mathcal{I}_{\boldsymbol{\eta}}$, let
+$\mathcal{S}_{\mathrm{rel}}^{\boldsymbol{\eta}}$ be the augmented output star
+constructed by the step-hull relaxation above.  Suppose the LP bounds
+$[\underline{U},\overline{U}]$ used for each step hull contain the true
+no-reset potential over the current augmented predicate, and suppose the
+augmented predicate contains the input-star constraints, the latency-cell
+constraints, and every step-hull constraint introduced during propagation.  Then
+\begin{equation}
+  \mathcal{R}_{\mathcal{N}}(\mathcal{I}_{\boldsymbol{\eta}})
+  \subseteq
+  \llbracket \mathcal{S}_{\mathrm{rel}}^{\boldsymbol{\eta}} \rrbracket .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\mathbf{x} \in \mathcal{I}_{\boldsymbol{\eta}}$ with predicate witness $\boldsymbol{\alpha}_x$.
+We construct $\boldsymbol{\gamma}^* = (\boldsymbol{\alpha}_x, \mathbf{s}^*)$ by processing all neuron-time decisions in the same order as the verifier.
+After the first $k$ decisions, the induction invariant is: (i) the partial witness satisfies every input-star, latency-cell, fixed-spike, and step-hull constraint introduced so far; and (ii) each membrane expression stored in the augmented star agrees with the concrete LIF execution of $\mathbf{x}$ under the partial binary spike assignment.
+The invariant holds initially because $\boldsymbol{\alpha}_x$ satisfies the input-star and latency-cell constraints.
+
+\emph{Unambiguous neurons.}
+If $\overline{U}_j < \vartheta$, the bound assumption gives the true no-reset potential $U_j\leq \overline{U}_j<\vartheta$, so the true spike is $s_j^*=0$, matching the constant substituted by the verifier.
+If $\underline{U}_j \geq \vartheta$, then $U_j\geq \underline{U}_j\geq \vartheta$, so the true spike is $s_j^*=1$, again matching the verifier.
+No relaxed spike variable is introduced; the invariant is maintained trivially.
+
+\emph{Ambiguous neurons.}
+For each ambiguous neuron $k$, set $s_k^* = \mathbf{1}\{U_k(\boldsymbol{\gamma}^*_{<k}) \geq \vartheta\}$, where $U_k(\boldsymbol{\gamma}^*_{<k})$ is the no-reset membrane, affine in $\boldsymbol{\gamma}^*_{<k}=(\boldsymbol{\alpha}_x, s^*_1,\ldots,s^*_{k-1})$ by the invariant (reset terms $-V_{\rm th}\,s^*_j[t{-}1]$ are linear in preceding spike components).
+By Lemma~\ref{lem:binaryInTriangle}, $(U_k(\boldsymbol{\gamma}^*_{<k}),\,s_k^*)$ satisfies the step-hull constraints~\eqref{eq:triangle}, extending the invariant to $k$.
+
+After all neurons, $\boldsymbol{\gamma}^*$ satisfies the full predicate of
+$\mathcal{S}_{\mathrm{rel}}^{\boldsymbol{\eta}}$.  By effective-synapse
+linearity (Lemma~\ref{lem:spiking_affine}) and~\eqref{eq:linear_score},
+$f(\mathbf{x}) = \hat{\mathbf{c}} + \hat{V}\boldsymbol{\gamma}^*$, so
+$f(\mathbf{x}) \in
+\llbracket \mathcal{S}_{\mathrm{rel}}^{\boldsymbol{\eta}} \rrbracket$.
+\end{proof}
+
+The relaxation is sound but may be loose, because it admits non-binary spike
+values that no real execution can produce.  The adaptive verifier tightens the
+certificate by splitting on input latencies.  For each subproblem
+$\mathcal{I}_{\boldsymbol{\eta}}$, it computes pairwise margins
+\begin{equation}
+  \Delta_c^{\boldsymbol{\eta}}
+  =
+  \min_{\mathbf{y}\in
+  \llbracket\mathcal{S}_{\mathrm{rel}}^{\boldsymbol{\eta}}\rrbracket}
+  (y_{c^*}-y_c), \qquad c\neq c^* .
+  \label{eq:pairwise_margin}
+\end{equation}
+The depth-$d$ certificate is sound only if
+$\min_{\boldsymbol{\eta}}\min_{c\neq c^*}\Delta_c^{\boldsymbol{\eta}}>0$.
+At relaxed depths, a nonpositive margin does not prove non-robustness because
+the reachable set is over-approximated.  At full depth, each nonempty latency
+cell has a fixed F2F input spike train and is evaluated exactly; a nonpositive
+exact margin in such a realized cell is therefore a witness against the strict
+robustness specification.
+The fixed implementation tie-breaker is not part of the formal specification.
+
+\noindent\textbf{No-reset potential bounds.}
+For each neuron-time decision, the no-reset potential is the pre-threshold
+quantity before the current spike and subtractive reset are applied.  Under the
+current augmented predicate it has the affine form
+$U_{j,t}(\boldsymbol{\gamma})=\mathbf{a}_{j,t}^{\top}
+\boldsymbol{\gamma}+b_{j,t}$, where previous reset terms and previous relaxed
+spikes are already components of $\boldsymbol{\gamma}$.  The verifier computes
+its interval by two LPs,
+\[
+  \underline{U}_{j,t}=\min_{\boldsymbol{\gamma}\in P_{\eta,t}}
+  U_{j,t}(\boldsymbol{\gamma}),\qquad
+  \overline{U}_{j,t}=\max_{\boldsymbol{\gamma}\in P_{\eta,t}}
+  U_{j,t}(\boldsymbol{\gamma}),
+\]
+where $P_{\eta,t}$ contains the input-star constraints, latency-cell
+constraints, previously introduced step-hull variables, the has-fired
+constraints, and any pinning equalities.  These bounds decide whether the spike
+is fixed or requires the step-hull constraints in Eq.~\eqref{eq:triangle}.
+Affine objective rows are cached within a latency cell and reused when later
+LPs query the same membrane or score expression; this reduces repeated matrix
+assembly but does not change the worst-case number of LP optimizations.
+The bounds can widen through time because every relaxed spike remains a
+continuous predicate variable.  The AMO-aware bounds, singleton-definite
+pinning, and latency splitting below are the mechanisms used to control this
+growth in the current implementation.
+
+\noindent\textbf{Practical tightening.}
+Two F2F-specific refinements tighten each relaxed subproblem without changing
+the soundness argument.
+\emph{AMO-aware bounds.}
+Under F2F encoding each input neuron fires at most once, so interval bounds
+$[\underline{U}_j,\overline{U}_j]$ on the no-reset potential
+$V^{\rm NR}_j[t]$ use the maximum per-pixel contribution over feasible
+latencies rather than their sum.
+\emph{Singleton-definite pinning.}
+Let $t_j^-$ and $t_j^+$ denote the earliest and latest feasible first-spike
+times of neuron $j$ inferred from the membrane bounds.  If
+$t_j^-=t_j^+=t^*$, then every feasible input makes neuron $j$ fire at the
+same timestep $t^*$.  The relaxation adds the equality
+$\sigma_j[t^*]=1$, which removes infeasible relaxed executions such as the
+all-silent assignment without excluding any true execution.
+
+The split order affects runtime but not soundness.  The implementation uses a
+deterministic order; in the split-depth experiments, the choice-influence
+heuristic prioritizes pixels that both introduce multiple feasible latencies
+and strongly affect first-layer currents.
+Certified subproblems are not revisited at deeper depths; only unresolved
+subproblems are split further.
+% source: ../SNNV/experiments/ftf_mlp_benchmark.py:261
+% source: ../SNNV/experiments/ftf_mlp_benchmark.py:273
+% source: ../SNNV/experiments/adaptive_deep_cert_search.py:125
+% source: ../SNNV/experiments/adaptive_deep_cert_search.py:160
+
+\begin{algorithm}[!t]
+\caption{Adaptive F2F Verification by Latency Splitting}
+\label{alg:adaptive}
+\KwIn{SNN $\mathcal{N}$; input star $\mathcal{I}$; perturbed pixels
+      $K \subseteq \{1,\ldots,n_x\}$, $|K|=k$; ground-truth class $c^*$;
+      time horizon $T$}
+\KwOut{\textsc{Certified} with margin lower bound,
+       \textsc{Not robust} with an exact full-split witness, or
+       \textsc{Unknown}}
+
+Compute feasible latency sets $\Lambda_i(\mathcal{I})$ for each $i\in K$\;
+Choose a deterministic order over the perturbed pixels in $K$\;
+Start at depth $0$ with the single subproblem $\mathcal{I}$\;
+\For{$d=0,\ldots,k$}{
+    \For{each unresolved subproblem $\mathcal{I}_{\boldsymbol{\eta}}$ at depth $d$}{
+        \eIf{$d=k$}{
+            Simulate the unique F2F input spike train for
+            $\mathcal{I}_{\boldsymbol{\eta}}$ and compute the exact margin\;
+            \If{the exact margin is nonpositive}{
+                \KwRet{\textsc{Not robust} with this exact witness}
+            }
+            Mark $\mathcal{I}_{\boldsymbol{\eta}}$ certified\;
+        }{
+            Propagate $\mathcal{I}_{\boldsymbol{\eta}}$ through the relaxed
+            symbolic verifier and compute margins
+            $\Delta_c^{\boldsymbol{\eta}}$ from Eq.~\eqref{eq:pairwise_margin}\;
+            \If{$\Delta_c^{\boldsymbol{\eta}}>0$ for all $c\neq c^*$}{
+                Mark $\mathcal{I}_{\boldsymbol{\eta}}$ certified\;
+            }
+        }
+    }
+    \If{all depth-$d$ subproblems are certified}{
+        \KwRet{\textsc{Certified} with the smallest certified margin}
+    }
+    \If{the stopping budget is exhausted}{
+        \KwRet{\textsc{Unknown}}
+    }
+    Split only unresolved depth-$d$ subproblems by the next input latency
+    in the fixed pixel order, and discard empty children\;
+}
+\end{algorithm}
+
+\begin{theorem}[Adaptive Verification Soundness]
+\label{thm:adaptive_soundness}
+If Algorithm~\ref{alg:adaptive} returns \textsc{Certified}, then
+$\mathcal{I}$ is robust for class $c^*$ in the sense of
+Definition~\ref{def:snn_robustness}.  If it returns \textsc{Not robust}, then
+$\mathcal{I}$ violates Definition~\ref{def:snn_robustness}.  When
+Algorithm~\ref{alg:adaptive} reaches depth $k$, the nonempty latency
+subproblems cover $\mathcal{I}$ and enumerate all realized F2F input spike
+trains induced by $\mathcal{I}$.
+\end{theorem}
+
+\begin{proof}
+The latency subproblems in Eq.~\eqref{eq:latency_subproblem} form a finite
+partition of $\mathcal{I}$ at every depth.  Depth $0$ contains only
+$\mathcal{I}$, and each split replaces one unresolved subproblem by its
+nonempty latency children, whose union is the parent subproblem.  Hence the
+algorithm preserves coverage of $\mathcal{I}$ while refining only unresolved
+cells.
+
+If a relaxed subproblem $\mathcal{I}_{\boldsymbol{\eta}}$ is certified, then
+$\Delta_c^{\boldsymbol{\eta}}>0$ for every $c\neq c^*$.  By
+Theorem~\ref{thm:relaxed_soundness}, every concrete output reachable from
+$\mathcal{I}_{\boldsymbol{\eta}}$ is contained in the relaxed output star, so
+all such outputs satisfy $y_{c^*}>y_c$.  At depth $k$, all perturbed-pixel
+latencies are fixed, while unperturbed pixels keep their nominal latencies; thus
+each nonempty subproblem has one F2F input spike train and the computed margin
+is exact.
+
+If Algorithm~\ref{alg:adaptive} returns \textsc{Certified}, every cell covering
+$\mathcal{I}$ has positive margin, either by the sound relaxed certificate or by
+exact full-depth evaluation.  This proves Definition~\ref{def:snn_robustness}.
+If the algorithm returns \textsc{Not robust}, the nonpositive exact margin at
+depth $k$ is attained by a reachable input, so the strict robustness condition
+is violated.
+\end{proof}
+
+The verifier constructs one augmented predicate per unresolved subproblem.  At
+depth $d$, the number of subproblems is at most
+$\prod_{i\in D}|\Lambda_i(\mathcal{I})|$; in the worst case this is $(T+1)^d$
+and reaches $(T+1)^k$ at full depth.  Within a relaxed cell, each LP
+contains the input-star variables plus one auxiliary spike variable for each
+ambiguous neuron-time decision, with a constant number of linear inequalities
+per such variable.  The verifier solves two LPs for each no-reset potential
+bound and one margin LP per competing class after propagation.  The experiments
+use SciPy \texttt{linprog} with the HiGHS backend, and
+Tables~\ref{tab:rq1_method_quality}--\ref{tab:rq2_scalability} report the
+observed LP variables, constraints, and runtime.
+
+The step-hull relaxation may be loose when many neuron-time decisions remain
+ambiguous.  Full latency splitting removes this relaxation loss for input
+latencies, but can lose computational efficiency because the number of cells is
+exponential in the number of split pixels.  The choice-influence split order is
+deterministic and reproducible, but it is still a fixed heuristic.  A
+branch-and-bound rule that selects the latency cell with the largest relaxation
+gap or margin sensitivity, analogous to recent NN
+verifiers~\cite{li2026drgbab,wang2021beta}, could reduce runtime, but is left
+for future work.
+
+\begin{figure}[t]
+  % \vspace{-0.8em}
+  \centering
+  \includegraphics[width=\columnwidth]{figs/verification_fig.pdf}
+  \vspace{-2em}
+  \caption{Verification of the running example ($T=25$, $\beta=0.95$,
+    $V_{\mathrm{th}}=1.0$, $\varepsilon=0.05$, ground-truth class $c_7$).
+    \emph{Top:} SNN diagram. The pointer marks pixel $p_1$, which lies
+    in the receptive field of $N_1$ and varies within $\pm\varepsilon$.
+    \emph{Bottom left:} F2F encoding of inputs to $N_1$; the $\varepsilon$
+    bracket spans the three induced input-latency cases.
+    \emph{Bottom centre:} membrane trajectory of $N_1$ under explicit
+    enumeration (three colored traces) and the symbolic reachable set
+    (shaded envelope).
+    \emph{Bottom right:} hidden spike times of $N_1$--$N_4$; colored dots
+    show three explicit cases for $N_1$, the purple span is the symbolic
+    reachable set; $N_2$--$N_4$ are unaffected by the perturbation.}
+  \label{fig:verif_example}
+  \vspace{-0.8em}
+\end{figure}
+
+\noindent\textbf{Revisiting the Example.}
+Figure~\ref{fig:verif_example} traces how the marked input perturbation
+induces spike-time cases and how Algorithm~\ref{alg:adaptive} handles them.
+Pixel $p_1$ can quantize to three F2F spike times
+$t\in\{2,3,4\}$, giving three latency cells and three membrane trajectories for
+$N_1$.  Full-depth splitting evaluates those cells exactly; despite different
+hidden spike times, the output firing times remain ordered, with
+$t_{c_7}\in\{2,3,4\}$, $t_{c_0}=14$, and $t_{c_9}=25$.  At depth~0, the
+verifier instead propagates one relaxed star.  The shaded envelope in the
+centre panel over-approximates the three explicit traces, and the output-time
+enclosure keeps every reachable $c_7$ firing time earlier than the competing
+classes, so Algorithm~\ref{alg:adaptive} certifies without enumerating hidden
+spike patterns.

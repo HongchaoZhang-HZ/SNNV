@@ -1,0 +1,135 @@
+{
+  "schema_version": "de.project.v1",
+  "project_id": "PRJ-SNNV",
+  "title": "SNNV: First-to-Fire Spiking Neural Network Verification",
+  "created_at": "2026-09-02T12:09:25.618244+00:00",
+  "mode": "source-backed",
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "kind": "latex",
+      "title": "samplepaper",
+      "locator": "samplepaper.tex",
+      "stored_path": "Sources/SRC-001-samplepaper.tex",
+      "sha256": "75b874fe38c189dc84ff6222c0b727b1bf019058274d65c28b757ed6a3a20c60"
+    },
+    {
+      "source_id": "SRC-002",
+      "kind": "code",
+      "title": "SNNV repository overview at snapshot commit 29d734e",
+      "locator": "README.md",
+      "stored_path": "Sources/SRC-002-README.md",
+      "sha256": "fbaccebaea83a5e993e131fe40f4d97d00949006a565563da603c85d77520b0b"
+    },
+    {
+      "source_id": "SRC-003",
+      "kind": "document",
+      "title": "Independent audit of current experiment evidence",
+      "locator": "independent_evidence_audit.md",
+      "stored_path": "Sources/SRC-003-independent_evidence_audit.md",
+      "sha256": "d25bb5d049fb9d0cc23d16ae97198b5cbd3cd1f51c66812f3c8307269cfedb5b"
+    },
+    {
+      "source_id": "SRC-004",
+      "kind": "data",
+      "title": "Current experiment analysis summary",
+      "locator": "summary.json",
+      "stored_path": "Sources/SRC-004-summary.json",
+      "sha256": "22061a31f9236bf92b3253dc763f7994b858a6c44884ed9b9e20662f925081f7"
+    },
+    {
+      "source_id": "SRC-005",
+      "kind": "document",
+      "title": "Current manuscript source: usepackage.tex",
+      "locator": "usepackage.tex",
+      "stored_path": "Sources/SRC-005-usepackage.tex",
+      "sha256": "3996a82b362a49f8322e7820df612d1a95169b9f21e93a7bb11567365b76d16f"
+    },
+    {
+      "source_id": "SRC-006",
+      "kind": "document",
+      "title": "Current manuscript source: ref.bib",
+      "locator": "ref.bib",
+      "stored_path": "Sources/SRC-006-ref.bib",
+      "sha256": "448ebbec6654a542ba34fe3f1af7fba85e70194c8ba08f658086deff83a361b6"
+    },
+    {
+      "source_id": "SRC-007",
+      "kind": "document",
+      "title": "Current manuscript source: sections/intro.tex",
+      "locator": "intro.tex",
+      "stored_path": "Sources/SRC-007-intro.tex",
+      "sha256": "09fc1892eaf942d560f0aa3e00b0d7a9a34dc1af1e472128a542d13ef846e6f2"
+    },
+    {
+      "source_id": "SRC-008",
+      "kind": "document",
+      "title": "Current manuscript source: sections/related.tex",
+      "locator": "related.tex",
+      "stored_path": "Sources/SRC-008-related.tex",
+      "sha256": "ab0d48eeff4e82d3f7e34abc3e5c5e1ab7e4a6dec1e6ba2f9353858a1e1cc764"
+    },
+    {
+      "source_id": "SRC-009",
+      "kind": "document",
+      "title": "Current manuscript source: sections/problem.tex",
+      "locator": "problem.tex",
+      "stored_path": "Sources/SRC-009-problem.tex",
+      "sha256": "55afb4d92c946612fd097c0f502833c23b19648471c6fc3381eda26befec2e4c"
+    },
+    {
+      "source_id": "SRC-010",
+      "kind": "document",
+      "title": "Current manuscript source: sections/representation.tex",
+      "locator": "representation.tex",
+      "stored_path": "Sources/SRC-010-representation.tex",
+      "sha256": "da1b46cc1136f45cbf0c5ea9b478500e57b3c9c229a2f80698d47d08ce4be99b"
+    },
+    {
+      "source_id": "SRC-011",
+      "kind": "document",
+      "title": "Current manuscript source: sections/verification.tex",
+      "locator": "verification.tex",
+      "stored_path": "Sources/SRC-011-verification.tex",
+      "sha256": "8c725c2d956e4ce37ae7da35d26ea8566daf0227e6869fb11274f7a4292481ac"
+    },
+    {
+      "source_id": "SRC-012",
+      "kind": "document",
+      "title": "Current manuscript source: sections/Experiments.tex",
+      "locator": "Experiments.tex",
+      "stored_path": "Sources/SRC-012-Experiments.tex",
+      "sha256": "b5eb01c35404e7046165609062af13dc75c00448a626acb7babb585ddc0c1c9d"
+    },
+    {
+      "source_id": "SRC-013",
+      "kind": "document",
+      "title": "Current manuscript source: sections/conclusion.tex",
+      "locator": "conclusion.tex",
+      "stored_path": "Sources/SRC-013-conclusion.tex",
+      "sha256": "a5aa5786c4ef1ad0ca7d0666a394e457943a164e67660c27dbf72490c43fae2e"
+    }
+  ],
+  "background": {
+    "basis": "sources",
+    "problem_statement": "Determine whether first-to-fire LIF SNN verification with spiking-star reachability and adaptive latency splitting can yield sound, reproducible, and persuasive robustness evidence beyond exhaustive temporal-pattern enumeration.",
+    "scope": "The current SNNV implementation, saved evidence, and manuscript source. Priorities are unified quantizer replay, paired same-instance baselines, harder and deeper cases, scalability and statistical reporting, and clearer claim-to-evidence presentation. Excluded are unsupported hardware or energy claims, semantics outside first-to-fire without an explicit method extension, and manuscript prose edits without human approval.",
+    "summary": "The Project is seeded from the current manuscript and repository snapshot. Existing artifacts cover multiple image datasets, symbolic and split analyses, targeted SMT work, and audit records. The next research stage must first reconcile the evaluation representation and then expand paired baselines and stress cases under immutable manifests and bounded budgets."
+  },
+  "related_project_review": {
+    "status": "resolved",
+    "decision": "no-related",
+    "project_ids": [],
+    "rationale": "No existing Derivation Engine Project Workspace was discovered under the SNNV catalog; this workspace binds the current SNNV repository and manuscript source snapshot."
+  },
+  "modules": {
+    "notation": {
+      "status": "not-started",
+      "path": null
+    },
+    "hypotheses": [],
+    "theorem_derivations": [],
+    "theorem_cases": [],
+    "validations": []
+  }
+}

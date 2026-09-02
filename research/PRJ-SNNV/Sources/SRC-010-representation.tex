@@ -1,0 +1,183 @@
+
+\section{SNN Intermediate Representations}
+\label{sec:representation}
+
+%% ============================================================
+%% Star Sets for SNN Verification
+%% ============================================================
+% \subsection{Star Sets for SNN Verification}
+% \label{sec:star-snn}
+
+Star-set reachability is useful here because both ReLU networks and F2F LIF SNNs become affine once their binary decisions are fixed.
+For a ReLU network, an activation pattern fixes which pre-activations are positive; the input star is then propagated through affine maps, and ambiguous activation decisions can be represented by half-space intersections and predicate splitting.
+
+SNNs have analogous but time-indexed binary decisions.
+Recall from~\eqref{eq:lif_discrete} that the membrane potential update at layer $i$ includes the term $\sum_k W_{ijk}\,s_{i-1,k}[t]$: the weight $W_{ijk}$ contributes to the membrane current only when presynaptic neuron $k$ fires at timestep $t$.
+Once the spike decisions are fixed across all neurons and timesteps, the effective synapses and reset terms are fixed, so the finite-horizon SNN computation reduces to affine propagation over each spike-pattern region.
+
+
+%% ============================================================
+%% Spike Patterns and Effective Synapses
+%% ============================================================
+\subsection{Spike Patterns and Effective Synapses}
+\label{sec:snn-repr}
+
+To extend the star-set framework from ReLU networks to SNNs, we must account for the temporal and discontinuous nature of spiking dynamics.
+SNNs replace the continuous ReLU with the discontinuous Heaviside step function \eqref{eq:lif_fire} and introduce temporal recurrence in which the membrane potential carries history across $T$ timesteps via the decay-and-reset mechanism \eqref{eq:lif_discrete}.
+As a result, the activation decisions are spatiotemporal rather than purely spatial.
+We introduce two intermediate representations that bridge this gap: \emph{spike patterns}, which describe the binary firing decisions across all neurons and timesteps, and \emph{effective synapses}, which reduce each layer operation to an affine map once the spike pattern is known.
+
+\textbf{Spike patterns.}
+In a ReLU network, an \emph{activation pattern} $\mathbf{S} = (S_1, \ldots, S_L)$ records which neurons are active at each layer, and for a fixed activation pattern the network output is an affine function of the input~\cite{tran2019star}.
+We construct the SNN analogue by starting from a single timestep and generalizing.
+At any timestep $t$, the spike vector \eqref{eq:lif_fire} records which neurons in layer $i$ have fired; this is the SNN's per-timestep activation pattern.
+To capture the full temporal behaviour, we \emph{unroll} the spike vectors across all $T$ timesteps: stacking $\mathbf{s}_i[1], \ldots, \mathbf{s}_i[T]$ row-wise yields the spike train $\mathbf{S}_i \in \{0,1\}^{T \times N_i}$ (Definition~\ref{def:spiketrain}), a binary table recording the complete spatiotemporal firing activity of layer $i$.
+We then define the \emph{spike pattern} as the collection of spike trains across all layers,
+\begin{equation}
+  \boldsymbol{\sigma} = (\mathbf{S}_1, \mathbf{S}_2, \ldots, \mathbf{S}_L),
+  \label{eq:spike_pattern}
+\end{equation}
+which fully describes the binary firing state of every neuron at every timestep throughout the network.
+For a fixed F2F input spike train and downstream spike pattern $\boldsymbol{\sigma}$, every firing decision in the SNN is determined, and the decoded output is affine in the star predicate variables on that refined region.
+Different inputs within the input star $\mathcal{I}$ may produce different spike patterns through deterministic LIF simulation, inducing a finite case partition over the predicate space.
+We denote the semantic set of reachable patterns as $\Sigma(\mathcal{I}) = \{\boldsymbol{\sigma}_1, \ldots, \boldsymbol{\sigma}_K\}$ and the composition of all layer and timestep operations under a fixed F2F input spike train and fixed downstream pattern, followed by the decoding function $\mathcal{D}$, as the \emph{pattern-conditioned map} $f_{\boldsymbol{\sigma}} : \mathbb{R}^n \to \mathbb{R}^C$; the dependence on the fixed input-latency cell is suppressed when clear.
+
+\begin{figure}[!htbp]
+    \centering
+    \vspace{-0.8em}
+    \resizebox{0.8\columnwidth}{!}{\input{figs/spike_pattern}}
+    \caption{Constructing the spike pattern $\boldsymbol{\sigma}$. (Left) At each timestep $t$, the spike vector $\mathbf{s}_i[t] \in \{0,1\}^{N_i}$ records which neurons fired ($V_{ij}[t] \geq V_{\text{th}}$). (Center) Stacking these vectors row-wise yields the spike train $\mathbf{S}_i \in \{0,1\}^{T \times N_i}$, a spatiotemporal firing table with neurons on the horizontal axis and timesteps on the vertical axis. (Right) Collecting spike trains across all layers gives the spike pattern $\boldsymbol{\sigma} = (\mathbf{S}_1, \mathbf{S}_2, \ldots, \mathbf{S}_L)$.}
+    \label{fig:spike_pattern}
+    \vspace{-0.8em}
+\end{figure}
+
+\textbf{Effective synapses.}
+Given the spike train $\mathbf{S}_{i-1}$ from the spike pattern, the synaptic current arriving at layer $i$ at timestep $t$ is $\mathbf{W}_i \mathbf{s}_{i-1}[t] + \mathbf{b}_i$ in~\eqref{eq:lif_matrix}.
+Since $\mathbf{s}_{i-1}[t]$ is a binary vector, multiplying $\mathbf{W}_i$ by it selects only the columns corresponding to neurons that have fired, while zeroing out all others.
+This is equivalently expressed as column-wise masking of the weight matrix:
+\begin{equation}
+  \mathbf{W}_i^{\text{eff}}[t] = \mathbf{W}_i \odot \mathbf{s}_{i-1}[t]^\top,
+  \label{eq:eff_synapse}
+\end{equation}
+where $\odot$ denotes element-wise multiplication that broadcasts the spike vector across rows.
+We call $\mathbf{W}_i^{\text{eff}}[t]$ the \emph{effective weight matrix}: it captures the actual synaptic influence propagated from layer $i{-}1$ to layer $i$ at timestep $t$, given the spikes recorded in the spike pattern.
+Once the encoded input spikes and downstream spike pattern $\boldsymbol{\sigma}$ are fixed, all effective weight matrices $\mathbf{W}_i^{\text{eff}}[t]$ across every layer and timestep are fully determined, and each finite-horizon update is affine in the star predicate variables.
+This is the piecewise-affine structure that star sets exploit: within each fixed latency-pattern region of the predicate space, the SNN computation is a composition of affine maps that star sets handle exactly through the affine mapping property.
+
+\begin{figure}[!htbp]
+    \centering
+    \vspace{-0.8em}
+    \resizebox{0.8\columnwidth}{!}{\input{figs/effective_synapses}}
+    \caption{Effective synapses at each timestep \eqref{eq:eff_synapse}. The shared weight matrix $\mathbf{W}_i$ (left) is multiplied by the spike vector $\mathbf{s}_{i-1}[t]$ from the spike train at each timestep. Active columns (amber) correspond to neurons that fired ($s_{i{-}1,k}[t] = 1$); masked columns (gray) correspond to silent neurons. Different spike vectors at different timesteps activate different columns, producing a different synaptic contribution $\mathbf{W}_i \mathbf{s}_{i-1}[t]$ before adding the bias $\mathbf{b}_i$.}
+    \label{fig:eff_synapse}
+    \vspace{-0.8em}
+\end{figure}
+
+\noindent\textbf{Revisiting Example.}
+We connect the Motivating Example from Section~\ref{sec:prelim} to the representations above.
+At each timestep $t=1,\ldots,4$, a distinct set of input neurons fires (those with F2F latency equal to $t$), activating the corresponding columns of $\mathbf{W}_1$ in the effective weight $\mathbf{W}_1^{\rm eff}[t]$.
+The resulting synaptic currents, accumulated via the leaky decay $\beta=0.95$, drive hidden neuron $N_1$'s membrane through $V[1]=0.02$, $V[2]=0.36$, $V[3]=0.65$, $V[4]=0.95$.
+At $t=5$, the synaptic current from input pixels with latency $5$ pushes $N_1$ past $V_{\rm th}=1.0$; the network records $s_1[5, N_1]=1$ in the spike pattern $\boldsymbol{\sigma}$, and the subtract-reset lowers the membrane to $V[5]=0.24$.
+The same process drives $N_2$ and $N_3$ to fire at $t=14$ and $t=25$, respectively; $N_4$ receives insufficient accumulated current and remains silent throughout.
+The complete spike pattern $\boldsymbol{\sigma}$ records three firing events: $(t,j) \in \{(5,N_1),\,(14,N_2),\,(25,N_3)\}$, matching the Output Spikes panel of Figure~\ref{fig:NN_vs_SNN}.
+With $\boldsymbol{\sigma}$ fixed, every $\mathbf{W}_1^{\rm eff}[t]$ is fully determined and the SNN output reduces to the affine map $f_{\boldsymbol{\sigma}}$, which the spiking star set propagates exactly (Section~\ref{sec:spiking-star}).
+
+%% ============================================================
+%% Spiking Star Set
+%% ============================================================
+\subsection{Spiking Star Set}
+\label{sec:spiking-star}
+
+With the spike pattern and effective synapse representations in hand, we now combine them with the star-set framework to define the spiking star set.
+
+% \begin{figure}[t]
+%     \centering
+%     \resizebox{\columnwidth}{!}{\input{figs/star_ann_vs_snn}}
+%     \vspace{-0.6cm}
+%     \caption{Star-set propagation in NNs versus SNNs. (Top) In a ReLU network, the input star is propagated through affine layers and split at each ambiguous neuron via half-space intersection. (Bottom) In an SNN, the input star is extended temporally, enumerated into spike patterns (Fig.~\ref{fig:spike_pattern}), and propagated through effective synapses (Fig.~\ref{fig:eff_synapse}) to produce certified output bounds over all reachable patterns.}
+%     \label{fig:spiking_starset}
+%     \vspace{-0.5cm}
+% \end{figure}
+
+% Figure~\ref{fig:spiking_starset} illustrates the key idea.
+In a ReLU network, each ambiguous neuron induces a case split that partitions the star into children, and the reachable set is the union across all activation patterns.
+In an SNN, the case split occurs over input latencies and downstream spike patterns: on each fixed latency-pattern cell, the effective synapses are fixed and the star propagates through a sequence of affine maps exactly.
+
+Recall that the generalized star set (Definition~\ref{def:star}) represents a convex input region through the tuple $\langle \mathbf{c}, V, P \rangle$, where $P$ constrains which inputs belong to the set.
+In an SNN, different inputs satisfying $P$ may produce different spike patterns through deterministic LIF simulation, partitioning the predicate space into sub-regions.
+Within each fixed latency-pattern sub-region the SNN output is affine via the effective synapses from Section~\ref{sec:snn-repr}.
+The spiking star set captures this partition by augmenting the star-set tuple with the reachable pattern set $\Sigma(\mathcal{I})$.
+
+\begin{definition}[Spiking Star Set]
+\label{def:spiking_star}
+A spiking star set $\mathcal{S} = \langle \mathbf{c}, V, P, \Sigma \rangle$ represents the set of output states
+\begin{equation}
+  \llbracket \mathcal{S} \rrbracket = \bigcup_{\boldsymbol{\sigma} \in \Sigma} \bigl\{ f_{\boldsymbol{\sigma}}(\mathbf{x}) \mid \mathbf{x} = \mathbf{c} + \textstyle\sum_{i=1}^{m} \alpha_i \mathbf{v}_i \text{ such that } P(\alpha_1, \ldots, \alpha_m) = \top \bigr\},
+  \label{eq:spiking_star}
+\end{equation}
+where $\mathbf{c} \in \mathbb{R}^n$, $V = \{\mathbf{v}_1, \ldots, \mathbf{v}_m\}$, and $P(\boldsymbol{\alpha}) \triangleq \mathbf{C}\boldsymbol{\alpha} \leq \mathbf{d}$ are the center, basis vectors, and linear predicate as in Definition~\ref{def:star}.
+The fourth component $\Sigma = \{\boldsymbol{\sigma}_1, \ldots, \boldsymbol{\sigma}_K\}$ is the finite set of reachable spike patterns within the input star $\mathcal{I} = \langle \mathbf{c}, V, P \rangle$.
+Each pattern $\boldsymbol{\sigma}_k \in \Sigma$ corresponds to a sub-region of the predicate space $P$ (the set of $\boldsymbol{\alpha}$ values whose inputs produce pattern $\boldsymbol{\sigma}_k$ under LIF simulation), and $f_{\boldsymbol{\sigma}_k}$ is the associated affine map on that refined region.  Applying the same affine image over a larger predicate region gives a sound enclosure of that component.
+\end{definition}
+
+The set $\Sigma(\mathcal{I})$ in Definition~\ref{def:spiking_star} is a semantic object, not an object that the verifier must enumerate.  Exact enumeration of all hidden spike patterns would be exponential in the number of neuron-time firing decisions.  Section~\ref{sec:verification} instead constructs a sound enclosure of the same union by relaxing hidden spike decisions and, when needed, splitting only the input F2F latency cells.
+
+%% ============================================================
+%% Spiking Affine Propagation
+%% ============================================================
+\subsection{Spiking Affine Propagation}
+\label{sec:spiking-prop}
+
+The spiking star set $\mathcal{S} = \langle \mathbf{c}, V, P, \Sigma \rangle$ is evaluated by applying each pattern-conditioned map $f_{\boldsymbol{\sigma}_k}$ in~\eqref{eq:spiking_star}.
+When $|\Sigma| = 1$, this reduces to a single star-set propagation identical to the ReLU case.
+When $|\Sigma| > 1$, the result is a union of output stars, one per spike pattern.
+The following lemma states the affine propagation rule used for each fixed latency-pattern component.
+
+\begin{lemma}[Spiking Affine Propagation]
+\label{lem:spiking_affine}
+Let
+$f_{\boldsymbol{\sigma}}(\mathbf{x})=A_{\boldsymbol{\sigma}}\mathbf{x}+\mathbf{b}_{\boldsymbol{\sigma}}$
+be the affine map associated with a fixed spike pattern $\boldsymbol{\sigma}\in\Sigma$.
+For a star set $\mathcal{I}=\langle \mathbf{c},V,P\rangle$ refined to that pattern region, the exact image $f_{\boldsymbol{\sigma}}(\mathcal{I})$ is represented by
+\[
+  \left\langle
+  A_{\boldsymbol{\sigma}}\mathbf{c}+\mathbf{b}_{\boldsymbol{\sigma}},
+  \{A_{\boldsymbol{\sigma}}\mathbf{v}_1,\ldots,A_{\boldsymbol{\sigma}}\mathbf{v}_m\},
+  P
+  \right\rangle .
+\]
+\end{lemma}
+
+\begin{proof}
+By construction, the refined region fixes the spike pattern $\boldsymbol{\sigma}$, so $f_{\boldsymbol{\sigma}}$ is the affine map. Applying the standard affine-image rule for star sets maps the center to $A_{\boldsymbol{\sigma}}\mathbf{c}+\mathbf{b}_{\boldsymbol{\sigma}}$, maps each basis vector $\mathbf{v}_j$ to $A_{\boldsymbol{\sigma}}\mathbf{v}_j$, and leaves the predicate $P$ unchanged.
+\end{proof}
+
+If $P$ is not refined to the predicate region that realizes $\boldsymbol{\sigma}$, the same affine image is a sound enclosure of that component rather than an exact component.
+
+\noindent\textbf{Revisiting Example.}
+For a fixed spike pattern, each LIF update is affine in the incoming spikes
+and previously fixed reset terms.  For example, before $N_1$ fires, unrolling
+gives $V_{N_1}[4] = \beta^3 c_1 + \beta^2 c_2 + \beta c_3 + c_4$, a linear
+function of the input spikes.  Once $s_{N_1}[5]=1$ is fixed, the outgoing
+effective synapse activates column $N_1$ of $\mathbf{W}_2$, so the remaining
+propagation follows the affine map in Lemma~\ref{lem:spiking_affine}.
+
+% {\setlength{\intextsep}{3pt}\setlength{\abovecaptionskip}{3pt}\setlength{\belowcaptionskip}{0pt}%
+% \begin{table}[h!]
+% \centering\small
+% \caption{Propagation through hidden neuron $N_1$ ($\beta=0.95$, $V_{\rm th}=1.0$). Each row shows the membrane $V[t]=\beta V[t{-}1]+c_t$, the spike $s_{N_1}[t]$, and the resulting effective pulse $\mathbf{W}_2^{\rm eff}[t]$ to the next layer.}
+% \label{tab:n1_lif}
+% \makebox[0pt][c]{\setlength{\tabcolsep}{10pt}%
+% \begin{tabular}{@{}crrrllc@{}}
+% \toprule
+% $t$ & $\beta V[t{-}1]$ & $c_t$ & $V[t]$ & Status & $s_{N_1}[t]$ & $\mathbf{W}_2^{\rm eff}[t]$ \\
+% \midrule
+% 1 & 0.000 & 0.020 & 0.020 & inactive & 0 & $\mathbf{0}$ \\
+% 2 & 0.019 & 0.341 & 0.360 & inactive & 0 & $\mathbf{0}$ \\
+% 3 & 0.342 & 0.308 & 0.650 & inactive & 0 & $\mathbf{0}$ \\
+% 4 & 0.618 & 0.332 & 0.950 & inactive & 0 & $\mathbf{0}$ \\
+% 5 & 0.903 & 0.338 & 1.240 & active   & 1 & $\mathbf{W}_2[:,N_1]$ \\
+% 6 & --    & --    & 0.240 & reset    & 0 & $\mathbf{0}$ \\
+% \bottomrule
+% \end{tabular}}
+% \end{table}}

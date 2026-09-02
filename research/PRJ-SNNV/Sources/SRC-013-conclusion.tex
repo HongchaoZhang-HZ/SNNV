@@ -1,0 +1,12 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper addressed robustness verification for deterministic F2F LIF SNNs by introducing spiking star sets and a sound set-based verifier.  The representation separates temporal spike patterns from affine propagation, so fixed spike-pattern cases can be handled by star-set reachability.  The verifier uses this representation without enumerating hidden spike patterns: it starts from a relaxed symbolic enclosure over the full input set and refines unresolved cases by splitting feasible input latencies.  At full splitting, the same verification path reaches exact latency-level analysis, making the adaptive/full-depth comparison part of the method rather than a separate baseline.
+
+The experiments validate the approach on MNIST, Fashion-MNIST, CIFAR-10, and GTSRB F2F image-classification tasks.  They compare endpoint checking, SMT/DCS baselines, full splitting, and adaptive splitting, showing that the verifier can distinguish robust and non-robust cases, provide formal certificates when margins permit, and expose the computational gain or loss of latency refinement.
+% source: samplepaper.tex:58
+% source: sections/Experiments.tex:35
+% source: sections/Experiments.tex:51
+% source: sections/Experiments.tex:141
+
+The current scope remains limited to flattened fully connected networks, deterministic finite-horizon LIF dynamics, F2F coding, subtractive reset, and a has-fired mask.  The relaxation is LP-heavy and can become loose when many neuron-time decisions remain ambiguous, while full latency splitting is exponential in the number of split pixels.  These limitations point to future work on convolutional and recurrent SNNs, event-based inputs, rate or multi-spike encodings, refractory dynamics, hardware variability, memory profiling, verifier-aware training, and branching rules that reduce the amount of latency splitting needed for certification. 

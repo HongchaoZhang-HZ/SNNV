@@ -1,0 +1,93 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.21 of 2022/01/12
+%
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+\input{usepackage.tex}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+% Other font encondings may result in incorrect characters.
+%
+\usepackage{graphicx}
+\usepackage{cleveref}
+\newtheorem{assumption}{Assumption}
+\spnewtheorem{styledproblem}[problem]{Problem}{\bfseries}{\itshape}
+
+\newcommand{\BW}[1]{\textcolor{blue}{\small\textbf{[Ben: #1]}}}
+\newcommand{\sam}[1]{\textcolor{orange}{\small\textbf{[Sam: #1]}}}
+
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+%\usepackage{color}
+%\renewcommand\UrlFont{\color{blue}\rmfamily}
+%\urlstyle{rm}
+%
+\begin{document}
+%
+\title{Robustness Verification of Spiking Neural Networks}
+%
+\titlerunning{Robustness Verification of Spiking Neural Networks}
+% If the paper title is too long for the running head, you can set
+% an abbreviated paper title here
+%
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous}
+\institute{Anonymous Institution}
+
+% \author{Aarij Atiq\inst{1} \and
+% Samuel Sasaki\inst{1} \and
+% Ben Wooding\inst{1} \and
+% Meiyi Ma\inst{1} \and
+% Ahmad F. Taha\inst{2}
+% \and Taylor T. Johnson\inst{1} \and
+% Hongchao Zhang\inst{1}\textsuperscript{*}}
+% %
+% \authorrunning{A. Atiq et al.}
+% First names are abbreviated in the running head.
+% If there are more than two authors, 'et al.' is used.
+%
+% \institute{\textsuperscript{1}Department of Computer Science\\
+% \textsuperscript{2}Department of Civil and Environmental Engineering\\
+% Vanderbilt University, Nashville, TN, USA\\
+% \email{\{aarij.atiq, samuel.sasaki, ben.wooding, meiyi.ma, ahmad.taha, taylor.johnson, hongchao.zhang\}@vanderbilt.edu}\\
+% \textsuperscript{*}Corresponding author}
+%
+\maketitle              % typeset the header of the contribution
+\markboth{Anonymous}{Robustness Verification of Spiking Neural Networks}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+%
+\begin{abstract}
+Spiking Neural Networks (SNNs) are brain-inspired neural models that communicate through sparse spike events. This event-driven computation maps naturally to neuromorphic hardware, where computation occurs mainly when spikes are generated, and can reduce energy use relative to conventional neural networks (NNs). These advantages make SNNs attractive for resource-constrained cyber-physical systems, but they also create a verification challenge: an SNN's output depends on temporal spike interactions, membrane memory, threshold crossings, and reset dynamics. Verification methods for conventional NNs are not designed to represent this spike-driven temporal structure. Existing SNN verifiers often rely on exhaustive search over temporal firing behaviors. This paper addresses these gaps with two contributions. First, we introduce the \emph{spiking star set}, a symbolic intermediate representation for first-to-fire (F2F) Leaky Integrate-and-Fire (LIF) SNNs that separates temporal spike patterns from affine propagation and enables star-set reachability. Second, we develop a \emph{sound set-based verifier} that propagates input sets symbolically and adaptively partitions feasible input-latency regions to balance certificate tightness and scalability. We validate the approach on MNIST, Fashion-MNIST, CIFAR-10, and GTSRB image-classification tasks and compare it with state-of-the-art SNN verifiers. The proposed verifier distinguishes robust and non-robust cases, provides formal certificates, and improves scalability. Our code is available at 
+\url{https://anonymous.4open.science/r/SNNV-ATVA/}.
+% \url{https://github.com/HongchaoZhang-HZ/SNNV}.
+% source: user-provided
+% source: sections/Experiments.tex:38
+% source: sections/Experiments.tex:52
+% source: sections/Experiments.tex:140
+
+
+\keywords{Spiking neural networks \and Neural network verification \and Robustness}
+\end{abstract}
+%
+%
+%
+
+
+\input{sections/intro}
+\input{sections/related}
+\input{sections/problem}
+\input{sections/representation}
+\input{sections/verification}
+\input{sections/Experiments}
+\input{sections/conclusion}
+\bibliographystyle{plain}
+\bibliography{ref}
+
+
+\end{document}

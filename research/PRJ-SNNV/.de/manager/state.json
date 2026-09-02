@@ -1,0 +1,38 @@
+{
+  "active_host": "codex",
+  "created_by": "codex",
+  "operations": [
+    {
+      "artifact": null,
+      "artifact_hash": null,
+      "kind": "project_start",
+      "operation_id": "snnv-manager-start-20260902",
+      "request_hash": "sha256:efc18b4705b5a2da1221895bcbc40886312dca8e7e029b63e896f81df1861633"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-baseline-scout.json",
+      "artifact_hash": "sha256:aafaf260d99b98bbecdd9ab6d9a3b678f129d10cd348c6b0fae10daf8a39a472",
+      "kind": "work_dispatch",
+      "operation_id": "snnv-baseline-scout-20260902",
+      "request_hash": "sha256:b0afaa7f6b351255ee1f132ad7eed982342faaca0eb549630f1c4933055a8b33"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-experiment-audit.json",
+      "artifact_hash": "sha256:4702b08d8089665e4bfee2f561ed8efdee1f15bfc88f396d254eb7e780e2cd32",
+      "kind": "work_dispatch",
+      "operation_id": "snnv-experiment-audit-20260902",
+      "request_hash": "sha256:31ab17b3d0649b40b322749d3a2559847c613566b682218bb7277c0816a4d257"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-paper-clarity.json",
+      "artifact_hash": "sha256:d7682aaded5483eb93343d8367cc241bf14516830f1d0fa8d1c624c8392fbf3a",
+      "kind": "work_dispatch",
+      "operation_id": "snnv-paper-clarity-20260902",
+      "request_hash": "sha256:76fc7b85eb539d1e2957cc0d0a8830427b2515daba44b0e61571d199859c75ae"
+    }
+  ],
+  "project_id": "PRJ-SNNV",
+  "schema_version": "de.manager.state.v1",
+  "sequence": 4,
+  "state_hash": "sha256:c3682126accff021553f2ddffed1ec3bb99e9e48108094988aa0519194d2f327"
+}

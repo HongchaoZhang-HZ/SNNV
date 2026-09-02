@@ -1,0 +1,26 @@
+{
+  "dispatch_id": "snnv-experiment-audit",
+  "host": "codex",
+  "objective": "Audit current experiment evidence and propose prioritized extensions with gates, dependencies, and bounded compute costs.",
+  "operation_id": "snnv-experiment-audit-20260902",
+  "packet_hash": "sha256:4702b08d8089665e4bfee2f561ed8efdee1f15bfc88f396d254eb7e780e2cd32",
+  "parameters": {
+    "agent": "snnv_experiment_audit",
+    "mode": "read-only"
+  },
+  "project_id": "PRJ-SNNV",
+  "references": [
+    {
+      "path": "Sources/SRC-003-independent_evidence_audit.md",
+      "sha256": "sha256:d25bb5d049fb9d0cc23d16ae97198b5cbd3cd1f51c66812f3c8307269cfedb5b",
+      "size": 13072
+    },
+    {
+      "path": "Sources/SRC-004-summary.json",
+      "sha256": "sha256:22061a31f9236bf92b3253dc763f7994b858a6c44884ed9b9e20662f925081f7",
+      "size": 16816
+    }
+  ],
+  "schema_version": "de.manager.dispatch.v1",
+  "target_module": "application-validation"
+}
