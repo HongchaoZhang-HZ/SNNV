@@ -1,0 +1,74 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "quantizer-implementation",
+      "digest": "sha256:9bf8543975306daba84c65374c776074ed8ee79d89fe1c1a9c9470d9a6fd049c",
+      "evidence_refs": [
+        "test:tests/test_run_cifar10_eps_sweep.py",
+        "evidence:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/validation.json"
+      ],
+      "kind": "snnv.quantizer-implementation.v1",
+      "locator_ref": "repo:experiments/ftf_mlp_benchmark.py",
+      "owner": "codex",
+      "producer_revision": "git:60a159230fa525b941f80674f80f1196aba5e616",
+      "read_back_ref": "repo:experiments/ftf_mlp_benchmark.py",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "quantizer-tests",
+      "digest": "sha256:bdaaab7dade6210a77ae4556ce457ebe3cee0bedbf47e8d394f8740a84abe810",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/independent-verifier.json"
+      ],
+      "kind": "snnv.quantizer-tests.v1",
+      "locator_ref": "repo:tests/test_run_cifar10_eps_sweep.py",
+      "owner": "codex",
+      "producer_revision": "git:60a159230fa525b941f80674f80f1196aba5e616",
+      "read_back_ref": "repo:tests/test_run_cifar10_eps_sweep.py",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "quantizer-regression",
+      "digest": "sha256:ae8e4971c70fbc81d852b8aea46f831f1266d00970c4c35d13690649729e37a8",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/quantizer-treatment.json"
+      ],
+      "kind": "snnv.quantizer-regression.v1",
+      "locator_ref": "repo:tests/test_paper_verifier_regression.py",
+      "owner": "codex",
+      "producer_revision": "git:60a159230fa525b941f80674f80f1196aba5e616",
+      "read_back_ref": "repo:tests/test_paper_verifier_regression.py",
+      "schema_version": "de.engineering.artifact.v1"
+    },
+    {
+      "artifact_id": "quantizer-treatment-manifest",
+      "digest": "sha256:75ade50e7290a062630e63969fb4cf727ab5fc4357a020f64672ef213e3eb168",
+      "evidence_refs": [
+        "evidence:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/validation.json",
+        "evidence:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/independent-verifier.json"
+      ],
+      "kind": "snnv.quantizer-treatment-manifest.v1",
+      "locator_ref": "repo:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/artifact-manifest.sha256",
+      "owner": "codex",
+      "producer_revision": "git:8dfd254f7e2bf0d15e4cb6f79d1e217b4e7cadd3",
+      "read_back_ref": "repo:results/experiment_workstream_20260902/EXP-QTZ-001/treatment/artifact-manifest.sha256",
+      "schema_version": "de.engineering.artifact.v1"
+    }
+  ],
+  "manager_sequence": 10,
+  "operation_id": "SNNV-QTZ-TREATMENT-20260902",
+  "profile_id": "snnv-experiment-campaign",
+  "profile_kind": "engineering-development",
+  "profile_version": "1.0.0",
+  "project_id": "PRJ-SNNV",
+  "receipt_hash": "sha256:5ad6c606974e5ffaf9774a1417ea6adf2e27318a136dbb0384361e0dd168df2b",
+  "registered_by": "codex",
+  "registration_id": "SNNV-QTZ-TREATMENT-20260902",
+  "repository_ref": "repo:SNNV",
+  "request_hash": "sha256:722671ea5945cc872cdf3cfc2aed0e71de1a7be9cf89b893d9966512eeaaec30",
+  "revision_ref": "git:8dfd254f7e2bf0d15e4cb6f79d1e217b4e7cadd3",
+  "schema_version": "de.engineering.artifact-registration.receipt.v1",
+  "workflow_id": "quantizer-repair-treatment",
+  "workflow_version": "1.0.0",
+  "worktree_ref": "worktree:research/snnv-derivation-engine"
+}

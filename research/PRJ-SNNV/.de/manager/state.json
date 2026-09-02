@@ -64,10 +64,17 @@
       "kind": "work_dispatch",
       "operation_id": "SNNV-INDEPENDENT-VERIFIER-20260902",
       "request_hash": "sha256:4663340418f84ca214898c170b11974abbebb977c3acaf475ce16f72ae23648f"
+    },
+    {
+      "artifact": ".de/engineering/registrations/SNNV-QTZ-TREATMENT-20260902.json",
+      "artifact_hash": "sha256:5ad6c606974e5ffaf9774a1417ea6adf2e27318a136dbb0384361e0dd168df2b",
+      "kind": "engineering_artifact_register",
+      "operation_id": "SNNV-QTZ-TREATMENT-20260902",
+      "request_hash": "sha256:722671ea5945cc872cdf3cfc2aed0e71de1a7be9cf89b893d9966512eeaaec30"
     }
   ],
   "project_id": "PRJ-SNNV",
-  "schema_version": "de.manager.state.v1",
-  "sequence": 9,
-  "state_hash": "sha256:792e3eb20547759de5da268003d4f5c90a8cbbf5c02fb0c580f8fffa97bb9808"
+  "schema_version": "de.manager.state.v2",
+  "sequence": 10,
+  "state_hash": "sha256:7d4e6dbd996b0134b0e1d011bb16e58c576373b36bef8f6b13ee99de5cb0d884"
 }
