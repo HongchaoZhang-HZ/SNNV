@@ -64,7 +64,7 @@ See [[Background]].
 ## Attached modules
 
 - Notation: not attached.
-- Hypotheses: none attached.
+- Hypothesis: [[Hypotheses/HY-001/HY-001|HY-001]]
 - Theorem cases: none attached.
 - Application Validation campaigns: none attached.
 
@@ -75,12 +75,11 @@ authoritative state; run the Project status command for the current observation.
 
 | Module | Identity | Recorded state | Path | Digest |
 | --- | --- | --- | --- | --- |
-| - | - | No module is attached | - | - |
+| Hypothesis | `HY-001` | `attached` | `Hypotheses/HY-001/HY-001.md` | - |
 
 ## Next Project actions
 
 - Derive and publish the project Notation Registry.
-- Discuss and create a Hypothesis only when one is needed.
 
 ## Interaction rule
 
