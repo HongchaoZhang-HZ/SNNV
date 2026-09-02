@@ -1,0 +1,6 @@
+Command: uv sync --frozen
+Result: exit 0; base dependencies synchronized.
+Warning: optional extras were removed by the base-only sync.
+
+Command: uv sync --frozen --all-extras
+Result: exit 0; vision, SMT, NIR, cross-backend, and test extras restored.

@@ -1,0 +1,2 @@
+Python 3.13.7
+uv 0.12.7 (Homebrew 2026-08-27 aarch64-apple-darwin)

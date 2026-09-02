@@ -1,0 +1,42 @@
+{
+  "schema_version": "snnv.quantizer-control.v1",
+  "purpose": "Freeze the pre-fix legacy-versus-production quantizer behavior; this is not a paper result.",
+  "git_head": "e605c10b40badd15380880ced170086f8fd8e0a3",
+  "cases": [
+    {
+      "case": "boundary-0.75",
+      "lb": 0.75,
+      "ub": 0.75,
+      "num_steps": 3,
+      "legacy_feasible_latencies": [0, 1],
+      "production_reachable_latencies": [1],
+      "production_witnesses": {
+        "1": {"float32_value": 0.75, "real_precast_value": 0.75}
+      }
+    },
+    {
+      "case": "boundary-0.25",
+      "lb": 0.25,
+      "ub": 0.25,
+      "num_steps": 3,
+      "legacy_feasible_latencies": [1, 2],
+      "production_reachable_latencies": [2],
+      "production_witnesses": {
+        "2": {"float32_value": 0.25, "real_precast_value": 0.25}
+      }
+    },
+    {
+      "case": "float32-endpoint-68-over-255",
+      "lb": 0.1666666805744171,
+      "ub": 0.3666666805744171,
+      "num_steps": 10,
+      "legacy_feasible_latencies": [6, 7],
+      "production_reachable_latencies": [6, 7, 8],
+      "production_witnesses": {
+        "6": {"float32_value": 0.27777785062789917, "real_precast_value": 0.27777785062789917},
+        "7": {"float32_value": 0.16666671633720398, "real_precast_value": 0.16666671633720398},
+        "8": {"float32_value": 0.1666666865348816, "real_precast_value": 0.1666666805744171}
+      }
+    }
+  ]
+}

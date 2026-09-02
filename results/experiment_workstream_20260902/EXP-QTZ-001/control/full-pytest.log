@@ -1,0 +1,2 @@
+Command: SNNV_LP_BACKEND=highspy .venv/bin/python -m pytest -q tests/ -m 'not slow' --junitxml=results/experiment_workstream_20260902/EXP-QTZ-001/control/full-pytest.xml
+Result: 386 passed, 1 skipped, 1 deselected, 2 xfailed, 9 warnings in 15.42s; exit 0.

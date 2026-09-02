@@ -1,0 +1,2 @@
+Command: SNNV_LP_BACKEND=highspy .venv/bin/python -m pytest -q tests/test_run_cifar10_eps_sweep.py tests/test_export_baseline_instances.py tests/test_smt_baselines.py tests/test_paper_verifier_nlayer.py tests/test_nir_paper_verifier.py --junitxml=results/experiment_workstream_20260902/EXP-QTZ-001/control/targeted-pytest.xml
+Result: 55 passed in 1.61s; exit 0.
