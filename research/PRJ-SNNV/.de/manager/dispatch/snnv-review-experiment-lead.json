@@ -1,0 +1,31 @@
+{
+  "dispatch_id": "snnv-review-experiment-lead",
+  "host": "codex",
+  "objective": "Map reviewer 140A-140D to exact evidence gaps and the smallest sufficient reproducible experiment program; preserve C/NR/U/timeout/error distinctions and do not edit the paper.",
+  "operation_id": "SNNV-REVIEW-LEAD-20260902",
+  "packet_hash": "sha256:9a6f7b18c1deed0c7ba3fb312e3b8c89f04b8c6773fc26d0b6024ad5298a05e3",
+  "parameters": {
+    "mode": "read-only",
+    "role": "experiment-lead"
+  },
+  "project_id": "PRJ-SNNV",
+  "references": [
+    {
+      "path": "Research Plan.md",
+      "sha256": "sha256:e494c93884a4fef689c72ec2c598fb445e840ea98f863952cc5078fab3cd96da",
+      "size": 10811
+    },
+    {
+      "path": "Sources/SRC-014-ftf_mlp_benchmark.py",
+      "sha256": "sha256:a790a96d3a942093245482f219384a09e62b21c1917189cfef7262a064d46196",
+      "size": 62342
+    },
+    {
+      "path": "Sources/SRC-015-test_run_cifar10_eps_sweep.py",
+      "sha256": "sha256:b9fb35d3751d95ccfa101f96bf9ea9bcf77d66dea187626e8a64b6c011fdb277",
+      "size": 13276
+    }
+  ],
+  "schema_version": "de.manager.dispatch.v1",
+  "target_module": "application-validation"
+}

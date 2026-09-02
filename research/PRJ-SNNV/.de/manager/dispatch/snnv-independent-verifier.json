@@ -1,0 +1,21 @@
+{
+  "dispatch_id": "snnv-independent-verifier",
+  "host": "codex",
+  "objective": "Independently verify the quantizer repair, experiment controls, immutable artifacts, outcome semantics, paired analysis, reviewer coverage, and final claims; return PASS, FAIL, or BLOCKED.",
+  "operation_id": "SNNV-INDEPENDENT-VERIFIER-20260902",
+  "packet_hash": "sha256:bf8e60b8e53af83d51f165ce2cf8345672a4d8d4eaf7ccd455005563cf676434",
+  "parameters": {
+    "mode": "independent",
+    "role": "independent-verifier"
+  },
+  "project_id": "PRJ-SNNV",
+  "references": [
+    {
+      "path": "Research Plan.md",
+      "sha256": "sha256:e494c93884a4fef689c72ec2c598fb445e840ea98f863952cc5078fab3cd96da",
+      "size": 10811
+    }
+  ],
+  "schema_version": "de.manager.dispatch.v1",
+  "target_module": "application-validation"
+}

@@ -43,10 +43,31 @@
       "kind": "work_dispatch",
       "operation_id": "snnv-paper-wrapup-20260902",
       "request_hash": "sha256:54d659cd5c7b4221f0a332071988af7a5a8775abb764810c6201ec8da743649e"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-review-experiment-lead.json",
+      "artifact_hash": "sha256:9a6f7b18c1deed0c7ba3fb312e3b8c89f04b8c6773fc26d0b6024ad5298a05e3",
+      "kind": "work_dispatch",
+      "operation_id": "SNNV-REVIEW-LEAD-20260902",
+      "request_hash": "sha256:33b80376c73acd67219ccaf9825fc1bfd3eeea044c5004bfa50c8b1b8f878473"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-quantizer-implementation.json",
+      "artifact_hash": "sha256:d3dee02c19829b1cfa4cc74533977d1aa8b5b07a483d4dec4d240683407e2d4d",
+      "kind": "work_dispatch",
+      "operation_id": "SNNV-QUANTIZER-IMPLEMENTATION-20260902",
+      "request_hash": "sha256:74c4fbc7d97164bf6477520423d81156d90d623aadca4138cb07f59f15f63ab2"
+    },
+    {
+      "artifact": ".de/manager/dispatch/snnv-independent-verifier.json",
+      "artifact_hash": "sha256:bf8e60b8e53af83d51f165ce2cf8345672a4d8d4eaf7ccd455005563cf676434",
+      "kind": "work_dispatch",
+      "operation_id": "SNNV-INDEPENDENT-VERIFIER-20260902",
+      "request_hash": "sha256:4663340418f84ca214898c170b11974abbebb977c3acaf475ce16f72ae23648f"
     }
   ],
   "project_id": "PRJ-SNNV",
   "schema_version": "de.manager.state.v1",
-  "sequence": 6,
-  "state_hash": "sha256:a56d7446aa4ab683d736026e39fc8d8bd7ca7ed3fcb6f00d77afcd8aba5638a0"
+  "sequence": 9,
+  "state_hash": "sha256:792e3eb20547759de5da268003d4f5c90a8cbbf5c02fb0c580f8fffa97bb9808"
 }
