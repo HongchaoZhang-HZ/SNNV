@@ -1,0 +1,8 @@
+{
+  "run_id": "exp-scale-001-screen-17d3l-eps005-s00",
+  "experiment_id": "EXP-SCALE-001",
+  "artifact_path": "results/experiment_workstream_20260902/EXP-SCALE-001/screen/17d3l-eps005/s00.json",
+  "timeout_seconds": 8000,
+  "code_fingerprint": "sha256:bdb9e4c082535a7325f8df0107288c72c69a9dfc14899a1697af4540b2de28db",
+  "checkpoint_fingerprint": "sha256:387db267dd9debefc517a640e4ae2b049f674d36a1720d6f029e422d4fbcb86f"
+}
