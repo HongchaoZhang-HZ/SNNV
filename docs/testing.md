@@ -7,26 +7,29 @@ vision / SMT stack.
 ## Core (no vision/SMT stack)
 
     uv sync --extra test
-    uv run pytest
+    uv run --extra test python -m pytest -m "not legacy"
 
-Runs the whole suite except the SMT baselines, which skip cleanly when the
-`smt` extra (z3-solver) is not installed.
+This runs the paper tests with the core dependencies. Tests for unavailable
+optional backends and generated outputs skip automatically. The README
+quickstart test uses a small in-memory dataset and runs the real verifier.
 
 ## Full suite
 
     uv sync --extra all
-    uv run pytest --cov=src --cov-report=term
+    uv run --extra all python -m pytest -m "not legacy" --cov=src --cov-report=term
 
 ## Lint
 
-    uv run ruff check .          # gate: syntax / undefined-name / bad-assert rules
-    uv run ruff format --check . # advisory for now
+    uv run --extra test ruff check .          # gate: syntax / undefined-name / bad-assert rules
+    uv run --extra test ruff format --check . # advisory for now
 
 ## Extras
 
 - `vision` — `torchvision` (MNIST / dataset loaders)
 - `smt` — `z3-solver` (SMT baseline comparisons)
 - `test` — `pytest`, `pytest-cov`, `ruff`
+- `nir` — Neuromorphic Intermediate Representation support
+- `crossbackend` — Norse and compatible versions of PyTorch and snnTorch for NIR comparisons
 - `all` — everything above
 
 ## Paper version vs. legacy path
