@@ -1,18 +1,273 @@
-#snnv-results { font-size: .92rem; }
-#snnv-results .rv-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1rem 0 .8rem; }
-#snnv-results .rv-tab { padding: .35rem .8rem; border-radius: 999px; cursor: pointer;
-  border: 1px solid #d0c4ec; background: #f5f1fb; font-weight: 600; }
-#snnv-results .rv-tab.active { background: #5e35b1; color: #fff; border-color: #5e35b1; }
-#snnv-results table { width: 100%; border-collapse: collapse; margin: .6rem 0 1.2rem;
-  font-variant-numeric: tabular-nums; }
-#snnv-results th, #snnv-results td { border-bottom: 1px solid #e7e0f3; padding: .35rem .55rem; text-align: right; }
-#snnv-results th:first-child, #snnv-results td:first-child { text-align: left; }
-#snnv-results thead th { background: #ede7f6; }
-#snnv-results .rv-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: .6rem; }
-#snnv-results .rv-case { border: 1px solid #e7e0f3; border-radius: 10px; padding: .6rem .7rem; }
-#snnv-results .rv-case.robust  { border-left: 4px solid #2e7d32; }
-#snnv-results .rv-case.notrobust { border-left: 4px solid #c62828; }
-#snnv-results .rv-badge { font-weight: 700; }
-#snnv-results .rv-badge.ok { color: #2e7d32; }
-#snnv-results .rv-badge.bad { color: #c62828; }
-#snnv-results .rv-kv { display: flex; justify-content: space-between; font-size: .82rem; opacity: .85; }
+/* Results browser: compact academic tables, proportional certified bars,
+   native controls, readable in both Furo themes.  The block is a size
+   container, so the tables collapse on the width they actually get from the
+   Furo article, not on the viewport width. */
+
+#snnv-results {
+  container-type: inline-size;
+  container-name: rv;
+  --rv-rule: var(--snnv-rule, #e2e4ea);
+  --rv-muted: var(--snnv-muted, #5a6069);
+  --rv-surface: var(--snnv-surface, #fbfbfd);
+  --rv-ok: var(--snnv-teal, #0f766e);
+  --rv-ok-soft: var(--snnv-teal-soft, rgba(15, 118, 110, 0.13));
+  --rv-open: var(--snnv-amber, #a85a00);
+  --rv-accent: var(--snnv-violet, #5e35b1);
+  font-size: 0.92rem;
+}
+
+#snnv-results .rv-block {
+  margin: 1.6rem 0 0;
+}
+#snnv-results h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+#snnv-results .rv-meta {
+  margin: 0 0 0.3rem;
+  font-size: 0.82rem;
+  color: var(--rv-muted);
+}
+#snnv-results .rv-meta code {
+  font-size: 0.95em;
+}
+#snnv-results .rv-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--rv-muted);
+  max-width: 76ch;
+}
+
+/* ---- tables ------------------------------------------------------------ */
+#snnv-results .rv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin: 0.2rem 0 0;
+}
+#snnv-results .rv-table caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--rv-muted);
+  padding: 0 0 0.35rem;
+}
+#snnv-results .rv-table th,
+#snnv-results .rv-table td {
+  border-bottom: 1px solid var(--rv-rule);
+  padding: 0.32rem 0.42rem;
+  text-align: left;
+  vertical-align: baseline;
+}
+#snnv-results .rv-table th:first-child,
+#snnv-results .rv-table td:first-child {
+  padding-left: 0;
+}
+#snnv-results .rv-table thead th {
+  border-bottom: 1px solid var(--rv-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rv-muted);
+  white-space: normal;          /* let multi-word headers wrap */
+  overflow-wrap: break-word;
+  vertical-align: bottom;
+}
+#snnv-results .rv-table .num {
+  text-align: right;
+}
+#snnv-results .rv-table tbody th {
+  font-weight: 600;
+}
+#snnv-results .mono {
+  font-family: var(--font-stack--monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.85em;
+}
+
+/* ---- proportional certified bars --------------------------------------- */
+#snnv-results .rv-barcell {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 9rem;
+}
+#snnv-results .rv-bar {
+  flex: 1 1 4rem;
+  height: 0.55rem;
+  min-width: 3rem;
+  border-radius: 999px;
+  background: var(--rv-rule);
+  overflow: hidden;
+}
+#snnv-results .rv-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--rv-ok);
+}
+#snnv-results .rv-barnum {
+  font-size: 0.82rem;
+  white-space: nowrap;
+  color: var(--rv-muted);
+}
+
+/* ---- case controls ----------------------------------------------------- */
+#snnv-results .rv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin: 0 0 0.6rem;
+}
+#snnv-results .rv-controls label {
+  font-size: 0.84rem;
+  color: var(--rv-muted);
+}
+#snnv-results .rv-controls select {
+  font: inherit;
+  padding: 0.18rem 0.4rem;
+  border: 1px solid var(--rv-rule);
+  border-radius: 7px;
+  background: var(--rv-surface);
+  color: inherit;
+}
+#snnv-results .rv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+#snnv-results .rv-count {
+  font-size: 0.8rem;
+  color: var(--rv-muted);
+}
+
+/* ---- cases ------------------------------------------------------------- */
+#snnv-results .rv-expand {
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--rv-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#snnv-results .rv-expand:focus-visible,
+#snnv-results .rv-controls select:focus-visible {
+  outline: 2px solid var(--rv-accent);
+  outline-offset: 2px;
+}
+#snnv-results .rv-row.ok th[scope="row"] {
+  box-shadow: inset 3px 0 0 var(--rv-ok);
+}
+#snnv-results .rv-row.tie th[scope="row"],
+#snnv-results .rv-row.open th[scope="row"],
+#snnv-results .rv-row.skip th[scope="row"] {
+  box-shadow: inset 3px 0 0 var(--rv-open);
+}
+#snnv-results .rv-row th[scope="row"] {
+  padding-left: 0.75rem;
+}
+#snnv-results .rv-row.rv-target td,
+#snnv-results .rv-row.rv-target th {
+  background: var(--rv-ok-soft);
+}
+#snnv-results .rv-chip {
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#snnv-results .rv-chip.ok {
+  color: var(--rv-ok);
+}
+#snnv-results .rv-chip.tie,
+#snnv-results .rv-chip.open,
+#snnv-results .rv-chip.skip {
+  color: var(--rv-open);
+}
+#snnv-results .rv-detail-row td {
+  background: var(--rv-surface);
+}
+#snnv-results .rv-detail dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.6rem;
+  margin: 0;
+}
+#snnv-results .rv-detail dt {
+  font-size: 0.76rem;
+  color: var(--rv-muted);
+  margin: 0;
+}
+#snnv-results .rv-detail dd {
+  margin: 0.1rem 0 0;
+}
+#snnv-results .rv-legend p {
+  margin: 0.3rem 0 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--rv-muted);
+  max-width: 76ch;
+}
+
+/* ---- narrow containers (small tablet, phone): stack the rows ------------ */
+@container rv (max-width: 660px) {
+  #snnv-results .rv-table thead {
+    display: none;
+  }
+  #snnv-results .rv-table,
+  #snnv-results .rv-table caption,
+  #snnv-results .rv-table tbody,
+  #snnv-results .rv-table tr {
+    display: block;
+  }
+  #snnv-results .rv-table tr {
+    border: 1px solid var(--rv-rule);
+    border-radius: 10px;
+    padding: 0.45rem 0.6rem;
+    margin: 0 0 0.5rem;
+  }
+  #snnv-results .rv-table td,
+  #snnv-results .rv-table tbody th {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    border: 0;
+    padding: 0.12rem 0;
+    text-align: left;
+  }
+  #snnv-results .rv-table td::before,
+  #snnv-results .rv-table tbody th::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--rv-muted);
+    flex: 0 0 auto;
+  }
+  #snnv-results .rv-row th[scope="row"] {
+    padding-left: 0;
+    box-shadow: none;
+  }
+  #snnv-results .rv-table tr.rv-row.ok {
+    border-left: 3px solid var(--rv-ok);
+  }
+  #snnv-results .rv-table tr.rv-row.tie,
+  #snnv-results .rv-table tr.rv-row.open,
+  #snnv-results .rv-table tr.rv-row.skip {
+    border-left: 3px solid var(--rv-open);
+  }
+  #snnv-results .rv-detail-row td {
+    display: block;
+    background: none;
+  }
+  #snnv-results .rv-detail-row td::before {
+    content: none;
+  }
+}
+
+/* keep filtered rows hidden in both layouts (must stay last) */
+#snnv-results table tr[hidden] {
+  display: none;
+}

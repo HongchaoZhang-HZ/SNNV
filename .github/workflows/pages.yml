@@ -2,7 +2,7 @@ name: Deploy site (GitHub Pages)
 
 on:
   push:
-    branches: [main]
+    branches: ["tacas-2027/toolbox"]
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"

@@ -1,51 +1,43 @@
 The Core Idea
 =============
 
-The verification challenge
---------------------------
-
-A spiking neural network (SNN) communicates through sparse spike events. In a
-first-to-fire (F2F) Leaky Integrate-and-Fire (LIF) network, each neuron
-integrates incoming current into a membrane potential, fires a spike when the
-potential crosses a threshold, and resets. The network's decision depends on
-**which neuron fires first** — that is, on spike *timing*.
-
-This makes robustness verification hard for three reasons:
-
-- **Temporal state.** The output depends on membrane memory accumulated over the
-  whole time horizon, not on a single feed-forward pass.
-- **Discrete events.** Threshold crossings and resets are non-smooth: a small
-  input change can move a spike to a different timestep.
-- **Combinatorial latency.** A naive verifier enumerates firing schedules over
-  time; the number of schedules grows combinatorially in the horizon and the
-  number of perturbed inputs.
-
-Standard neural-network verifiers are built for smooth feed-forward maps and do
-not represent this spike-driven temporal structure.
-
-The spiking-star insight
+Which output fires first?
 -------------------------
 
-SNNV's contribution is the **spiking star set**: a symbolic representation that
-**separates the temporal spike pattern from the affine propagation**.
+A first-to-fire (F2F) spiking neural network encodes a pixel's brightness
+as a spike time. Brighter pixels fire earlier. Each leaky integrate-and-fire
+neuron accumulates current and can fire once when its membrane potential
+reaches a threshold. The first output neuron to fire determines the class.
 
-- The *temporal* part is the discrete firing schedule (which input fires at which
-  timestep). The set of possible inputs is partitioned into **latency cells**, one
-  per firing schedule.
-- The *affine* part is the propagation of the input through the network *given a
-  fixed spike pattern*. With the pattern fixed, membrane integration and the linear
-  layers compose into a single affine map, so the input set maps to an output set
-  exactly. The input set is a **generalized star** ``x = c + Σ αᵢ vᵢ, C·α ≤ d`` —
-  one representation that covers boxes, zonotopes, and convex polytopes.
+A small change in brightness can shift a spike by one time step. That
+shift changes which currents arrive together and can change the winner.
+To certify robustness, SNNV must show that the original class fires strictly
+before every competitor for **every allowed input**.
 
-The reachable output is the **union** of these per-pattern affine images. The
-verifier encloses it with per-class score bounds and certifies a strict
-classification margin. To avoid enumerating the exponentially many patterns, it
-keeps **one symbolic relaxation** of the ambiguous spike decisions and refines by
-**adaptive latency splitting** only where the margin is not yet certified — sound
-at every depth.
+What a spiking star set represents
+-----------------------------------
 
-.. note::
-   Walk through this decomposition interactively on the
-   :doc:`playground` page, and see the per-layer operations in
-   :doc:`spike_star`.
+A generalized star represents the allowed inputs using affine expressions
+and linear constraints. A **spiking star set** also records the possible
+firing patterns. For a fixed input spike train and firing pattern, the
+membrane updates are affine. The union of the corresponding images gives
+the reachable outputs.
+
+The verifier reasons about many possible spike times together using a
+symbolic relaxation. It bounds the score difference between the original
+class and each competitor. If every lower bound is positive, it can certify
+the whole region in one step.
+
+When to split
+-------------
+
+In Figure 1 of the paper, input :math:`x_2=0.6` fires at step 5 and class
+:math:`c_7` wins. Suppose the allowed perturbation lets that input fire at
+several different steps. If the first bound is inconclusive, SNNV splits
+the region by the possible firing times of :math:`x_2`. The step-5 case
+recovers the original input spike train. The verifier certifies
+:math:`c_7` when it proves a positive margin against every competitor in
+every case.
+
+Try moving the input region in the :doc:`playground`, or follow the
+equations in :doc:`spike_star`.

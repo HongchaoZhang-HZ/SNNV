@@ -1,300 +1,144 @@
 # SNNV
 
-Experiment code for robustness verification of first-to-fire (F2F) Leaky
-Integrate-and-Fire (LIF) spiking neural networks (SNNs).
+Code for **Robustness Verification of First-to-Fire Spiking Neural Networks**, accepted at **TACAS 2027**.
 
-📖 **Project site:** <https://hongchaozhang-hz.github.io/SNNV/> — an illustrated
-companion to this repository: the core idea, how the spiking-star representation
-works, an interactive playground, and a benchmark results browser.
+Aarij Atiq, Samuel Sasaki, Ben Wooding, Meiyi Ma, Ahmad F. Taha, Taylor T. Johnson, and Hongchao Zhang
 
-## Abstract
+[Project website](https://hongchaozhang-hz.github.io/SNNV/) · [Interactive demo](https://hongchaozhang-hz.github.io/SNNV/playground.html) · [Saved results](https://hongchaozhang-hz.github.io/SNNV/results.html)
 
-Spiking Neural Networks (SNNs) are brain-inspired neural models that communicate
-through sparse spike events. This event-driven computation maps naturally to
-neuromorphic hardware, where computation occurs mainly when spikes are generated,
-and can reduce energy use relative to conventional neural networks (NNs). These
-advantages make SNNs attractive for resource-constrained cyber-physical systems,
-but they also create a verification challenge: an SNN's output depends on temporal
-spike interactions, membrane memory, threshold crossings, and reset dynamics.
-Verification methods for conventional NNs are not designed to represent this
-spike-driven temporal structure. Existing SNN verifiers often rely on exhaustive
-search over temporal firing behaviors. This paper addresses these gaps with two
-contributions. First, we introduce the spiking star set, a symbolic intermediate
-representation for F2F LIF SNNs that separates temporal spike patterns from affine
-propagation and enables star-set reachability. Second, we develop a sound set-based
-verifier that propagates input sets symbolically and adaptively partitions feasible
-input-latency regions to balance certificate tightness and scalability. We validate
-the approach on MNIST, Fashion-MNIST, CIFAR-10, and GTSRB image-classification
-tasks. The proposed verifier distinguishes robust and non-robust cases, provides
-formal certificates, and improves scalability.
+Can a change in pixel intensity change which output neuron fires first? SNNV represents the possible firing times and membrane potentials with spiking star sets and bounds the score margin between the predicted class and its competitors. When the initial bounds are inconclusive, it splits the input region by feasible spike times and checks the smaller regions.
 
-## Major Results
+## Install
 
-The experiments support two claims.
-
-1. The verifier distinguishes certified robust cases from non-robust cases on
-   F2F SNN image-classification queries.
-2. Symbolic relaxation and adaptive latency splitting avoid exhaustive
-   latency-cell search when the relaxation is tight enough, while full-depth
-   splitting gives the exact latency-level limit.
-
-### Result Summary
-
-Under the uniform `epsilon=0.05`, `k=5` setting, the verifier certifies the
-MNIST F2F SNN and returns exact non-robust witnesses for Fashion-MNIST,
-CIFAR-10, and GTSRB.
-
-For scalability, adaptive latency splitting certifies the reported top-k and
-uniform MNIST settings. Full-depth splitting gives the exact latency-level
-comparison, and the 19D+1L case is certified at depth 0.
-
-## Code Map
-
-| Paper component | Code |
-|---|---|
-| F2F MLP model, F2F encoding, training, checkpoint loading | `experiments/ftf_mlp_benchmark.py`: `F2FMLP`, `encode_batch`, `train_or_load` |
-| Exact latency-cell enumeration | `experiments/ftf_mlp_benchmark.py`: `verify_sample(..., mode="full")` |
-| Symbolic LP relaxation | `experiments/ftf_mlp_benchmark.py`: `build_symbolic_relaxation_lp` |
-| Latency splitting and full-depth exact limit | `experiments/ftf_mlp_benchmark.py`: `build_symbolic_relaxation_lp_split`, `verify_symbolic_sample` |
-| One-sample deep split search | `experiments/adaptive_deep_cert_search.py` |
-| Tests | `tests/` |
-
-## Setup
-
-Install Python dependencies:
+Use Git, [uv](https://docs.astral.sh/uv/) and Python 3.13. Clone the `tacas-2027/toolbox` branch and stay in the repository root for every command below.
 
 ```bash
-uv sync
+git clone --branch tacas-2027/toolbox https://github.com/HongchaoZhang-HZ/SNNV.git
+cd SNNV
+uv sync --extra vision
 ```
 
-For stable CPU timing, use one BLAS/HiGHS thread:
+The `vision` extra adds torchvision, which is needed only to download and load image datasets. To verify your own arrays, plain `uv sync` is enough: it installs `snnv` with numpy, scipy, torch, snnTorch and HiGHS, all declared in [pyproject.toml](pyproject.toml). Everything — spike simulation and linear programs alike — runs on the CPU, so no GPU or CUDA build is required.
+
+## Run one MNIST example
 
 ```bash
-export OMP_NUM_THREADS=1
-export MKL_NUM_THREADS=1
-export OPENBLAS_NUM_THREADS=1
-export SNNV_HIGHS_THREADS=1
+uv run --extra vision python experiments/ftf_mlp_benchmark.py --quickstart --verify-samples 1 --output-dir experiments/outputs/quickstart-mnist
 ```
 
-Optional persistent HiGHS backend for repeated LP solves:
-
-```bash
-export SNNV_LP_BACKEND=highspy
-```
-
-Run tests:
-
-```bash
-uv run pytest tests/ -v -m "not slow"
-```
-
-## Reproduce the Reported Results
-
-There are two reproduction modes.
-
-- To audit the exact numbers in the paper, read the saved artifacts.
-- To regenerate outputs, rerun the scripts below. Rerunning with `--retrain`
-  can change model weights, margins, and runtimes.
-
-### 1. Audit Robustness Outcomes
-
-Print saved robustness outcomes:
-
-```bash
-jq -r '
-  .datasets[]
-  | [.dataset, .arch, .summary.median_gap, .summary.median_time_s, .summary.conclusion]
-  | @tsv
-' experiments/outputs/table1_uniform_k5_eps005_full_depth.json
-```
-
-### 2. Regenerate Main MNIST Runs
-
-This command trains or loads the MNIST checkpoint in
-`experiments/outputs/ftf_mlp/`, verifies 20 correctly classified samples, and
-writes JSON and LaTeX row files.
-
-```bash
-uv run python experiments/ftf_mlp_benchmark.py \
-  --output-dir experiments/outputs/ftf_mlp \
-  --dataset mnist \
-  --num-steps 10 \
-  --hidden-size 64 \
-  --beta 0.9 \
-  --threshold 1.0 \
-  --epochs 3 \
-  --train-limit 12000 \
-  --scan-limit 2000 \
-  --verify-samples 20 \
-  --batch-size 256 \
-  --lr 1e-3 \
-  --epsilons 0.05 0.10 0.20 \
-  --ks 1 3 5 \
-  --ablation-epsilon 0.20 \
-  --ablation-k 5 \
-  --symbolic-all-settings
-```
-
-Outputs:
-
-- `experiments/outputs/ftf_mlp/results.json`
-- `experiments/outputs/ftf_mlp/table_rq1_rows.tex`
-- `experiments/outputs/ftf_mlp/table_rq2_rows.tex`
-- `experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex`
-
-### 3. Regenerate Dataset Checkpoints Used for Robustness Outcomes
-
-Fashion-MNIST:
-
-```bash
-uv run python experiments/ftf_mlp_benchmark.py \
-  --output-dir experiments/outputs/fashion_mnist_ftf_mlp_dedicated \
-  --dataset fashion-mnist \
-  --hidden-size 128 \
-  --epochs 10 \
-  --train-limit 60000 \
-  --scan-limit 5000 \
-  --verify-samples 20 \
-  --epsilons 0.20 \
-  --ks 1 \
-  --ablation-epsilon 0.20 \
-  --ablation-k 1 \
-  --symbolic-epsilon 0.20 \
-  --symbolic-k 1 \
-  --mc-samples 100 \
-  --retrain
-```
-
-CIFAR-10:
-
-```bash
-uv run python experiments/ftf_mlp_benchmark.py \
-  --output-dir experiments/outputs/cifar10_ftf_mlp_dedicated \
-  --dataset cifar10 \
-  --hidden-size 256 \
-  --epochs 20 \
-  --train-limit 50000 \
-  --scan-limit 5000 \
-  --verify-samples 20 \
-  --epsilons 0.20 \
-  --ks 1 \
-  --ablation-epsilon 0.20 \
-  --ablation-k 1 \
-  --symbolic-epsilon 0.20 \
-  --symbolic-k 1 \
-  --mc-samples 100 \
-  --retrain
-```
-
-GTSRB:
-
-```bash
-uv run python experiments/ftf_mlp_benchmark.py \
-  --output-dir experiments/outputs/gtsrb_ftf_mlp_dedicated \
-  --dataset gtsrb \
-  --hidden-size 256 \
-  --epochs 20 \
-  --train-limit 50000 \
-  --scan-limit 5000 \
-  --verify-samples 20 \
-  --epsilons 0.20 \
-  --ks 1 \
-  --ablation-epsilon 0.20 \
-  --ablation-k 1 \
-  --symbolic-epsilon 0.20 \
-  --symbolic-k 1 \
-  --mc-samples 100 \
-  --retrain
-```
-
-### 4. Audit Scalability Outputs
-
-Top-k adaptive rows:
-
-```bash
-sed -n '1,20p' experiments/outputs/ftf_mlp/table_rq2_symbolic_rows.tex
-```
-
-Uniform adaptive rows:
-
-```bash
-jq -r '
-  .settings[]
-  | .summary
-  | [.epsilon, .k, .seed, .certified_pct, .median_gap, .median_time_s, .median_depth]
-  | @tsv
-' experiments/outputs/ftf_mlp/uniform_pixel_symbolic_fallback_k10_k15.json
-```
-
-Full-depth rows:
-
-```bash
-jq -r '
-  .topk_full_depth[]
-  | [.setting, .epsilon, .k, .summary.median_gap, .summary.median_time_s]
-  | @tsv
-' experiments/outputs/ftf_mlp/table2_followup_full_depth_dcs.json
-```
-
-19D+1L smoke test:
-
-```bash
-sed -n '1,120p' experiments/outputs/baselines/dark19_light1/comparison_report.md
-```
-
-### 5. Run a Deep Latency-Splitting Search
-
-Use this script for one-sample large-cell studies. It writes progress after each
-depth and supports `--resume`.
-
-```bash
-uv run python experiments/adaptive_deep_cert_search.py \
-  --output experiments/outputs/baselines/adaptive_deep_cert_search_eps02_k20_sample0.json \
-  --model-output-dir experiments/outputs/ftf_mlp \
-  --dataset mnist \
-  --epsilon 0.20 \
-  --k 20 \
-  --sample-rank 0 \
-  --workers 10 \
-  --split-strategy choice-influence \
-  --pixel-sampling top
-```
-
-Resume:
-
-```bash
-uv run python experiments/adaptive_deep_cert_search.py \
-  --output experiments/outputs/baselines/adaptive_deep_cert_search_eps02_k20_sample0.json \
-  --model-output-dir experiments/outputs/ftf_mlp \
-  --dataset mnist \
-  --epsilon 0.20 \
-  --k 20 \
-  --sample-rank 0 \
-  --workers 10 \
-  --split-strategy choice-influence \
-  --pixel-sampling top \
-  --resume
-```
-
-## Repository Layout
+`--quickstart` selects the documented one-image preset; any flag you add overrides it. The run downloads MNIST into `data/` on first use, trains a first-to-fire network for one epoch on 1,000 images, scans the first 200 test images for one correct prediction, and varies that image's single brightest non-background pixel by at most 0.05 on the `[0, 1]` scale. Its output includes one summary line:
 
 ```text
-src/
-  snn_decomp/                  # set representations and decomposition helpers
-  snn_pack/                    # SNN model utilities
-experiments/
-  ftf_mlp_benchmark.py          # main paper experiment runner
-  adaptive_deep_cert_search.py  # deep latency-splitting search
-  run_all.py                    # older validation suite
-experiments/outputs/            # saved paper artifacts and generated outputs
-tests/                          # pytest tests
+quickstart: image <test index> pixels [<flat pixel index>] epsilon 0.05 -> prediction <class> (true_label <class>, correct True), certified <bool>, gap <margin>, depth_reached <0 or 1>
 ```
 
-## Notes
+It writes `experiments/outputs/quickstart-mnist/results.json`, where `selected_samples` holds the test-set index of the verified image and the `rows` entry with `"mode": "symbolic"` is the verifier's decision (`"full"` and `"endpoint"` are the explicit-enumeration cross-checks). Alongside it are `ftf_mlp_checkpoint.pt`, the cached weights that later runs load instead of training (`--retrain` forces a fresh model), and the `table_*.tex` row fragments.
 
-- Runtimes are hardware dependent. The paper times were collected on a MacBook
-  Pro with an Apple M2 Max CPU and 32 GB memory.
-- Reusing saved checkpoints is the right path for exact paper margins.
-- `--retrain` regenerates weights and can change results.
-- Older rate-coding and demo scripts remain in `examples/`, but they are not used
-  for the current paper results.
+## Call the verifier from Python
+
+Save this as `verify_one_image.py` in the repository root and run it after the quickstart, which leaves behind both the checkpoint and the MNIST copy it uses:
+
+```python
+"""Certify one MNIST image with the weights cached by the quickstart run."""
+import json
+from pathlib import Path
+
+import torch
+from torchvision import datasets, transforms
+
+from snnv import F2FMLP, select_pixels, verify
+
+run_dir = Path("experiments/outputs/quickstart-mnist")
+
+# 1. The cached network. The quickstart trains F2FMLP's defaults: 784 inputs,
+#    64 hidden units, 10 classes, beta 0.9, threshold 1.0, 10 time steps.
+model = F2FMLP()
+checkpoint = torch.load(run_dir / "ftf_mlp_checkpoint.pt", map_location="cpu",
+                        weights_only=True)  # a state dict plus scalar metadata
+model.load_state_dict(checkpoint["model_state_dict"])
+model.eval()  # CPU only, like the verifier itself.
+
+# 2. The test image the quickstart selected. ToTensor() normalizes it to [0, 1],
+#    and download=False reuses the copy already cached in data/.
+idx = json.loads((run_dir / "results.json").read_text())["selected_samples"][0]["idx"]
+test_set = datasets.MNIST(root="data", train=False, download=False,
+                          transform=transforms.ToTensor())
+image, label = test_set[idx]
+
+# 3. Move the brightest non-background pixel by at most 0.05. Indices are
+#    zero-based into the flattened image (row * 28 + col).
+pixels = select_pixels(image.view(-1).numpy(), 1)
+result = verify(model, image, pixel_indices=pixels, epsilon=0.05,
+                true_label=int(label))
+
+print("image     ", idx, "pixels", result["pixel_indices"])
+print("prediction", result["prediction"], "correct", result["correct"])
+print("certified ", result["certified"], "gap", f"{result['gap']:.8g}")
+print("depth     ", result["depth_reached"])
+```
+
+```bash
+uv run --extra vision python verify_one_image.py
+```
+
+It uses the same model, image, pixel and radius as the quickstart, so it repeats the verification behind that run's `"mode": "symbolic"` row.
+
+For your own data, keep only step 3. Build or load your own `F2FMLP`, then name the pixels you allow to move:
+
+```python
+result = verify(model, image, pixel_indices=[350, 351, 378], epsilon=0.05)
+```
+
+`image` is any tensor, array or nested sequence normalized to `[0, 1]`; it is flattened to the model's input size. No ground-truth label is needed — pass `true_label=` only if you also want `correct` reported. That path uses no dataset loader, so the `vision` extra is unnecessary.
+
+## How to read a result
+
+- **Input convention.** Pixels are normalized to `[0, 1]`; values outside that range are rejected. `pixel_indices` are zero-based indices into the *flattened* image, row-major, so pixel `(row, col)` of a 28×28 image is `row * 28 + col`.
+- **Prediction vs. correctness.** `prediction` is the class the network gives the unperturbed image, and the certificate is about that class. `correct` (reported only when you pass a ground-truth label) compares it with the true label and never influences the certificate: a confidently wrong prediction can be perfectly robust.
+- **`gap` and `certified`.** `gap` is a sound *lower* bound on the worst-case margin `min_{c != prediction} (y_prediction - y_c)` over the whole perturbation region. `certified` is true exactly when that bound is strictly positive, i.e. no admissible perturbation can even tie the predicted class.
+- **Inconclusive is not a counterexample.** `gap <= 0` means the relaxation (after splitting) could not prove the margin. It does not exhibit an input that flips the prediction, and it does not mean one exists.
+- **`depth_reached`.** `0` means the initial relaxation sufficed; a larger value counts the splits by feasible spike time, up to one split per perturbed pixel.
+
+## Where to find the method
+
+The verifier package, `src/snnv/`:
+
+| Entry point | What it is |
+| --- | --- |
+| [`verify`](src/snnv/verifier.py), [`predict`](src/snnv/verifier.py) | The user-facing API used above |
+| [`F2FMLP`](src/snnv/model.py) | The at-most-once first-to-fire network |
+| [`encoding.py`](src/snnv/encoding.py) | Latency encoding, feasible latencies, pixel selection, input bounds |
+| [`relaxation.py`](src/snnv/relaxation.py) | Triangle-relaxation LP and its case splits |
+| [`lp.py`](src/snnv/lp.py), [`lp_solve.py`](src/snnv/lp_solve.py) | LP assembly and the robust HiGHS solver |
+
+The paper experiments, `experiments/`:
+
+| Script | What it produces |
+| --- | --- |
+| [ftf_mlp_benchmark.py](experiments/ftf_mlp_benchmark.py) | Training, verification and the table rows for MNIST, Fashion-MNIST, CIFAR-10 and GTSRB |
+| [adaptive_deep_cert_search.py](experiments/adaptive_deep_cert_search.py) | Deep latency splitting on a single sample |
+| [export_baseline_instances.py](experiments/export_baseline_instances.py), [run_smt_baselines.py](experiments/run_smt_baselines.py) | Optional SMT/DCS baseline comparison |
+
+[docs/reproduction.md](docs/reproduction.md) gives the prerequisites, commands and outputs for these three workflows. `examples/` holds earlier demos of the symbolic star-set propagation path in `src/snn_decomp/`; no paper result depends on them, and their tests are marked `legacy` and deselected in CI.
+
+## Optional checks
+
+The `test` extra adds pytest and Ruff. These two regression tests need no data and no weights:
+
+```bash
+uv run --extra test python -m pytest -q tests/test_paper_verifier_regression.py
+```
+
+Expect **2 passed**: one case certified by the initial bounds, one case still uncertified after splitting. [docs/testing.md](docs/testing.md) covers the rest of the suite and the other extras.
+
+## Citation
+
+```bibtex
+@inproceedings{atiq2027snnv,
+  title     = {Robustness Verification of First-to-Fire Spiking Neural Networks},
+  author    = {Atiq, Aarij and Sasaki, Samuel and Wooding, Ben and Ma, Meiyi and
+               Taha, Ahmad F. and Johnson, Taylor T. and Zhang, Hongchao},
+  booktitle = {Tools and Algorithms for the Construction and Analysis of Systems (TACAS)},
+  year      = {2027}
+}
+```

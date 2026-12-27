@@ -1,25 +1,198 @@
-#snnv-playground { font-size: .9rem; }
-#snnv-playground .pg-grid2 { display: grid; grid-template-columns: 1fr 1fr;
-  gap: 1rem; align-items: start; }
-@media (max-width: 620px) { #snnv-playground .pg-grid2 { grid-template-columns: 1fr; } }
-#snnv-playground .pg-panel { border: 1px solid #e7e0f3; border-radius: 10px; padding: .7rem; }
-#snnv-playground .pg-panel h4 { margin: 0 0 .5rem; font-size: .8rem; text-transform: uppercase;
-  letter-spacing: .04em; opacity: .7; }
-#snnv-playground canvas { width: 100%; display: block; touch-action: none; }
-#snnv-playground #pg-input  { aspect-ratio: 1 / 1; }
-#snnv-playground #pg-output { aspect-ratio: 1 / 1; }
-#snnv-playground #pg-mem    { aspect-ratio: 16 / 10; }
-#snnv-playground #pg-raster { aspect-ratio: 16 / 9; }
-#snnv-playground .pg-controls { display: flex; align-items: center; gap: .8rem; margin: .6rem 0; flex-wrap: wrap; }
-#snnv-playground .pg-controls label { font-size: .82rem; opacity: .85; }
-#snnv-playground .pg-controls input[type=range] { vertical-align: middle; width: 90px; }
-#snnv-playground .pg-btn { font-size: .76rem; padding: .22rem .6rem; border-radius: 7px; cursor: pointer;
-  border: 1px solid #d0c4ec; background: #f5f1fb; color: #5e35b1; font-weight: 600; }
-#snnv-playground .pg-btn:hover { background: #ede7f6; }
-#snnv-playground #pg-info { font-variant-numeric: tabular-nums; opacity: .65; font-size: .78rem; }
-#snnv-playground .pg-verdict-row { margin: .1rem 0 .7rem; min-height: 1.9rem; }
-#snnv-playground .pg-verdict { font-weight: 700; padding: .3rem .7rem; border-radius: 8px; display: inline-block; }
-#snnv-playground .pg-verdict.ok  { background: #e8f5e9; color: #2e7d32; }
-#snnv-playground .pg-verdict.bad { background: #ffebee; color: #c62828; }
-#snnv-playground .pg-sub { font-size: .72rem; opacity: .6; margin: .35rem 0 0; line-height: 1.3; }
-#snnv-playground .pg-note { font-size: .82rem; opacity: .75; margin-top: .8rem; }
+/* Playground panel.  The canvas colours live here as #rrggbb custom
+   properties so that app.js can read them (it appends a hex alpha suffix)
+   and so that both Furo themes stay readable. */
+
+#snnv-playground {
+  --pg-class0: #5e35b1;
+  --pg-class1: #a85a00;
+  --pg-input: #5c6675;
+  --pg-ink: #14161c;
+  --pg-grid: #ecedf3;
+  --pg-axis: #646b78;
+  --pg-rule: #c9ccd6;
+  --pg-ok: #0f766e;
+  --pg-bad: #b3261e;
+  --pg-border: var(--snnv-rule, #e2e4ea);
+  --pg-surface: var(--snnv-surface, #fbfbfd);
+  font-size: 0.92rem;
+}
+
+@media not print {
+  body[data-theme="dark"] #snnv-playground {
+    --pg-class0: #b9a4e8;
+    --pg-class1: #e0a85c;
+    --pg-input: #9aa3b2;
+    --pg-ink: #e8eaef;
+    --pg-grid: #2a2e38;
+    --pg-axis: #99a1ae;
+    --pg-rule: #4a4f5d;
+    --pg-ok: #5ec8bd;
+    --pg-bad: #f0a09a;
+  }
+  @media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) #snnv-playground {
+      --pg-class0: #b9a4e8;
+      --pg-class1: #e0a85c;
+      --pg-input: #9aa3b2;
+      --pg-ink: #e8eaef;
+      --pg-grid: #2a2e38;
+      --pg-axis: #99a1ae;
+      --pg-rule: #4a4f5d;
+      --pg-ok: #5ec8bd;
+      --pg-bad: #f0a09a;
+    }
+  }
+}
+
+/* ---- controls ---------------------------------------------------------- */
+#snnv-playground .pg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  align-items: center;
+  margin: 0 0 0.7rem;
+}
+#snnv-playground .pg-ctl-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+#snnv-playground .pg-controls label {
+  font-size: 0.82rem;
+  color: var(--snnv-muted, #5a6069);
+}
+#snnv-playground .pg-controls input[type="range"] {
+  width: 96px;
+  vertical-align: middle;
+}
+#snnv-playground .pg-controls output {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--snnv-muted, #5a6069);
+  min-width: 2.6em;
+}
+#snnv-playground .pg-btn {
+  font-size: 0.78rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid var(--pg-border);
+  background: var(--pg-surface);
+  color: inherit;
+  font-weight: 600;
+}
+#snnv-playground .pg-btn:hover {
+  border-color: var(--pg-class0);
+  color: var(--pg-class0);
+}
+#snnv-playground .pg-btn:focus-visible,
+#snnv-playground canvas:focus-visible {
+  outline: 2px solid var(--pg-class0);
+  outline-offset: 2px;
+}
+
+/* ---- live status ------------------------------------------------------- */
+#snnv-playground .pg-status {
+  border: 1px solid var(--pg-border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  background: var(--pg-surface);
+  margin: 0 0 0.9rem;
+}
+#snnv-playground .pg-verdict {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.45;
+  border-left: 3px solid var(--pg-rule);
+  padding-left: 0.6rem;
+}
+#snnv-playground .pg-verdict.ok {
+  border-left-color: var(--pg-ok);
+  color: var(--pg-ok);
+}
+#snnv-playground .pg-verdict.bad {
+  border-left-color: var(--pg-bad);
+  color: var(--pg-bad);
+}
+#snnv-playground .pg-verdict.warn {
+  border-left-color: var(--pg-class1);
+  color: var(--pg-class1);
+}
+#snnv-playground .pg-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.6rem;
+  margin: 0.6rem 0 0;
+}
+#snnv-playground .pg-metrics dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--snnv-muted, #5a6069);
+  margin: 0;
+}
+#snnv-playground .pg-metrics dd {
+  margin: 0.1rem 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+/* ---- plots ------------------------------------------------------------- */
+#snnv-playground .pg-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 620px) {
+  #snnv-playground .pg-grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+#snnv-playground .pg-panel {
+  border: 1px solid var(--pg-border);
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+#snnv-playground .pg-panel h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--snnv-muted, #5a6069);
+}
+#snnv-playground canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+}
+#snnv-playground #pg-input {
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+}
+#snnv-playground #pg-input:active {
+  cursor: grabbing;
+}
+#snnv-playground #pg-output {
+  aspect-ratio: 1 / 1;
+}
+#snnv-playground #pg-mem {
+  aspect-ratio: 16 / 10;
+}
+#snnv-playground #pg-raster {
+  aspect-ratio: 16 / 9;
+}
+#snnv-playground .pg-sub {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--snnv-muted, #5a6069);
+  margin: 0.4rem 0 0;
+}
+#snnv-playground .pg-note {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--snnv-muted, #5a6069);
+  margin: 0.9rem 0 0;
+}

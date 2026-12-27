@@ -1,60 +1,123 @@
-SNNV
-====
+Robustness Verification of First-to-Fire Spiking Neural Networks
+================================================================================
+
+.. rst-class:: page-meta
+
+Accepted at TACAS 2027
+
+.. rst-class:: page-authors
+
+Aarij Atiq, Samuel Sasaki, Ben Wooding, Meiyi Ma, Ahmad F. Taha,
+Taylor T. Johnson, and Hongchao Zhang · Vanderbilt University
+
+.. rst-class:: lede
+
+Can a small change to an image change which output neuron fires first?
+SNNV uses spiking star sets to check whether the same class wins for every
+input in a region.
 
 .. raw:: html
 
-   <div class="hero-banner">
-     <h1>SNNV</h1>
-     <p>Sound set-based robustness verification for first-to-fire (F2F) Leaky
-        Integrate-and-Fire spiking neural networks. The spiking star set separates
-        temporal spike patterns from affine propagation, enabling star-set
-        reachability without exhaustive latency enumeration.</p>
-     <div class="hero-badges">
-       <span class="hero-badge">Python 3.10+</span>
-       <span class="hero-badge">PyTorch / snnTorch</span>
-       <span class="hero-badge">Star-set reachability</span>
-       <span class="hero-badge">HiGHS LP</span>
-       <span class="hero-badge">MNIST / F-MNIST / CIFAR-10 / GTSRB</span>
-     </div>
-   </div>
+   <p class="snnv-cta">
+     <a class="snnv-cta-main" href="setup.html">Run the MNIST example</a>
+     <a class="snnv-cta-alt" href="https://github.com/HongchaoZhang-HZ/SNNV/tree/tacas-2027/toolbox">View toolbox on GitHub</a>
+   </p>
 
-   <div class="feature-grid">
-     <a class="feature-card" href="core_idea.html">
-       <div class="feature-card-icon icon-blue">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+   <figure class="ftf-motif">
+     <div class="ftf-diagram" role="img"
+          aria-label="Timing diagram over ten steps. Input x1 = 0.90 spikes at step 2.
+          Input x2, anywhere from 0.55 to 0.65, spikes at step 4 or at step 5.
+          Output c-star spikes at step 7, one step before the competitor c-prime
+          at step 8.">
+       <div class="ftf-row ftf-in">
+         <span class="ftf-name">x<sub>1</sub> = 0.90</span>
+         <span class="ftf-track"><span class="ftf-dot" style="grid-column:2"></span></span>
+         <span class="ftf-note">t = 2</span>
        </div>
-       <div class="feature-card-title">The Core Idea</div>
-       <div class="feature-card-desc">Why SNN verification is hard, and the spiking-star insight that makes it tractable.</div>
-     </a>
-     <a class="feature-card" href="spike_star.html">
-       <div class="feature-card-icon icon-purple">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+       <div class="ftf-row ftf-in ftf-split">
+         <span class="ftf-name">x<sub>2</sub> = 0.55&ndash;0.65</span>
+         <span class="ftf-track"><span class="ftf-band" style="grid-column:4 / span 2"></span><span
+               class="ftf-dot hollow" style="grid-column:4"></span><span
+               class="ftf-dot hollow" style="grid-column:5"></span></span>
+         <span class="ftf-note">t = 4 or 5</span>
        </div>
-       <div class="feature-card-title">How Spike Star Works</div>
-       <div class="feature-card-desc">Generalized star sets, F2F encoding, spike patterns, effective synapses, affine propagation, adaptive latency splitting.</div>
-     </a>
-     <a class="feature-card" href="playground.html">
-       <div class="feature-card-icon icon-orange">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+       <div class="ftf-rule"></div>
+       <div class="ftf-row ftf-out-win">
+         <span class="ftf-name">out c<sup>&#8727;</sup></span>
+         <span class="ftf-track"><span class="ftf-dot win" style="grid-column:7"></span></span>
+         <span class="ftf-note">y = 4</span>
        </div>
-       <div class="feature-card-title">Interactive Playground</div>
-       <div class="feature-card-desc">Drag the input star (box or zonotope); watch the latency cells, membrane envelopes, score enclosure, and robustness verdict update live.</div>
-     </a>
-     <a class="feature-card" href="results.html">
-       <div class="feature-card-icon icon-green">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+       <div class="ftf-row ftf-out">
+         <span class="ftf-name">out c&prime;</span>
+         <span class="ftf-track"><span class="ftf-dot" style="grid-column:8"></span></span>
+         <span class="ftf-note">y = 3</span>
        </div>
-       <div class="feature-card-title">Benchmark Results</div>
-       <div class="feature-card-desc">Per-case browser over MNIST / Fashion-MNIST / CIFAR-10 / GTSRB, with SMT-baseline comparison.</div>
-     </a>
-     <a class="feature-card" href="setup.html">
-       <div class="feature-card-icon icon-blue">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+       <div class="ftf-row ftf-ticks">
+         <span class="ftf-name">step</span>
+         <span class="ftf-track"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></span>
+         <span class="ftf-note"></span>
        </div>
-       <div class="feature-card-title">Getting Started</div>
-       <div class="feature-card-desc">Install with uv and run the first-to-fire reachability demo.</div>
-     </a>
-   </div>
+     </div>
+     <figcaption>Brighter pixels spike earlier, each at most once. As
+       x<sub>2</sub> varies from 0.55 to 0.65, its spike lands on step 4 or on
+       step 5. Output times are schematic: c<sup>&#8727;</sup> leads
+       c&prime; by one step.</figcaption>
+   </figure>
+
+One call to the verifier
+------------------------
+
+With a trained ``F2FMLP`` and an image normalized to ``[0, 1]``, verification is
+a single call — name the pixels that may move and the radius they may move by:
+
+.. code-block:: python
+
+   from snnv import verify
+
+   result = verify(model, image,
+                   pixel_indices=[350, 351, 378], epsilon=0.05)
+   print(result["prediction"], result["certified"],
+         result["gap"], result["depth_reached"])
+
+.. rst-class:: snnv-fields
+
+``prediction``
+   The class the network gives the unperturbed image. The certificate is
+   about that class, not about the ground truth.
+
+``certified``
+   ``True`` exactly when ``gap`` is positive.
+
+``gap``
+   A sound lower bound on the worst-case score margin over the whole region,
+   so ``gap <= 0`` means *unproved*, not a counterexample.
+
+``depth_reached``
+   How many latency splits the verifier needed: 0 is the initial relaxation,
+   and there is at most one split per perturbed pixel.
+
+Where to go next
+----------------
+
+.. rst-class:: snnv-links
+
+:doc:`core_idea`
+   Why a one-step shift in spike time can change the winner.
+
+:doc:`spike_star`
+   The method, from the F2F encoding to adaptive splitting.
+
+:doc:`playground`
+   A live two-input toy: drag the star, watch the latency cells respond.
+
+:doc:`results`
+   Saved Table 1 cases for four datasets, plus the two SMT baseline rows.
+
+:doc:`setup`
+   Install, the one-image MNIST run, the Python API, the offline checks.
+
+`Reproduction guide <https://github.com/HongchaoZhang-HZ/SNNV/blob/tacas-2027/toolbox/docs/reproduction.md>`_
+   ``docs/reproduction.md`` on the branch: commands and outputs.
 
 .. toctree::
    :hidden:
