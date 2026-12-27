@@ -1,41 +1,314 @@
-/* ---- hero ---- */
-.hero-banner {
-  background: linear-gradient(135deg, #5e35b1 0%, #7e57c2 100%);
-  color: #fff;
-  border-radius: 14px;
-  padding: 2.2rem 2rem;
-  margin: 0 0 1.6rem;
+/* SNNV companion site.
+   Academic layout: deep ink on white, violet + teal accents, system type,
+   data first.  Furo supplies the navigation chrome and the theme variables;
+   everything below only adjusts typography, spacing, code-block wrapping,
+   the shared accent palette that the two interactive panels read, and the
+   home-page components (call-to-action pair, first-to-fire motif, lists). */
+
+/* ---- palette ------------------------------------------------------------ */
+body {
+  --snnv-violet: #5e35b1;
+  --snnv-violet-soft: rgba(94, 53, 177, 0.12);
+  /* solid button fill: white text stays above 4.5:1 on both values */
+  --snnv-cta-bg: #5e35b1;
+  --snnv-cta-bg-hover: #4527a0;
+  --snnv-teal: #0f766e;
+  --snnv-teal-soft: rgba(15, 118, 110, 0.13);
+  --snnv-amber: #a85a00;
+  --snnv-muted: #5a6069;
+  --snnv-rule: #e2e4ea;
+  --snnv-surface: #fbfbfd;
+
+  /* deep ink rather than pure black */
+  --color-foreground-primary: #14161c;
+  --color-foreground-secondary: #4a5058;
 }
-.hero-banner h1 { color: #fff; margin: 0 0 .5rem; font-size: 2.1rem; }
-.hero-banner p  { margin: 0 0 1rem; max-width: 60ch; line-height: 1.5; opacity: .96; }
-.hero-badges { display: flex; flex-wrap: wrap; gap: .5rem; }
-.hero-badge {
-  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
-  border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600;
+
+@media not print {
+  body[data-theme="dark"] {
+    --snnv-violet: #b9a4e8;
+    --snnv-violet-soft: rgba(185, 164, 232, 0.16);
+    --snnv-cta-bg: #7a52d8;
+    --snnv-cta-bg-hover: #6a3fc8;
+    --snnv-teal: #5ec8bd;
+    --snnv-teal-soft: rgba(94, 200, 189, 0.18);
+    --snnv-amber: #e0a85c;
+    --snnv-muted: #a3aab6;
+    --snnv-rule: #343845;
+    --snnv-surface: #1b1d23;
+    --color-foreground-primary: #e8eaef;
+    --color-foreground-secondary: #b2b8c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) {
+      --snnv-violet: #b9a4e8;
+      --snnv-violet-soft: rgba(185, 164, 232, 0.16);
+      --snnv-cta-bg: #7a52d8;
+      --snnv-cta-bg-hover: #6a3fc8;
+      --snnv-teal: #5ec8bd;
+      --snnv-teal-soft: rgba(94, 200, 189, 0.18);
+      --snnv-amber: #e0a85c;
+      --snnv-muted: #a3aab6;
+      --snnv-rule: #343845;
+      --snnv-surface: #1b1d23;
+      --color-foreground-primary: #e8eaef;
+      --color-foreground-secondary: #b2b8c3;
+    }
+  }
 }
-/* ---- feature grid ---- */
-.feature-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1rem; margin: 1rem 0 2rem;
+
+/* ---- typography and spacing --------------------------------------------- */
+article h1 {
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.7rem;
 }
-.feature-card {
-  display: block; border: 1px solid var(--color-background-border, #e0e0e0);
-  border-radius: 12px; padding: 1.1rem 1.2rem; text-decoration: none !important;
-  color: inherit !important; transition: transform .12s ease, box-shadow .12s ease;
-  background: var(--color-background-secondary, #fafafa);
+article h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--snnv-rule);
+  font-size: 1.22rem;
 }
-.feature-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(94,53,177,.16); }
-.feature-card-icon { width: 38px; height: 38px; border-radius: 9px; display: flex;
-  align-items: center; justify-content: center; margin-bottom: .7rem; }
-.feature-card-icon svg { width: 22px; height: 22px; }
-.icon-blue   { background: #e3f2fd; color: #1565c0; }
-.icon-green  { background: #e8f5e9; color: #2e7d32; }
-.icon-orange { background: #fff3e0; color: #e65100; }
-.icon-purple { background: #ede7f6; color: #5e35b1; }
-.feature-card-title { font-weight: 700; margin-bottom: .3rem; }
-.feature-card-desc  { font-size: .88rem; opacity: .82; line-height: 1.45; }
-/* ---- headings / tables ---- */
-.dr-heading { margin-top: 2rem; }
-.dr-sub { opacity: .75; margin-top: -.4rem; }
-table.metric-table { font-variant-numeric: tabular-nums; }
-table.metric-table th { background: #ede7f6; }
+article h3 {
+  margin-top: 1.8rem;
+  font-size: 1.04rem;
+}
+article p {
+  max-width: 72ch;
+}
+article .highlight pre {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+code.literal,
+article p code {
+  font-size: 0.88em;
+}
+
+/* Long shell commands wrap instead of scrolling the article sideways.
+   `pre-wrap` keeps every newline and every leading space, so the raw
+   commands and the Python indentation are untouched.  The selectors sit
+   above Furo's `.highlight pre` and its `pre` reset on specificity. */
+article div[class^="highlight"] pre,
+article div[class*=" highlight"] pre,
+article .highlight pre,
+article pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+p.page-meta {
+  margin: -0.2rem 0 0.2rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--snnv-violet);
+}
+p.page-authors {
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--snnv-muted);
+}
+p.lede {
+  font-size: 1.07rem;
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+/* ---- primary / secondary calls to action (home page) --------------------- */
+p.snnv-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  margin: 1.1rem 0 0.4rem;
+  max-width: none;
+}
+.snnv-cta a.snnv-cta-main,
+.snnv-cta a.snnv-cta-alt {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.05rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.snnv-cta a.snnv-cta-main {
+  background: var(--snnv-cta-bg);
+  border: 1px solid var(--snnv-cta-bg);
+  color: #ffffff;
+}
+.snnv-cta a.snnv-cta-main:hover,
+.snnv-cta a.snnv-cta-main:focus-visible {
+  background: var(--snnv-cta-bg-hover);
+  border-color: var(--snnv-cta-bg-hover);
+  color: #ffffff;
+}
+.snnv-cta a.snnv-cta-alt {
+  background: transparent;
+  border: 1px solid var(--snnv-rule);
+  color: var(--color-foreground-primary);
+  font-weight: 500;
+}
+.snnv-cta a.snnv-cta-alt:hover,
+.snnv-cta a.snnv-cta-alt:focus-visible {
+  border-color: var(--snnv-violet);
+  color: var(--snnv-violet);
+}
+.snnv-cta a:focus-visible {
+  outline: 3px solid var(--color-foreground-primary);
+  outline-offset: 2px;
+}
+
+/* ---- result-field list and "where to go next" link list ------------------ */
+dl.snnv-fields,
+dl.snnv-links {
+  margin: 0.4rem 0 1.2rem;
+}
+dl.snnv-fields dt,
+dl.snnv-links dt {
+  font-weight: 600;
+  margin-top: 0.6rem;
+}
+dl.snnv-fields dd,
+dl.snnv-links dd {
+  margin: 0.1rem 0 0;
+}
+dl.snnv-fields dd,
+dl.snnv-fields dd p,
+dl.snnv-links dd,
+dl.snnv-links dd p {
+  color: var(--snnv-muted);
+  font-size: 0.93rem;
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+/* ---- first-to-fire timing motif (home page) ------------------------------ */
+.ftf-motif {
+  margin: 1.5rem 0 2rem;
+}
+.ftf-diagram {
+  border: 1px solid var(--snnv-rule);
+  border-radius: 10px;
+  background: var(--snnv-surface);
+  padding: 1.1rem 1.2rem 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.ftf-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10.5rem) 1fr minmax(3.4rem, 5.6rem);
+  column-gap: 0.8rem;
+  align-items: center;
+}
+.ftf-name {
+  font-size: 0.875rem;          /* 14px */
+  color: var(--snnv-muted);
+  white-space: nowrap;
+}
+.ftf-note {
+  font-size: 0.8125rem;         /* 13px */
+  color: var(--snnv-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.ftf-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  align-items: center;
+  height: 2.2rem;
+}
+/* positioned markers paint above the absolutely positioned grid line */
+.ftf-track > * {
+  grid-row: 1;
+  position: relative;
+}
+.ftf-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--snnv-rule);
+}
+.ftf-dot {
+  width: 0.72rem;
+  height: 0.72rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  justify-self: center;
+  background: currentColor;
+}
+.ftf-dot.hollow {
+  background: var(--snnv-surface);
+  border: 2px solid currentColor;
+}
+.ftf-dot.win {
+  box-shadow: 0 0 0 3px var(--snnv-teal-soft);
+}
+.ftf-band {
+  height: 1.3rem;
+  border-radius: 999px;
+  background: var(--snnv-violet-soft);
+  border: 1px dashed var(--snnv-violet);
+}
+.ftf-in {
+  color: var(--snnv-violet);
+}
+.ftf-split .ftf-name {
+  font-weight: 600;
+  color: var(--snnv-violet);
+}
+.ftf-out-win {
+  color: var(--snnv-teal);
+}
+.ftf-out {
+  color: var(--snnv-muted);
+}
+.ftf-rule {
+  border-top: 1px dashed var(--snnv-rule);
+  margin: 0.55rem 0;
+}
+.ftf-ticks .ftf-track {
+  height: 1.5rem;
+}
+.ftf-ticks .ftf-track::before {
+  display: none;
+}
+.ftf-ticks .ftf-track > span {
+  font-size: 0.8125rem;         /* 13px */
+  text-align: center;
+  color: var(--snnv-muted);
+}
+.ftf-motif figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--snnv-muted);
+  max-width: 62ch;
+}
+@media (max-width: 520px) {
+  .ftf-diagram {
+    padding: 0.9rem 0.8rem 0.6rem;
+  }
+  .ftf-row {
+    grid-template-columns: minmax(4.6rem, 7.6rem) 1fr;
+    column-gap: 0.55rem;
+  }
+  .ftf-note {
+    display: none;
+  }
+  .ftf-name {
+    font-size: 0.8125rem;
+  }
+  .ftf-ticks .ftf-track > span {
+    font-size: 0.75rem;
+  }
+}
