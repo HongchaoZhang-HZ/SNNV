@@ -5,8 +5,8 @@ Commands for the three workflows below; the one-image MNIST example is in the
 
 ## Prerequisites
 
-- The `tacas-2027/toolbox` branch, uv, Python 3.13, CPU only; run every command
-  from the repository root.
+- A clone of the repository (the default `main` branch), uv, Python 3.13, CPU
+  only; run every command from the repository root.
 - `uv sync --extra vision` for anything that loads a dataset, `--extra smt` for
   the z3 baselines.
 - POSIX only: `adaptive_deep_cert_search.py` forks workers and

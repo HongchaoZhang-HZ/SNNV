@@ -8,7 +8,7 @@ Decomposes the total verification gap into its three components:
 
 This validates the theoretical gap analysis in Section 5 of the design doc.
 
-See: experiments/symbolic_approximation_validation.md (Experiment 4)
+See: https://github.com/HongchaoZhang-HZ/SNNV/blob/b123c790d9167b690149c63c28779d12f119d9cd/experiments/symbolic_approximation_validation.md (Experiment 4)
 """
 
 import sys

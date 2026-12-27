@@ -10,10 +10,10 @@ Can a change in pixel intensity change which output neuron fires first? SNNV rep
 
 ## Install
 
-Use Git, [uv](https://docs.astral.sh/uv/) and Python 3.13. Clone the `tacas-2027/toolbox` branch and stay in the repository root for every command below.
+Use Git, [uv](https://docs.astral.sh/uv/) and Python 3.13. Clone the repository (the default `main` branch) and stay in the repository root for every command below.
 
 ```bash
-git clone --branch tacas-2027/toolbox https://github.com/HongchaoZhang-HZ/SNNV.git
+git clone https://github.com/HongchaoZhang-HZ/SNNV.git
 cd SNNV
 uv sync --extra vision
 ```

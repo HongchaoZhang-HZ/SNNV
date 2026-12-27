@@ -8,7 +8,7 @@ baselines.
 This is the CORE validation experiment. If the triangle relaxation produces
 sound bounds tighter than no-reset, the approach in the design doc is validated.
 
-See: experiments/symbolic_approximation_validation.md (Experiment 2)
+See: https://github.com/HongchaoZhang-HZ/SNNV/blob/b123c790d9167b690149c63c28779d12f119d9cd/experiments/symbolic_approximation_validation.md (Experiment 2)
 """
 
 import sys
