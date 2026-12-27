@@ -11,7 +11,7 @@ Runs the dual LP twice per configuration:
 Also includes a negative control: applying AMO to rate-coding
 (should either have no effect or be unsound).
 
-See: experiments/symbolic_approximation_validation.md (Experiment 3)
+See: https://github.com/HongchaoZhang-HZ/SNNV/blob/b123c790d9167b690149c63c28779d12f119d9cd/experiments/symbolic_approximation_validation.md (Experiment 3)
 """
 
 import sys

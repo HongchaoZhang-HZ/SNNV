@@ -212,3 +212,11 @@ examples/trained_models/
 *.json
 !site/_static/results_viz/data/*.json
 experiments/outputs/
+
+# Working notes kept locally and on the tacas-2027/toolbox branch, not on main
+/docs/nir_support_report.html
+/examples/MNIST_examples/MNIST_VERIFICATION.md
+/examples/MNIST_examples/README.md
+/examples/README_ftf_star_rep.md
+/examples/README_snn_regressor.md
+/experiments/symbolic_approximation_validation.md

@@ -11,7 +11,7 @@ Measures:
 - Number of spike patterns
 - Runtime
 
-See: experiments/symbolic_approximation_validation.md (Experiment 1)
+See: https://github.com/HongchaoZhang-HZ/SNNV/blob/b123c790d9167b690149c63c28779d12f119d9cd/experiments/symbolic_approximation_validation.md (Experiment 1)
 """
 
 import sys
