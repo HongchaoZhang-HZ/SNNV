@@ -1,7 +1,11 @@
 """Export F2F MNIST robustness instances for SMT/DCS baselines.
 
+Writes ``<output-dir>/mnist_ftf_mlp_k<k>_instances.json`` (the queries) and
+``<output-dir>/mnist_ftf_mlp_weights.npz`` (the exported network), which
+``run_smt_baselines.py`` reads. Loading MNIST needs the ``vision`` extra.
+
 Run from the SNNV repository root:
-    uv run python experiments/export_baseline_instances.py
+    uv run --extra vision python experiments/export_baseline_instances.py
 """
 
 from __future__ import annotations

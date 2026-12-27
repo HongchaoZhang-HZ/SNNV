@@ -1,7 +1,13 @@
 """Run adapted SMT/DCS baselines on exported F2F robustness instances.
 
+Reads the instance/weight files written by ``export_baseline_instances.py``
+and writes ``smt_baseline_results.jsonl``, ``smt_baseline_summary.json``,
+``table_smt_baseline_rows.tex`` and ``baseline_comparison_report.md`` into
+``--output-dir``. The solvers need the ``smt`` extra (z3); no dataset is
+loaded, so the ``vision`` extra is not required here.
+
 Run from the SNNV repository root after exporting instances:
-    uv run python experiments/run_smt_baselines.py
+    uv run --extra smt python experiments/run_smt_baselines.py
 """
 
 from __future__ import annotations
@@ -422,12 +428,10 @@ def write_tex_rows(summary: list[dict], path: Path) -> None:
 
 
 def write_report(payload: dict, rows: list[dict], summary: list[dict],
-                 output_dir: Path, baseline_root: Path, timeout_s: int,
+                 output_dir: Path, baseline_root: Path | None, timeout_s: int,
                  method_limits: dict[str, int]) -> Path:
     report_path = output_dir / "baseline_comparison_report.md"
     config = payload["config"]
-    banerjee_path = baseline_root / "banerjee-smt"
-    seong_path = baseline_root / "seong-smt-dcs"
     lines = [
         "# SMT/DCS Baseline Comparison Report",
         "",
@@ -437,9 +441,19 @@ def write_report(payload: dict, rows: list[dict], summary: list[dict],
         f"- Network: {config['input_size']}-{config['hidden_size']}-{config['num_classes']}, T={config['num_steps']}, beta={config['beta']}, threshold={config['threshold']}.",
         f"- Samples: {len(payload['instances'])} correctly classified test images.",
         f"- Timeout: {timeout_s} seconds per method/sample.",
-        f"- Banerjee code: `{banerjee_path}`, commit `{_git_sha(banerjee_path)}`.",
-        f"- Seong code: `{seong_path}`, commit `{_git_sha(seong_path)}`.",
     ]
+    if baseline_root is None:
+        # No --baseline-root: record that provenance is absent instead of
+        # looking for (or reporting on) a checkout outside this repository.
+        lines.append(
+            "- Baseline source checkouts: not recorded "
+            "(pass `--baseline-root` to log their paths and commits)."
+        )
+    else:
+        banerjee_path = baseline_root / "banerjee-smt"
+        seong_path = baseline_root / "seong-smt-dcs"
+        lines.append(f"- Banerjee code: `{banerjee_path}`, commit `{_git_sha(banerjee_path)}`.")
+        lines.append(f"- Seong code: `{seong_path}`, commit `{_git_sha(seong_path)}`.")
     if method_limits:
         limit_text = ", ".join(f"{k}={v}" for k, v in sorted(method_limits.items()))
         lines.append(f"- Method sample limits used in this run: {limit_text}.")
@@ -447,12 +461,12 @@ def write_report(payload: dict, rows: list[dict], summary: list[dict],
         "",
         "The SMT runners use the released baseline encodings as templates but feed our exported F2F model, fixed pixel set, latency choices, and strict-margin counterexample query. Seong DCS is run as exhaustive direct counterexample search over the same exported latency cells.",
         "",
-        "## Commands",
+        "## Example commands",
         "",
         "```bash",
-        "uv run python experiments/export_baseline_instances.py --verify-samples 20 --epsilon 0.20 --k 1",
-        "uv run python experiments/run_smt_baselines.py --timeout-s 60 --method-limit banerjee_smt=1 seong_smt=1 seong_dcs=20",
-        "uv run python experiments/run_smt_baselines.py --timeout-s 1800",
+        "uv run --extra vision python experiments/export_baseline_instances.py --verify-samples 20 --epsilon 0.20 --k 1",
+        "uv run --extra smt python experiments/run_smt_baselines.py --timeout-s 60 --method-limit banerjee_smt=1 seong_smt=1 seong_dcs=20",
+        "uv run --extra smt python experiments/run_smt_baselines.py --timeout-s 1800",
         "```",
         "",
         "## Summary",
@@ -547,8 +561,9 @@ def run(args: argparse.Namespace) -> dict:
     summary_path = out_dir / "smt_baseline_summary.json"
     summary_path.write_text(json.dumps(summary_payload, indent=2))
     write_tex_rows(summary, out_dir / "table_smt_baseline_rows.tex")
+    baseline_root = Path(args.baseline_root) if args.baseline_root else None
     report_path = write_report(
-        payload, rows, summary, out_dir, Path(args.baseline_root), args.timeout_s,
+        payload, rows, summary, out_dir, baseline_root, args.timeout_s,
         method_limits,
     )
     print(f"wrote {jsonl_path}")
@@ -578,7 +593,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", default="experiments/outputs/baselines")
     parser.add_argument(
         "--baseline-root",
-        default="../SAIV-SNN-draft/external/baselines",
+        default=None,
+        help="Optional path to a checkout holding the baseline sources "
+             "(banerjee-smt/, seong-smt-dcs/). When given, their paths and git "
+             "commits are recorded in the report; omitted by default, so no "
+             "path outside this repository is read.",
     )
     parser.add_argument("--timeout-s", type=int, default=1800)
     parser.add_argument("--limit-samples", type=int, default=10**9)
